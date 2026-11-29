@@ -473,3 +473,45 @@ def test_after_the_change_a_unique_confirmed_address_signs_in(bestand: Any, acco
 def test_after_the_change_a_shared_address_finds_no_account_for_a_link(bestand: Any, post: list[dict]) -> None:
     forgot(SHARED_ADDRESS[0]["email"])
     assert post == []
+
+
+# --- After the language pass (konten 1.2.0, post 1.2.0) ---------------------------------------------------------------
+
+
+def _language(name: str) -> tuple[str, str, str]:
+    """The account's own language, its browser's, and the language nexpaper writes its mails to it in."""
+    with SessionLocal() as db:
+        person = db.query(Account).filter_by(name=name).one()
+        return person.language, person.browser_language, mailer.language_for(db, person)
+
+
+def test_after_the_language_pass_a_chosen_language_stays_and_the_rest_hear_the_operators(bestand: Any) -> None:
+    """The operator of 1.12.0 chose German: it stays theirs. The column ``browser_language`` is new and empty for every
+    account; whoever chose nothing gets mails in the operator's language, as before the pass."""
+    assert _language("betreiber") == ("de", "", "de")
+    for account in ACCOUNTS:
+        if _name(account) != "betreiber":
+            assert _language(_name(account)) == ("", "", "de"), _name(account)
+
+
+@pytest.mark.parametrize("account", [a for a in UNIQUE_CONFIRMED if not a.get("operator")][:1], ids=_name)
+def test_after_the_language_pass_a_sign_in_keeps_the_browsers_language_and_the_mails_speak_it(
+    bestand: Any, account: dict[str, Any]
+) -> None:
+    """A member of 1.12.0 signs in from an English browser: the browser's language is kept, and "Forgot your
+    password?" goes out in English instead of the operator's German."""
+    from app.vendor.nexpost import testing
+
+    with SessionLocal() as db:
+        settings_service.save(db, {"smtp_host": "mail.example.com", "smtp_from": "paper@example.com",
+                                   "public_url": PUBLIC})
+    client = TestClient(app, base_url="http://testserver", headers={**TAB, "Accept-Language": "en-GB,en;q=0.9"},
+                        follow_redirects=False, client=(f"203.0.113.{next(_hosts)}", 50000))
+    with_password(client, account)
+    # The notice of the new sign-in goes out in the background: done with before the link is asked for.
+    notices.settle()
+    assert _language(_name(account)) == ("", "en", "en")
+    with testing.catch_mail() as caught:
+        forgot(_name(account))
+    (letter,) = [mail for mail in caught.sent if mail.kind == "reset"]
+    assert letter.to == account["email"] and dict(letter.headers)["Content-Language"] == "en"

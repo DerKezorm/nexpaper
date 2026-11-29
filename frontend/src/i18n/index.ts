@@ -94,7 +94,7 @@ function storedLanguage(): string | null {
 }
 
 /** The first browser language nexpaper ships (only the language part counts: `de-AT` is `de`). */
-function browserLanguage(): string {
+export function browserLanguage(): string {
   for (const wanted of navigator.languages ?? [navigator.language]) {
     const primary = wanted.toLowerCase().split(/[-_]/)[0]
     if (primary in SHIPPED) return primary
@@ -134,6 +134,17 @@ export async function changeLanguage(code: string, remember = true): Promise<boo
   document.documentElement.lang = code
   await i18n.changeLanguage(code)
   return true
+}
+
+/** "As the browser" (konten 1.2.0, the choice "" of the field language): this browser forgets the language it kept
+ * and the page speaks the browser's again. */
+export async function followBrowser(): Promise<boolean> {
+  try {
+    localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Nothing kept, nothing to forget.
+  }
+  return changeLanguage(browserLanguage(), false)
 }
 
 export default i18n

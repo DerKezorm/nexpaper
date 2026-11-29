@@ -6,8 +6,9 @@ Used for the notices that are about the whole server and not about one request: 
 problem, the import from Paperless is done. (The notice of a ready export and of a new sign-in have their own words and
 stay with their modules.)
 
-The mail speaks the language of its recipient (``Store.recipient``: the account's, else the first operator's, else
-English), in German, English or French (Bauplan E26, E57); a notice without words in that language mails in English.
+The mail speaks the language of its recipient (``Store.recipient``, konten 1.2.0: the account's, else its browser's,
+else the operator's, else English), in German, English or French (Bauplan E26, E57); a notice without words in that
+language mails in English.
 """
 
 from __future__ import annotations

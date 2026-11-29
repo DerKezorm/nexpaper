@@ -162,6 +162,10 @@ class Account(Base):
     #: Where the documents of the account's own vault go when the deleted account is removed for good, as the operator
     #: chose in the dialog (``documents``, ``target_user_id``, ``target_vault_id``, ``by``); empty while not deleted.
     leaving: Mapped[Any] = mapped_column(JSON, nullable=True)
+    #: konten 1.2.0: the language of the browser the account was last seen with (setup, invitation, every sign-in;
+    #: ``de`` from ``de-AT,de;q=0.9``), "" while none is known. A mail to an account that chose no language speaks it,
+    #: before the operator's (``kontenpost.language_for``). Never a choice of its own; empty for accounts of before.
+    browser_language: Mapped[str] = mapped_column(String(16), default="", server_default=text("''"))
     #: Not a column: whether the session that asks came in through a provider that checks the second factor itself
     #: (``AuthSession.second_factor_by_provider``), set by ``deps.require_account`` for ``totp.setup_required``.
     second_factor_by_provider: ClassVar[bool] = False

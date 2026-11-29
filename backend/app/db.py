@@ -631,6 +631,9 @@ KONTEN_COLUMNS: tuple[tuple[str, str, str], ...] = (
     ("users", "deleted_at", "DATETIME"),
     ("users", "storage_limit", "BIGINT"),
     ("users", "leaving", "JSON"),
+    # konten 1.2.0: the language of the browser an account was last seen with, for its mails while it chose none.
+    # Empty for every account of before: their mails speak the operator's language, as they did.
+    ("users", "browser_language", "VARCHAR(16) DEFAULT '' NOT NULL"),
 )
 
 

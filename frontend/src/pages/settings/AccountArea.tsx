@@ -13,14 +13,14 @@ import { AccountButton } from '../../components/AccountButton'
 import { Avatar } from '../../components/Avatar'
 import { UploadVaultCard } from '../../components/PhoneCards'
 import { UploadRequestsCard } from '../../components/UploadRequests'
-import { BUILT_IN, changeLanguage, own } from '../../i18n'
+import { BUILT_IN, changeLanguage, followBrowser, own } from '../../i18n'
 import { useLanguageOptions } from '../../vendor/nexsprachen/languages'
 import { confirmOf } from '../../lib/accountButton'
 import { errorText } from '../../lib/errors'
 import { useAuth } from '../../state/auth'
 import { useWaitingUploads } from '../../state/uploads'
 import { SignOutCard, UnconfirmedEmailBox } from '../../vendor/nexkonten/AccountCards'
-import { FIELDS, PAGES, screenFields } from '../../vendor/nexkonten/konten'
+import { FIELDS, languageField, PAGES, screenFields } from '../../vendor/nexkonten/konten'
 import { Box, Card, ConfirmDialog, Field, SelectField } from '../../vendor/nexui'
 import { useAction } from './actions'
 import { MyAi } from './AiCard'
@@ -100,13 +100,15 @@ const PICTURES = 'image/jpeg,image/png,image/webp,image/gif,image/bmp,image/heic
  * offers, the language, the role small at the end. The former username stands under the field after a change.
  */
 function ProfileCard({ me }: { me: Me }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { setMe } = useAuth()
   const [values, setValues] = useState({ displayName: me.display_name ?? '', username: me.name, email: me.email ?? '' })
   const [password, setPassword] = useState('')
   const [asking, setAsking] = useState(false)
   // The built-in languages at once, the operator's own when the server answered (module sprachen).
   const languages = useLanguageOptions(own, BUILT_IN)
+  /** The field language (konten 1.2.0, `languageField`): the language the account keeps, "" as "As the browser". */
+  const language = languageField(me.language, languages, t)
   const action = useAction()
   const { ask, dialog } = useAsk()
   useEffect(() => {
@@ -256,18 +258,20 @@ function ProfileCard({ me }: { me: Me }) {
           }
         />
       )}
+      {/* The language the account keeps, never the page's (konten 1.2.0, `languageField`): "" is "As the browser",
+          the first choice; saving it puts the page back into the browser's language. */}
       <SelectField
-        label={t('account.language')}
-        hints={[t('settings.language.hint')]}
-        value={i18n.language}
+        label={t(FIELDS.language.label)}
+        hints={[t(FIELDS.language.hint)]}
+        value={language.value}
         data-testid="language-select"
         onChange={(event) => {
           const code = event.target.value
-          void changeLanguage(code)
-          // Kept with the account, so the next browser speaks it too.
+          void (code ? changeLanguage(code) : followBrowser())
+          // Kept with the account, so the next browser speaks it too, and its mails.
           void authApi.language(code).then(setMe, () => undefined)
         }}
-        options={languages.map((option) => ({ value: option.code, label: option.name }))}
+        options={language.choices}
       />
       <p className="m-0 text-xs leading-4 text-[var(--nexui-text-muted)]" data-testid="account-role">
         {t('account.role')}: {t(me.role === 'operator' ? 'account.roleOperator' : 'account.roleMember')}
