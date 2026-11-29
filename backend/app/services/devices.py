@@ -93,6 +93,9 @@ def refused(refusal: nexgeraete.DeviceRefused) -> HTTPException:
         return error("too_many_devices", f"An account holds at most {MAX_DEVICES} devices.", 409)
     if refusal.code in ("app_disabled", "app_pairing_disabled"):
         return error(refusal.code, refusal.message, 403)
+    if refusal.code == "account_blocked":
+        # V18 (1.14.3): the account is out, the device rests (as under /api/app/1, G26).
+        return error("account_blocked", refusal.message, 401)
     return error("token_invalid", "No valid device token.", 401)
 
 

@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     disable_background: bool = False
     #: Where the update check asks for the newest release. Empty: GitHub's API. The tests point it elsewhere.
     update_url: str = ""
+    #: The relay that hands notifications to Apple for the iPhone app (only sealed messages and the device's ticket go
+    #: there). Empty: nothing goes out.
+    push_relay: str = "https://push.nexapps.dev"
     frontend_dist: Path = PROJECT_DIR / "frontend" / "dist"
     #: Overrides the stored log level; the emergency exit when the app does not even start.
     log_level: str = ""

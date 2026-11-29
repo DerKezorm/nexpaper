@@ -351,3 +351,30 @@ def test_a_device_brings_in_at_most_five_an_hour(client: TestClient, operator: A
         assert (stopped.status_code, stopped.json()["detail"]["code"]) == (429, "too_many_new_devices")
         assert stopped.headers["Retry-After"] == "3600"
     assert len(client.get("/api/v1/devices").json()) == 1 + devices.SIBLINGS_PER_HOUR
+
+
+def test_a_device_of_a_blocked_account_hears_so_and_feeds_no_brake(client: TestClient, operator: Account) -> None:
+    """V18 (1.14.3): a right token of an account that is out rests and says ``account_blocked``, as under
+    ``/api/app/1`` (G26); it is no guess at a secret, so the sender is not slowed down. Status 401 as before: the
+    published app (up to 1.3) acts on the status alone."""
+    noor = make_account("noor")
+    with new_client(noor) as browser:
+        token, _uid = pair(browser)
+    with SessionLocal() as db:
+        row = db.get(Account, noor.id)
+        assert row is not None
+        row.blocked_at = utcnow()
+        db.commit()
+    with program() as device:
+        for _ in range(8):
+            answer = device.get("/api/v1/auth/me", headers=bearer(token))
+            assert (answer.status_code, answer.json()["detail"]["code"]) == (401, "account_blocked")
+        sibling = device.post("/api/v1/devices/sibling", headers=bearer(token), json={"name": "iPad"})
+        assert sibling.status_code == 401 and sibling.json()["detail"]["code"] == "account_blocked"
+        with SessionLocal() as db:
+            row = db.get(Account, noor.id)
+            assert row is not None
+            row.blocked_at = None
+            db.commit()
+        # Eight answers and the sibling's later, the same sender still gets in at once: no brake was fed.
+        assert device.get("/api/v1/auth/me", headers=bearer(token)).status_code == 200

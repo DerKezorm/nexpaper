@@ -188,6 +188,10 @@ def _device_account(request: Request, token: str) -> AccountRow:
                 raise error("second_factor_setup_required", "Set up your second factor first.", 403) from None
             if refusal.code == "app_disabled":
                 raise error("app_disabled", refusal.message, 403) from None
+            if refusal.code == "account_blocked":
+                # V18 (1.14.3): a right token of an account that is out (blocked, or deleted with the way back) rests,
+                # as under /api/app/1 (G26); it is no guess at a secret, so it does not feed the brake.
+                raise error("account_blocked", refusal.message, 401) from None
             # Unknown, revoked, unused for a year, or resting while its account is out (geraete 0.1.0, G26): the
             # answer of before, and it counts against the sender as before.
             address_failed(request)

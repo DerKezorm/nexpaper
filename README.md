@@ -317,6 +317,7 @@ already there once, in the background; nothing needs doing by hand.
 | `NEXPAPER_LOG_LEVEL` | stored setting | `quiet`, `normal`, `detailed` or `trace`; overrides the setting |
 | `NEXPAPER_DECODE_SLOTS` | `1` | How many pictures are unpacked at the same moment (each takes some 150 MB while open) |
 | `NEXPAPER_UPDATE_URL` | GitHub | Where the update check asks for the newest release |
+| `NEXPAPER_PUSH_RELAY` | the nexapps relay | The relay that hands notifications to Apple for the iPhone app. Only sealed messages and the device's ticket go there. Empty: nothing goes out |
 | `NEXPAPER_ARGON2_TIME`, `NEXPAPER_ARGON2_MEMORY_KIB`, `NEXPAPER_ARGON2_PARALLELISM` | `3`, `65536`, `2` | Cost of the password hash; only the tests lower it |
 | `NEXPAPER_FRONTEND_DIST` | `/app/static` | Where the built interface lies (set by the image) |
 | `NEXPAPER_DISABLE_BACKGROUND` | `false` | Switches off the background jobs (the log, backups, tidying up, the queue, checking the files, the inputs); for tests. The update check is none of them: it asks only when somebody opens the about page and the last answer is older than a day |

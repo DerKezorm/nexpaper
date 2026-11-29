@@ -194,3 +194,39 @@ def test_the_code_to_type_has_the_module_s_length_on_both_ways(client: TestClien
     with program() as published:
         paired = published.post("/api/v1/devices/pair", json={"code": old["code"], "name": "iPhone"})
     assert paired.status_code == 201, paired.text
+
+
+def test_notifications_go_through_the_operator_s_relay_sealed_for_the_app(client: TestClient, operator: Account,
+                                                                            monkeypatch: pytest.MonkeyPatch) -> None:
+    """V19 (1.14.3): the relay is the operator's setting (``NEXPAPER_PUSH_RELAY``, empty: nothing goes out) and a
+    message opens with ``nexpaper-push-v1``, the info of nexpaper-ios; before, an empty info no app could open."""
+    import json
+
+    from cryptography.exceptions import InvalidTag
+
+    from app.config import get_settings
+    from app.services import geraete_store
+    from app.vendor.nexgeraete import seal
+
+    sent: list[tuple[str, dict[str, Any]]] = []
+    monkeypatch.setattr(geraete_store, "SEND", lambda url, body: sent.append((url, body)) or 200)
+    assert geraete_store.CONFIG.push_info == "nexpaper-push-v1"
+    phone = client.post("/api/v1/devices", json={"name": "iPhone"}).json()["token"]
+    private, public = seal.key_pair()
+    with program() as device:
+        on = device.put("/api/app/1/push", headers={**bearer(phone), **NEW_APP},
+                        json={"ticket": "ticket-phone", "key": public, "understands": ["security"]})
+        assert on.status_code == 204, on.text
+        monkeypatch.setattr(get_settings(), "push_relay", "https://relay.example.com/")
+        assert device.post("/api/app/1/devices", headers={**bearer(phone), **NEW_APP},
+                           json={"device_name": "iPad"}).status_code == 201
+        assert [url for url, _body in sent] == ["https://relay.example.com/v1/send"]
+        opened = json.loads(seal.unseal(sent[0][1]["enc"], private, "nexpaper-push-v1"))
+        assert opened["type"] == "security" and opened["account"] == operator.id
+        with pytest.raises(InvalidTag):
+            seal.unseal(sent[0][1]["enc"], private, "")
+        sent.clear()
+        monkeypatch.setattr(get_settings(), "push_relay", "")
+        assert device.post("/api/app/1/devices", headers={**bearer(phone), **NEW_APP},
+                           json={"device_name": "Mac"}).status_code == 201
+        assert sent == [], "an empty relay sends nothing"

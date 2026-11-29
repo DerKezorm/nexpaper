@@ -46,6 +46,13 @@ APP_STORE_URL = "https://apps.apple.com/app/nexpaper/id6824032969"
 #: through the relay of its own yet (it has Web Push for browsers), so it has no kinds; the module's ``update`` and
 #: ``security`` reach only apps that say they understand them. The published app speaks ``/api/v1`` and never the
 #: module's old forms; ``nex`` is the form of ``/api/app/1``.
+def _relay() -> str:
+    """The relay of the operator's setting (``NEXPAPER_PUSH_RELAY``); empty: nothing goes out (V19, 1.14.3)."""
+    from ..config import get_settings
+
+    return get_settings().push_relay.strip().rstrip("/")
+
+
 CONFIG = AppConfig(
     app="nexpaper",
     scheme="nexpaper",
@@ -60,6 +67,10 @@ CONFIG = AppConfig(
     # G58: the QR link is ``nexpaper://pair?server=…&code=…`` as nexpaper-ios up to 1.3 reads it (and trades the code at
     # ``POST /api/v1/devices/pair``), then ``address``, ``pairing`` and ``secret`` for an app built on NexKonto.
     link_form="pair",
+    # V19 (1.14.3): the relay of the operator's setting and the ``info`` the app opens its messages with; before, the
+    # module's fixed relay and an empty ``info`` that no app could open.
+    relay_url=_relay,
+    push_info="nexpaper-push-v1",
     # A device is known by its ``uid`` (32 hex characters), as ``/api/v1/devices`` has always named it.
     device_id=str,
 )
