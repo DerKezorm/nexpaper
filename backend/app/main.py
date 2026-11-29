@@ -153,7 +153,7 @@ ROUTERS = [
     request_page_router,
     # konten 1.1.0: the page Server › Sign-in of the shared account module.
     signin_page_router,
-    # geraete 0.1.4: ``/api/app/1/hello`` and ``me`` (the module's routes are added below).
+    # geraete: ``/api/app/1/me`` (the module's routes, ``hello`` among them, are added below).
     app_devices,
 ]
 
@@ -418,7 +418,8 @@ app.include_router(wasneu_api.router(viewer=whats_new_viewer, prefix="/api/v1/wh
 app.include_router(geraete_api.app_router(
     config=geraete_store.CONFIG, store=geraete_store.store, brake=KONTEN_BRAKE, sender=client_ip,
     on_paired=lambda holder, device: geraete_store.paired_hook(holder, device),
-    send=lambda url, body: geraete_store.send(url, body), clock=geraete_store.now, tags=["devices"]),
+    send=lambda url, body: geraete_store.send(url, body), clock=geraete_store.now, tags=["devices"],
+    hello=app_devices.hello),
     include_in_schema=False)
 app.include_router(geraete_api.browser_router(
     config=geraete_store.CONFIG, store=geraete_store.store, account=require_browser_account, operator=require_operator,

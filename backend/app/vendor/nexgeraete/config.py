@@ -135,6 +135,9 @@ class AppConfig:
     device_id: type = int
     #: A fixed mark of the server that the module's notifications carry as ``server`` (nexnotes ``server_id``).
     server_id: Callable[[], str] | None = None
+    #: Since 0.1.7: ``GET /api/app/1/devices`` without ``X-Nex-App`` (the published app before the module) lists the
+    #: oldest first, the order that app knows (nexnotes, nextime); an app built on the module gets the newest first.
+    oldest_first_without_header: bool = False
 
     def __post_init__(self) -> None:
         if not _APP.fullmatch(self.app) or not _APP.fullmatch(self.scheme):

@@ -114,3 +114,63 @@ def test_the_mail_after_a_new_device_names_the_device(client: TestClient, operat
     assert len(sent) == 1 and sent[0].to == "olli@example.com"
     assert "Ollis iPhone" in sent[0].text and "iPhone 16 Pro" in sent[0].text
     assert "https://paper.example.com/settings/security" in sent[0].text
+
+
+# --- V6: the iPad's key the way of every app (geraete ``POST /api/app/1/devices``), the old way beside it -------------
+
+def bearer(token: str) -> dict[str, str]:
+    return {"Authorization": f"Bearer {token}"}
+
+
+NEW_APP = {"X-Nex-App": "nexpaper-ios/1.4.0 (iPad Pro; iOS 26.1)"}
+
+
+def test_hello_names_the_ways_to_sign_in_and_has_no_own_route(client: TestClient, operator: Account) -> None:
+    """geraete 0.1.6 (V3): the module's route with nexpaper's words; before, nexpaper's own lacked ``sign_in``."""
+    from app.main import app
+
+    with program() as anyone:
+        hello = anyone.get("/api/app/1/hello")
+    assert hello.headers["Cache-Control"] == "no-store"
+    assert hello.json()["sign_in"] == ["password"] and hello.json()["features"] == []
+    owners = [route.endpoint.__module__ for route in app.routes
+              if getattr(route, "path", "") == "/api/app/1/hello"]
+    assert all(owner.endswith("nexgeraete.api") for owner in owners), owners
+
+
+def test_the_ipad_takes_its_key_from_the_module_and_speaks_v1_with_it(client: TestClient, operator: Account) -> None:
+    """V6: an app built on NexKonto hands its connection on through iCloud with ``POST /api/app/1/devices`` (``Handoff``,
+    as in every app); the iPad's key is an ``npd_`` key like any and opens nexpaper's own ``/api/v1``."""
+    phone = client.post("/api/v1/devices", json={"name": "iPhone"}).json()["token"]
+    with program() as device:
+        answer = device.post("/api/app/1/devices", headers={**bearer(phone), **NEW_APP},
+                             json={"device_name": "Kim's iPad", "device_kind": "ipados"})
+        assert answer.status_code == 201, answer.text
+        body = answer.json()
+        ipad = str(body["token"])
+        assert ipad.startswith("npd_") and ipad != phone and body["device"]["via"] == "icloud"
+        assert device.get("/api/v1/auth/me", headers=bearer(ipad)).json()["name"] == "tester"
+        assert device.get("/api/app/1/me", headers=bearer(ipad)).json()["device"]["name"] == "Kim's iPad"
+    names = {row["name"] for row in client.get("/api/v1/devices").json()}
+    assert names == {"iPhone", "Kim's iPad"}
+
+
+def test_the_old_way_stays_for_the_published_app_and_both_count_for_the_hour(client: TestClient,
+                                                                              operator: Account) -> None:
+    """nexpaper-ios up to 1.3.x keeps ``POST /api/v1/devices/sibling`` with its answer of before; both ways are the
+    module's ``pairing.sibling``, so the limit of an hour is one for both, not one each."""
+    from app.services import devices as device_service
+
+    phone = client.post("/api/v1/devices", json={"name": "iPhone"}).json()["token"]
+    with program() as device:
+        old = device.post("/api/v1/devices/sibling", headers=bearer(phone), json={"name": "iPad"})
+        assert old.status_code == 201 and set(old.json()) == {"device", "token", "account", "account_id"}
+        for n in range(device_service.SIBLINGS_PER_HOUR - 1):
+            made = device.post("/api/app/1/devices", headers={**bearer(phone), **NEW_APP},
+                               json={"device_name": f"iPad {n}"})
+            assert made.status_code == 201, made.text
+        stopped_new = device.post("/api/app/1/devices", headers={**bearer(phone), **NEW_APP},
+                                  json={"device_name": "one more"})
+        stopped_old = device.post("/api/v1/devices/sibling", headers=bearer(phone), json={"name": "one more"})
+    assert (stopped_new.status_code, stopped_new.json()["detail"]["code"]) == (429, "too_many_attempts")
+    assert stopped_old.status_code == 429

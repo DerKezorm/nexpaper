@@ -5,6 +5,7 @@ another account can end."""
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any
 
 from geraete_contract import NEW, auth, code_of, listed, new_device
@@ -33,6 +34,21 @@ def test_the_app_lists_the_account_s_devices_and_marks_this_one(app: Any) -> Non
     rows = answer.json()
     assert {row["name"]: row["this"] for row in rows} == {"Kim's iPhone": True, "Kim's Mac": False}
     assert phone not in answer.text
+
+
+def test_the_app_lists_the_newest_first_and_the_published_app_the_order_it_knows(app: Any, config: Any) -> None:
+    """Since 0.1.7: an app built on the module (``X-Nex-App``) gets the newest first, as everywhere; the published app
+    before the module gets the oldest first where the app says so (``oldest_first_without_header``: nexnotes, nextime),
+    else the same. Red here means two orders for the same app, or an own route of the app beside the module's."""
+    first = new_device(app, name="first")
+    app.travel(timedelta(seconds=5))
+    new_device(app, name="second")
+    with_header = app.device_client().get(f"{app.app_prefix}/devices", headers=auth(first))
+    without = app.device_client().get(f"{app.app_prefix}/devices", headers=auth(first, {}))
+    assert with_header.status_code == 200 and without.status_code == 200
+    assert [row["name"] for row in with_header.json()] == ["second", "first"]
+    expected = ["first", "second"] if config.oldest_first_without_header else ["second", "first"]
+    assert [row["name"] for row in without.json()] == expected
 
 
 def test_renaming_in_the_browser_and_in_the_app(app: Any, config: Any) -> None:

@@ -190,3 +190,24 @@ def test_a_new_device_is_told_to_the_others_not_to_itself(app: Any, package: Any
     told = _messages(app, "phone", private, package)
     assert len(told) == 1 and told[0]["type"] == "security" and "Kim's iPad" in told[0]["text"]
     assert app.paired_mails()[-1] == (app.account_id("owner"), "Kim's iPad")
+
+
+def test_every_message_carries_the_common_form(app: Any, config: Any, package: Any) -> None:
+    """Since 0.1.7 (V5): whatever the app sends, a device built on NexPush opens ``type`` (the kind), ``account`` (whose
+    device it is) and, where the app has a mark of its server, ``server``; a message that is not a silent nudge also
+    ``title`` and ``text``. Red here means a phone on the module needs an adapter of its own to show the app's
+    messages. ``tell`` of the adapter goes the app's own way, not a dict of its own."""
+    kind = _own_kind(config)
+    token = new_device(app)
+    private = sign_up_push(app, token, understands=[kind])
+    app.tell("owner", kind)
+    bodies = app.relay.to("ticket-one")
+    assert bodies, "the message reached the device"
+    message = _messages(app, "ticket-one", private, package)[-1]
+    assert message["type"] == kind
+    assert str(message["account"]) == str(app.account_id("owner"))
+    if config.server_id is not None:
+        assert message["server"] == config.server_id()
+    if not bodies[-1].get("quiet"):
+        assert isinstance(message.get("title"), str) and message["title"], "a notification needs a title"
+        assert isinstance(message.get("text"), str), "and a text (empty where there is none)"

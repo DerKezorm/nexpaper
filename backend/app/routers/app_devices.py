@@ -1,7 +1,8 @@
-"""The shared module geraete 0.1.4 in nexpaper (``services/geraete_store.py``): the parts that are nexpaper's own.
+"""The shared module geraete in nexpaper (``services/geraete_store.py``): the parts that are nexpaper's own.
 
-``GET /api/app/1/hello`` and ``GET /api/app/1/me``: the two routes of the app's own on ``/api/app/1``, where the iPhone
-apps built on NexKonto speak (``me`` with the key, through the module's ``api.device``). The rest of ``/api/app/1`` and
+``GET /api/app/1/me``: the route of the app's own on ``/api/app/1``, where the iPhone apps built on NexKonto speak
+(``me`` with the key, through the module's ``api.device``); ``hello`` is the module's route since geraete 0.1.6, with
+nexpaper's words from ``hello()`` here. The rest of ``/api/app/1`` and
 the browser's routes under ``/api/v1`` (``app-pairing``, ``app-connect``, ``app-devices``,
 ``server/accounts/{id}/devices``) are the module's (``main.py``). The pairing window's QR code is the module's too:
 with ``link_form="pair"`` (G58) its link is ``nexpaper://pair?server=…&code=…``, which nexpaper-ios up to 1.3 scans and
@@ -18,9 +19,12 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends
 
 from .. import __version__
-from ..services import geraete_store
+from ..db import SessionLocal
+from ..services import geraete_store, settings_service
+from ..services.oidc_store import SqlStore
 from ..vendor import nexgeraete
 from ..vendor.nexgeraete import api
+from ..vendor.nexoidc import providers
 
 router = APIRouter(include_in_schema=False)
 
@@ -29,10 +33,24 @@ Found = Annotated[nexgeraete.Caller, Depends(api.device(config=CONFIG, store=ger
                                                        clock=geraete_store.now))]
 
 
-@router.get("/api/app/1/hello")
-def hello() -> dict[str, Any]:
-    """Who answers here, before any key: the app, the version of ``/api/app/1``, the ways a device may come in."""
-    return {"app": CONFIG.app, "api": 1, "min_api": 1, "version": __version__, **api.hello_fields(CONFIG)}
+#: The interface nexpaper speaks at ``/api/app/1`` and the oldest an app may speak with this server.
+API = 1
+MIN_API = 1
+#: The parts of nexpaper's own interface beyond the module an app may ask for; none yet (its documents, uploads and
+#: deadlines are ``/api/v1`` with the same key).
+FEATURES: tuple[str, ...] = ()
+
+
+def hello() -> api.NexgeraeteHello:
+    """What nexpaper answers at ``GET /api/app/1/hello``, before any key (geraete 0.1.6, I30): the route is the
+    module's (``main.py``, ``hello=``), with the ways to sign in the sign-in page offers."""
+    with SessionLocal() as db:
+        ways = []
+        if settings_service.get(db, "password_login"):
+            ways.append("password")
+        if providers.public_list(SqlStore(db)):
+            ways.append("oidc")
+    return api.NexgeraeteHello(api=API, min_api=MIN_API, version=__version__, sign_in=ways, features=list(FEATURES))
 
 
 @router.get("/api/app/1/me")

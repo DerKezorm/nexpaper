@@ -37,7 +37,10 @@ def test_its_push_ticket_delivers_what_the_published_app_knows(app: Any, spec: L
     sent = app.relay.to(made.ticket)
     assert len(sent) == 1
     message = json.loads(package.seal.unseal(sent[0]["enc"], made.private_key, config.push_info))
-    assert message["type"] == config.legacy_kinds[0]
+    # Since 0.1.7 (G66) the app may send the published app its older form (``tell(legacy=)``, nexmail without ``type``);
+    # where the message names a kind, it is this one.
+    assert isinstance(message, dict) and message, "the published app opens a message"
+    assert message.get("type", config.legacy_kinds[0]) == config.legacy_kinds[0]
     app.announce("9.9.9")
     assert len(app.relay.to(made.ticket)) == 1, "an older app never gets a kind it does not know"
 
