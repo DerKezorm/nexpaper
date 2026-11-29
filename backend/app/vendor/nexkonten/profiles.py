@@ -12,7 +12,11 @@ operator changes it with the operator's own password, an operator without one af
 
 **Display name:** unique (``names.display_key``), may be empty in the profile (the username shows).
 
-**Language:** kept at the account, part of the profile.
+**Language:** kept at the account, part of the profile; "" means "like the browser". Since 1.2.0 the module keeps
+the browser's language too (``Account.browser_language``: at the setup, the invitation and every sign-in,
+``note_browser_language``), so that a mail to an account that chose none still speaks its language. A mail goes out
+in the first of ``mail_languages``: the account's own, its browser's, the operator's own, the operator's browser's;
+else English (the post module's ``letters.language_for``).
 
 **Address:** changed only with the password (an account without one: a fresh sign-in at the provider). With a mail
 server a new one counts only after its confirmation link, until then the old one; without one at once. The old
@@ -145,6 +149,37 @@ def change_language(store: Store, account_id: AccountId, language: str) -> Accou
     store.set_language(account.id, common.clean_language(language))
     store.commit()
     return reload(store, account.id)
+
+
+def note_browser_language(store: Store, account_id: AccountId, header: str) -> str:
+    """Since 1.2.0: at every sign-in (password, provider, passkey, a paired device's browser sign-in) the app hands
+    the request's ``Accept-Language`` here, the module keeps its language at the account and commits. A header that
+    names none keeps what was known; the account's own choice (``language``) stays as it is. Returns the language
+    kept ("" for none)."""
+    found = common.browser_language(header)
+    if not found:
+        return ""
+    account = store.get_account(account_id)
+    if account is None:
+        return ""
+    if account.browser_language != found:
+        store.set_browser_language(account.id, found)
+        store.commit()
+    return found
+
+
+def mail_languages(store: Store, account: Account | None) -> tuple[str, ...]:
+    """Since 1.2.0: the languages a mail to ``account`` may take, best first: its own, its browser's, then those of
+    the operator who stands for the server (``Store.first_operator``: own, browser's). The app hands them to
+    ``nexpost.letters.language_for(*mail_languages(store, account))``, which takes the first it has texts for, else
+    English; with None (an invitation to somebody without an account) only the operator's."""
+    chosen: list[str] = []
+    if account is not None:
+        chosen += [account.language, account.browser_language]
+    operator = store.first_operator()
+    if operator is not None:
+        chosen += [operator.language, operator.browser_language]
+    return tuple(choice for choice in chosen if choice)
 
 
 def _set_email(store: Store, account_id: AccountId, address: str, *, proven: bool) -> None:

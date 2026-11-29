@@ -17,6 +17,7 @@ from urllib.parse import quote, urlsplit
 
 from .common import (
     add_account,
+    browser_language,
     choose_days,
     clean_language,
     expired,
@@ -179,6 +180,7 @@ def accept_invite(
     mail: bool = False,
     older_request: bool = False,
     proven: bool = False,
+    browser: str = "",
 ) -> Accepted:
     """A new account with the rights of the invitation. The invitation goes first, in the same transaction, with one
     statement that must hit exactly one row: two people with the same link at the same moment make one account.
@@ -186,6 +188,9 @@ def accept_invite(
     ``older_request``: the request came from a client of the older version, which sent no display name: the username
     stands in for it (left empty when another account shows it). ``proven``: the app mailed this very link to the
     invitation's address itself, so an unchanged address is proven too (not for an invitation several may follow).
+    ``language`` is a language the person chose on the page, "" for none (since 1.2.0 the way of every app: the new
+    account follows its browser until it chooses one in its profile); ``browser`` (since 1.2.0) the request's
+    ``Accept-Language``, kept as ``Account.browser_language`` (without it the one of ``language``).
     A name an older version fixed in the invitation is taken as it is, also against today's rules."""
     invite = _open(store, key)
     fixed = invite.username.strip()
@@ -219,6 +224,7 @@ def accept_invite(
             language=clean_language(language),
             invite=invite,
             email_proven=proven and from_invite,
+            browser_language=browser_language(browser) or browser_language(language),
         ),
     )
     letter = None

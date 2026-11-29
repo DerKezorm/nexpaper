@@ -21,7 +21,15 @@ import threading
 from dataclasses import dataclass
 
 from . import config
-from .common import add_account, clean_language, log, next_step, reload, tell
+from .common import (
+    add_account,
+    browser_language,
+    clean_language,
+    log,
+    next_step,
+    reload,
+    tell,
+)
 from .errors import AccountError
 from .model import EVENT_CREATED, Account, Event, NewAccount, Store
 from .names import check_password_rule, check_username, clean_display_name, clean_email
@@ -104,11 +112,20 @@ class SetUp:
 
 
 def setup(
-    store: Store, *, code: str, display_name: str, username: str, email: str, password: str, language: str = ""
+    store: Store,
+    *,
+    code: str,
+    display_name: str,
+    username: str,
+    email: str,
+    password: str,
+    language: str = "",
+    browser: str = "",
 ) -> SetUp:
     """The operator's account. ``already_set_up`` when any account exists, ``setup_code_wrong`` before anything
     else is looked at, then the fields in the order of the page. ``language`` comes from the browser silently (no
-    field); the account changes it in its profile."""
+    field); the account changes it in its profile. Since 1.2.0 ``browser`` is the request's ``Accept-Language``: its
+    language is kept as ``Account.browser_language`` (without it the one of ``language``)."""
     with _lock:
         check_code(store, code)
         shown = clean_display_name(display_name)
@@ -130,6 +147,7 @@ def setup(
                 password=password,
                 language=clean_language(language),
                 operator=True,
+                browser_language=browser_language(browser) or browser_language(language),
             ),
         )
         store.commit()

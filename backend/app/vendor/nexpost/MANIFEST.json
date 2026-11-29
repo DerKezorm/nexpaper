@@ -1,12 +1,12 @@
 {
   "files": {
-    "backend/app/vendor/nexpost/__init__.py": "sha256-83DDHrWyeE/Xv2J3/8AMySNBQgklE0+cDDXfta6Ylxo=",
+    "backend/app/vendor/nexpost/__init__.py": "sha256-r1KJYu/qxnwFvVMzaHX2Cuz5KYm/Nn0MnKaNoIx6h40=",
     "backend/app/vendor/nexpost/api.py": "sha256-d9czPymT8W471Z4WAbh3lZTwEHA1Vk0k7I8Je3nm2VA=",
     "backend/app/vendor/nexpost/app_letters.py": "sha256-e7Zlsf4ZJGjQZ/blfbdVrKzplZLplZcsmsIKj7PzUss=",
     "backend/app/vendor/nexpost/common.py": "sha256-jzdIvoos7ytL25avFuKepuKBeQ1ANcm1LCgN5zsWKS8=",
     "backend/app/vendor/nexpost/config.py": "sha256-MT3sikZaReaXP1bZ+//CLeIv26d2k7u4wZ64YcpfSQ4=",
     "backend/app/vendor/nexpost/errors.py": "sha256-At29rWVLLHyPYPtb2dPOKKr2RliqSTu++vZLC8n35jY=",
-    "backend/app/vendor/nexpost/letters.py": "sha256-j6acnxAycpWytNo8vtstuOnjHA2vSoA8Il5huoaZqQQ=",
+    "backend/app/vendor/nexpost/letters.py": "sha256-89H5gIHTS7R1gmkJkdX/0Rc1742kl7w40RWNidvhIRI=",
     "backend/app/vendor/nexpost/model.py": "sha256-YKymx7sasNhpqQTZyd4TEdHqHTN18bLrBDEI0F5judg=",
     "backend/app/vendor/nexpost/outbox.py": "sha256-Wy1h5Hb0mGp+Q5kEOlfz616oF0aQZBaUHFad9XqDjck=",
     "backend/app/vendor/nexpost/send.py": "sha256-9DL/1QDDQ5PEgBUuOtZjxNQlRVnLK1gRby/9ecZJmQo=",
@@ -36,5 +36,5 @@
     "fastapi": ">=0.121.0"
   },
   "vendor_path": "backend/app/vendor/nexpost",
-  "version": "1.1.0"
+  "version": "1.2.0"
 }

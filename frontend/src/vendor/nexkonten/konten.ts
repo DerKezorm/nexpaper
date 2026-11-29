@@ -147,7 +147,7 @@ export const FIELDS: Record<AccountField, FieldSpec> = {
   currentPassword: { label: 'account.currentPassword', hint: '', type: 'password', autoComplete: 'current-password', required: true, maxLength: 0 },
   newPassword: { label: 'account.newPassword', hint: 'account.passwordRules', type: 'password', autoComplete: 'new-password', required: true, maxLength: 0 },
   passwordRepeat: { label: 'account.passwordRepeat', hint: '', type: 'password', autoComplete: 'new-password', required: true, maxLength: 0 },
-  language: { label: 'account.language', hint: '', type: 'select', autoComplete: 'language', required: true, maxLength: 0 },
+  language: { label: 'account.language', hint: 'account.languageHint', type: 'select', autoComplete: 'language', required: true, maxLength: 0 },
 }
 
 /** The screens and their fields, top to bottom. Below the fields: the button, then (login and invitation) the
@@ -179,6 +179,41 @@ export function fieldLabel(screen: AccountScreen, field: AccountField): string {
 }
 
 export type AccountScreen = keyof typeof SCREENS
+
+/** Since 1.2.0: the value of the choice "As the browser" (``account.languageBrowser``) in the field language: the
+ * account chose none, its pages and mails follow its browser. */
+export const LANGUAGE_BROWSER = ''
+
+/** Since 1.2.0: one choice of the field language. */
+export type LanguageChoice = { value: string; label: string }
+
+/** Since 1.2.0: what the field language of the profile shows, the same in every app. Its value is the language the
+ * account **keeps** (``language`` of the account as the server gives it), never the language the page happens to be
+ * in: "" shows "As the browser" (``account.languageBrowser``), the first choice. ``options`` are the app's languages
+ * (``nexsprachen.useLanguageOptions``: code, name, added by the operator); a kept ``de-AT`` shows as ``de`` when the
+ * app has no ``de-AT``, a kept language the app does not offer stays visible as its code rather than being shown as
+ * another. Saving "" means "as the browser" (``profiles.change_language``). */
+export function languageField(
+  kept: string | null | undefined,
+  options: readonly { code: string; name: string; added?: boolean }[],
+  t: (key: string) => string,
+): { value: string; choices: LanguageChoice[] } {
+  const choices: LanguageChoice[] = [
+    { value: LANGUAGE_BROWSER, label: t('account.languageBrowser') },
+    ...options.map((option) => ({
+      value: option.code,
+      label: option.added ? `${option.name} ${t('account.languageByOperator')}` : option.name,
+    })),
+  ]
+  const stored = (kept ?? '').trim()
+  if (!stored) return { value: LANGUAGE_BROWSER, choices }
+  const exact = options.find((option) => option.code === stored)
+  if (exact) return { value: exact.code, choices }
+  const main = stored.split(/[-_]/)[0]?.toLowerCase() ?? ''
+  const near = options.find((option) => option.code.toLowerCase() === main)
+  if (near) return { value: near.code, choices }
+  return { value: stored, choices: [...choices, { value: stored, label: stored }] }
+}
 
 /** The parts of the account pages, top to bottom, each titled with ``account.<part>``. ``providerEmailOffer``
  * (since 0.3.3) shows only while the account has ``offered_email``: "Use the address from <provider>?" with
