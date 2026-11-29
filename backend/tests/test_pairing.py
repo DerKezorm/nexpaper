@@ -56,7 +56,9 @@ def later(monkeypatch: pytest.MonkeyPatch, seconds: float) -> None:
 def test_a_code_pairs_a_device_that_then_speaks_for_the_account(client: TestClient, operator: Account) -> None:
     shown = show_code(client)
     code = shown["code"]
-    assert len(code) == 14 and code.count("-") == 2
+    # V17 (1.14.2): the shared module's length, eight in two groups of four (twelve before; nexpaper-ios up to 1.3
+    # takes any length).
+    assert len(code) == 9 and code.count("-") == 1
     assert shown["link"].startswith("nexpaper://pair?") and "server=http" in shown["link"]
     assert parse_qs(urlsplit(shown["link"]).query)["code"] == [code]
     assert shown["qr_svg"].startswith("<svg") and shown["server"] == "http://testserver"

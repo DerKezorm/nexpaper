@@ -41,16 +41,16 @@ logger = logging.getLogger("nexpaper.auth")
 #: The published iPhone app (nexpaper-ios) in the App Store.
 APP_STORE_URL = "https://apps.apple.com/app/nexpaper/id6824032969"
 
-#: nexpaper's devices: ``npd_`` and 32 random bytes as before, a code of twelve letters for five minutes. nexpaper sends
-#: no notifications through the relay of its own yet (it has Web Push for browsers), so it has no kinds; the module's
-#: ``update`` and ``security`` reach only apps that say they understand them. The published app speaks ``/api/v1`` and
-#: never the module's old forms; ``nex`` is the form of ``/api/app/1``.
+#: nexpaper's devices: ``npd_`` and 32 random bytes as before, a code of the module's length (eight letters since
+#: 1.14.2, twelve before; nexpaper-ios up to 1.3 takes any length) for five minutes. nexpaper sends no notifications
+#: through the relay of its own yet (it has Web Push for browsers), so it has no kinds; the module's ``update`` and
+#: ``security`` reach only apps that say they understand them. The published app speaks ``/api/v1`` and never the
+#: module's old forms; ``nex`` is the form of ``/api/app/1``.
 CONFIG = AppConfig(
     app="nexpaper",
     scheme="nexpaper",
     token_prefix="npd_",
     form=nexgeraete.FORM_NEX,
-    code_length=12,
     pairing_minutes=5,
     # G57: up to five QR codes may wait on the module's route (several windows at once); nexpaper's old way ends the one
     # before with a new one (``pairing.start(replace=True)``: ``/api/v1/devices/pairing``).

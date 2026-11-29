@@ -4,12 +4,12 @@ Both end in the same place: a device token (``npd_``, ``services/devices.py``) f
 listed with the signed-in devices and revocable one by one. Only a full session of a signed-in browser makes a code
 (the second factor was met there), so a device never gets in past the second factor.
 
-**The QR code.** ``start_qr`` makes a code of twelve letters and digits (about 60 bits), valid for five minutes and
-once, through the shared module geraete (``services/geraete_store.py``: the same code also pairs a new app by its QR
-code). A new code ends the one before. The device sends it with a name of its own to ``POST /api/v1/devices/pair``
-(``redeem_qr``) and gets the token. A wrong code counts against the sender like a wrong password (the brake per
-address in the router). Two devices with the same code at the same moment: the one that takes the write lock first
-wins, the other hears "no such code" (the code is marked used only while it is still open).
+**The QR code.** ``start_qr`` makes a code of eight letters and digits (the shared module's, about 40 bits, behind the
+sign-in brake), valid for five minutes and once, through the shared module geraete (``services/geraete_store.py``: the
+same code also pairs a new app by its QR code). A new code ends the one before. The device sends it with a name of its
+own to ``POST /api/v1/devices/pair`` (``redeem_qr``) and gets the token. A wrong code counts against the sender like a
+wrong password (the brake per address in the router). Two devices with the same code at the same moment: the one that
+takes the write lock first wins, the other hears "no such code" (the code is marked used only while it is still open).
 
 **OAuth 2 with PKCE** (RFC 6749, RFC 7636, RFC 8252). An app opens ``/oauth/authorize`` of the web app in the browser
 with its ``client_id``, a ``redirect_uri`` from the fixed list of that app, ``code_challenge`` (S256 only; ``plain`` is

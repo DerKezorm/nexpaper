@@ -34,7 +34,7 @@ def test_the_window_s_qr_code_pairs_the_published_app(client: TestClient, operat
     query = parse_qs(link.query)
     assert query["server"] == ["http://testserver"] and query["code"] == [body["code"]]
     assert query["pairing"] == [body["id"]] and query["secret"] == [body["secret"]]
-    assert body["qr_svg"].startswith("<svg") and len(body["code"]) == 14
+    assert body["qr_svg"].startswith("<svg") and len(body["code"]) == 9  # V17: eight, in groups of four
     # nexpaper-ios 1.3 sends the code with a name of its own, as before.
     with program() as phone:
         paired = phone.post("/api/v1/devices/pair", json={"code": body["code"], "name": "iPhone von Jule"})
@@ -174,3 +174,23 @@ def test_the_old_way_stays_for_the_published_app_and_both_count_for_the_hour(cli
         stopped_old = device.post("/api/v1/devices/sibling", headers=bearer(phone), json={"name": "one more"})
     assert (stopped_new.status_code, stopped_new.json()["detail"]["code"]) == (429, "too_many_attempts")
     assert stopped_old.status_code == 429
+
+
+def test_the_code_to_type_has_the_module_s_length_on_both_ways(client: TestClient, operator: Account) -> None:
+    """V17 (1.14.2): nexpaper gives codes of the module's length, the same as every nex app; the QR link keeps the form
+    ``pair`` that nexpaper-ios up to 1.3 reads, and that app trades the shorter code as before."""
+    from dataclasses import fields
+
+    from app.services import geraete_store
+    from app.vendor.nexgeraete import AppConfig
+
+    default = next(field.default for field in fields(AppConfig) if field.name == "code_length")
+    assert geraete_store.CONFIG.code_length == default and geraete_store.CONFIG.link_form == "pair"
+    window = client.post("/api/v1/app-pairing", json={"address": "http://testserver"}).json()
+    assert len(window["code"].replace("-", "")) == default
+    assert parse_qs(urlsplit(window["link"]).query)["code"] == [window["code"]]
+    old = client.post("/api/v1/devices/pairing").json()
+    assert len(old["code"].replace("-", "")) == default
+    with program() as published:
+        paired = published.post("/api/v1/devices/pair", json={"code": old["code"], "name": "iPhone"})
+    assert paired.status_code == 201, paired.text

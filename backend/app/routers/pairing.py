@@ -41,7 +41,8 @@ def _base(request: Request, db: DbSession) -> str:
 
 
 class PairingOut(BaseModel):
-    #: The code to type by hand: twelve letters and digits in groups of four, valid until ``expires_at`` and once.
+    #: The code to type by hand: eight letters and digits in groups of four (the shared module's length since 1.14.2),
+    #: valid until ``expires_at`` and once.
     code: str
     expires_at: datetime
     #: The public address of nexpaper, to type next to the code.

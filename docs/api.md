@@ -525,7 +525,7 @@ device stands under **Settings › My account › Connections › Devices** and 
 ### With a code (QR code)
 
 1. The person opens **Settings › My account › Connections › Devices, "Connect iPhone or iPad"** in the browser: `POST /api/v1/devices/pairing` (browser
-   only) makes a code of twelve letters and digits (`code`, e.g. `KRAF-T7Q2-K9XW`), valid for **5 minutes and once**; a new
+   only) makes a code of eight letters and digits (`code`, e.g. `KRAF-T7Q2`; twelve before 1.14.2), valid for **5 minutes and once**; a new
    code ends the one before. The QR code holds `nexpaper://pair?server=<address>&code=<code>`; the page shows address and code
    for typing as well.
 2. The device sends `POST /api/v1/devices/pair` with `{"code": "...", "name": "iPhone of Jule"}`: no sign-in, no tab header.
