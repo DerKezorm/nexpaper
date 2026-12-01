@@ -1,4 +1,34 @@
 {
+  "1.15.0": {
+    "lead": "You now share vaults in the same “Share” window as in every nex app: everybody on the server with picture and name, one tap shares. Who only reads or edits a vault can leave it on their own.",
+    "sections": [
+      {
+        "title": "Sharing with profile pictures",
+        "where": "Manage vaults, the “Share” button of a vault",
+        "body": "At the top you search by name or mail address, below are all people of the server with their profile picture. One tap gives the person the vault with the right chosen above the row: Read, Edit or Manage. Under “Has access” you change the right of each person or take them out; every change counts at once. Who is in already is greyed out in the row. The window never shows other people’s mail addresses. New people are still added by the operator, and the window says so."
+      },
+      {
+        "title": "A mail when sharing",
+        "where": "The person’s mail",
+        "body": "Whoever gets a vault shared anew receives a mail in their language, with the right and a button to the vaults, as long as the server sends mail and the address is confirmed. A changed right or taking someone out sends nothing."
+      },
+      {
+        "title": "Leaving",
+        "where": "Manage vaults",
+        "body": "Who only reads or edits a vault leaves it with “Leave” on its card, after a question. Who manages it finds “Leave” in the “Share” window at their own row. A shared vault always keeps someone who manages it, and nobody leaves their own vault."
+      },
+      {
+        "title": "Settings of a vault",
+        "where": "Manage vaults, the gear",
+        "body": "The gear is now called “Settings” and holds the reference field and, for shared vaults, “Delete vault”. Who is in it is in the “Share” window."
+      }
+    ],
+    "smallTitle": "Also",
+    "small": [
+      "Single documents are still shared in the document’s “Share” window, together with the links to the outside.",
+      "The iPhone app keeps working as it is; sharing vaults comes with its next version. Programs find the new routes under /api/sharing."
+    ]
+  },
   "1.14.0": {
     "lead": "Every document now has a reference: a field of its own for the number you file and search by, such as a patient file, a tax or a customer number. Each vault gives the field its own name.",
     "sections": [

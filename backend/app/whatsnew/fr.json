@@ -1,4 +1,34 @@
 {
+  "1.15.0": {
+    "lead": "Vous partagez désormais les coffres dans la même fenêtre « Partager » que dans toutes les apps nex : toutes les personnes du serveur avec photo et nom, un toucher suffit pour partager. Qui ne fait que lire ou modifier un coffre peut le quitter lui-même.",
+    "sections": [
+      {
+        "title": "Partager avec les photos de profil",
+        "where": "Gérer les coffres, bouton « Partager » d’un coffre",
+        "body": "En haut, vous cherchez par nom ou adresse mail ; en dessous figurent toutes les personnes du serveur avec leur photo de profil. Un toucher donne le coffre à la personne avec le droit choisi au-dessus de la rangée : Lecture, Modification ou Gestion. Sous « Ont accès », vous changez le droit de chaque personne ou la retirez ; chaque changement vaut immédiatement. Qui est déjà dedans apparaît grisé. La fenêtre ne montre jamais les adresses mail des autres. Les nouvelles personnes sont toujours ajoutées par l’administrateur, et la fenêtre le rappelle."
+      },
+      {
+        "title": "Un mail lors du partage",
+        "where": "Mail de la personne",
+        "body": "Qui reçoit un coffre nouvellement partagé reçoit un mail dans sa langue, avec le droit et un bouton vers les coffres, si le serveur envoie des mails et que l’adresse est confirmée. Un droit modifié ou un retrait n’envoie rien."
+      },
+      {
+        "title": "Quitter",
+        "where": "Gérer les coffres",
+        "body": "Qui ne fait que lire ou modifier un coffre le quitte avec « Quitter » sur sa carte, après confirmation. Qui le gère trouve « Quitter » dans la fenêtre « Partager », sur sa propre ligne. Un coffre partagé garde toujours quelqu’un qui le gère, et personne ne quitte son propre coffre."
+      },
+      {
+        "title": "Réglages d’un coffre",
+        "where": "Gérer les coffres, l’engrenage",
+        "body": "L’engrenage s’appelle désormais « Réglages » et contient le champ de référence et, pour les coffres partagés, « Supprimer le coffre ». Qui en fait partie figure dans la fenêtre « Partager »."
+      }
+    ],
+    "smallTitle": "En outre",
+    "small": [
+      "Les documents seuls se partagent toujours dans la fenêtre « Partager » du document, avec les liens vers l’extérieur.",
+      "L’app iPhone continue de fonctionner telle quelle ; le partage des coffres arrivera avec sa prochaine version. Les programmes trouvent les nouvelles routes sous /api/sharing."
+    ]
+  },
   "1.14.0": {
     "lead": "Chaque document a désormais une référence : un champ à lui pour le numéro sous lequel tu classes et cherches, par exemple un dossier patient, un numéro fiscal ou un numéro client. Chaque coffre donne au champ son propre nom.",
     "sections": [

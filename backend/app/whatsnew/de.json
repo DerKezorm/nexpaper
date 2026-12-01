@@ -1,4 +1,34 @@
 {
+  "1.15.0": {
+    "lead": "Tresore teilst du jetzt im selben Fenster „Teilen“ wie in allen nex-Apps: alle Personen des Servers mit Bild und Namen, ein Tippen teilt. Wer einen Tresor nur liest oder bearbeitet, kann ihn selbst verlassen.",
+    "sections": [
+      {
+        "title": "Teilen mit Profilbildern",
+        "where": "Tresore verwalten, Knopf „Teilen“ am Tresor",
+        "body": "Oben suchst du nach Name oder Mailadresse, darunter stehen alle Personen des Servers mit Profilbild. Ein Tippen gibt dem Tresor die Person mit dem Recht, das über der Reihe gewählt ist: Lesen, Bearbeiten oder Verwalten. Unter „Hat Zugriff“ änderst du das Recht je Person oder nimmst sie heraus, jede Änderung gilt sofort. Wer schon drin ist, ist in der Reihe ausgegraut. Mailadressen anderer zeigt das Fenster nie. Neue Personen legt weiter der Betreiber an, darauf weist das Fenster hin."
+      },
+      {
+        "title": "Eine Mail beim Teilen",
+        "where": "Mail der Person",
+        "body": "Wer einen Tresor neu geteilt bekommt, erhält eine Mail in seiner Sprache, mit dem Recht und einem Knopf zu den Tresoren, sofern der Server Mail verschickt und die Adresse bestätigt ist. Ein geändertes Recht oder das Herausnehmen schickt nichts."
+      },
+      {
+        "title": "Verlassen",
+        "where": "Tresore verwalten",
+        "body": "Wer einen Tresor nur liest oder bearbeitet, verlässt ihn mit „Verlassen“ an seiner Karte, nach einer Rückfrage. Wer verwaltet, findet „Verlassen“ im Fenster „Teilen“ bei der eigenen Zeile. Ein gemeinsamer Tresor behält immer jemanden, der ihn verwaltet, und den eigenen Tresor verlässt niemand."
+      },
+      {
+        "title": "Einstellungen des Tresors",
+        "where": "Tresore verwalten, Zahnrad",
+        "body": "Das Zahnrad heißt jetzt „Einstellungen“ und enthält das Aktenzeichen-Feld und, bei gemeinsamen Tresoren, „Tresor löschen“. Wer drin ist, steht im Fenster „Teilen“."
+      }
+    ],
+    "smallTitle": "Außerdem",
+    "small": [
+      "Einzelne Dokumente teilst du weiter im Fenster „Teilen“ des Dokuments, zusammen mit den Links nach außen.",
+      "Die iPhone-App läuft unverändert weiter; das Teilen von Tresoren kommt mit ihrer nächsten Version. Programme finden die neuen Wege unter /api/sharing."
+    ]
+  },
   "1.14.0": {
     "lead": "Jedes Dokument hat jetzt ein Aktenzeichen: ein eigenes Feld für die Nummer, nach der du ablegst und suchst, etwa eine Patientenakte, ein Steuer- oder ein Kundenzeichen. Jeder Tresor gibt dem Feld seinen eigenen Namen.",
     "sections": [
