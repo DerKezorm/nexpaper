@@ -109,10 +109,11 @@ OPEN = {
     ("POST", "/api/app/1/pairing/{pairing_id}/key"),
 }
 
-#: The fixed places of the shared MCP, verbinden and geraete modules, the same in every nex app (Entwurf MCP-Modul: one
-#: address for all; ``/api/app/1`` for the iPhone apps built on NexKonto): the only routes outside ``/api/v1``.
+#: The fixed places of the shared MCP, verbinden, geraete and teilen modules, the same in every nex app (Entwurf
+#: MCP-Modul: one address for all; ``/api/app/1`` for the iPhone apps built on NexKonto; ``/api/sharing`` the page's
+#: dialog "Share", since 1.15.0): the only routes outside ``/api/v1``.
 MODULE_PLACES = ("/api/mcp", "/api/oauth/", "/.well-known/oauth-", "/api/connect/", "/.well-known/nex-app",
-                 "/api/app/")
+                 "/api/app/", "/api/sharing/")
 
 
 def concrete(path: str) -> str:
@@ -468,7 +469,11 @@ def test_the_description_is_served_and_names_the_ways_in() -> None:
             "/api/connect/return", "/api/connect/partners/{partner}/check", "/api/connect/partners/{partner}",
             "/api/connect/consent", "/api/connect/admin",
             # verbinden 0.2.0 (B16, V58): the operator takes over or drops an address a partner suggested.
-            "/api/connect/admin/suggestions/{partner}"]), "only the shared modules' places for people and programs"
+            "/api/connect/admin/suggestions/{partner}",
+            # teilen 0.1.1 (1.15.0): the dialog "Share" of a vault, the same routes in every nex app.
+            "/api/sharing/people", "/api/sharing/{kind}/{thing_id}", "/api/sharing/{kind}/{thing_id}/people/{account}",
+            "/api/sharing/{kind}/{thing_id}/guest-link", "/api/sharing/{kind}/{thing_id}/guest-link/renew",
+        ]), "only the shared modules' places for people and programs"
         assert "HTTPBearer" in str(answer.json()["components"]["securitySchemes"])
 
 

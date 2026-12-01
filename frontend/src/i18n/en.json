@@ -739,7 +739,6 @@
     "shared": "shared",
     "documents_one": "{{n}} document",
     "documents_other": "{{n}} documents",
-    "changeRights": "Change access",
     "you": "You",
     "viewDocuments": "View documents",
     "defaultHint": "your uploads go here",
@@ -756,13 +755,7 @@
     "linkMeta": "until {{until}} · opened {{count}}×",
     "withdraw": "Revoke",
     "note": "Note: a personal vault means that nexpaper shows it to nobody else. The files are stored as plain files on the server, so that they stay yours without nexpaper; whoever runs the server can see them there.",
-    "saved": "Access saved.",
     "created": "Vault “{{name}}” created.",
-    "membersMine": "Share my vault",
-    "membersOf": "{{name}}: who may do what",
-    "ownerNote": "Owner, always manages",
-    "remove": "Remove",
-    "right": "Right of {{name}}",
     "createTitle": "Shared vault",
     "createText": "For everything that belongs to several people: household, car, holiday flat, a small business. You decide afterwards who may do what.",
     "nameLabel": "Name",
@@ -775,7 +768,13 @@
     "deleteMove": "The documents in it, including those in the trash, go to this vault:",
     "deleteNowhere": "There is no other vault you may add documents to. Move them first, then the vault can be deleted.",
     "deleteConfirm": "Delete",
-    "deleted": "Vault “{{name}}” deleted."
+    "deleted": "Vault “{{name}}” deleted.",
+    "share": "Share",
+    "settings": "Settings",
+    "settingsTitle": "{{name}}: settings",
+    "settingsSaved": "Saved.",
+    "leave": "Leave",
+    "left": "You left “{{name}}”."
   },
   "share": {
     "title": "Share",
@@ -2043,12 +2042,6 @@
       "text": "{{name}} can no longer open \"{{title}}\" through this share afterwards.",
       "confirm": "Remove share"
     },
-    "members": {
-      "title": "Remove from the vault?",
-      "text_one": "{{names}} sees nothing in this vault afterwards. Documents shared one by one stay visible. To let them back in, add them again.",
-      "text_other": "{{names}} see nothing in this vault afterwards. Documents shared one by one stay visible. To let them back in, add them again.",
-      "confirm": "Remove"
-    },
     "export": {
       "title": "Delete the export?",
       "text": "The ZIP file is deleted and the links to it stop working. This cannot be undone; a new export is possible.",
@@ -2134,6 +2127,11 @@
       "tags_other": "The {{count}} documents with the tag “{{from}}” get “{{into}}”. “{{from}}” is deleted. This cannot be brought back.",
       "unused": "“{{from}}” has no document and is deleted. This cannot be brought back.",
       "confirm": "Merge"
+    },
+    "leaveVault": {
+      "title": "Leave “{{name}}”?",
+      "text": "Afterwards you see nothing in this vault. Documents shared with you one by one stay visible. You only get back in when somebody shares the vault with you again.",
+      "confirm": "Leave"
     }
   },
   "kinds": {

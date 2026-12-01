@@ -340,11 +340,60 @@ export function languageOf(language: string | null | undefined): NexuiLanguageCo
   return base === 'de' || base === 'fr' ? base : 'en'
 }
 
-/** The kit's words in the language that counts here. */
-export function useNexuiTexts(): NexuiTexts {
+/** The kit's language that counts here: the one `NexuiLanguage` sets, else the page's (since 1.4.0; before, modules
+ * found it by comparing `useNexuiTexts()` with the tables, which the operator's own words would break). */
+export function useNexuiLanguage(): NexuiLanguageCode {
   const chosen = useContext(Chosen)
   const page = typeof document === 'undefined' ? null : document.documentElement.lang
-  return NEXUI_TEXTS[chosen ?? languageOf(page)]
+  return chosen ?? languageOf(page)
+}
+
+/** The kit's words in the language that counts here (since 1.4.0 with the operator's own words over them, see
+ * `ownTexts`). */
+export function useNexuiTexts(): NexuiTexts {
+  return ownTexts('ui', NEXUI_TEXTS[useNexuiLanguage()])
+}
+
+/* --- The operator's own words for the modules (since 1.4.0, with sprachen 1.1.0) ------------------------------- *
+ * A language the operator added (or a file over a built-in one) carries the words of the modules under `_module`,
+ * one group per module (`ui`, `geraete`, `log` …). The app hands that group to `setOwnModuleTexts` when the language
+ * becomes the page's, and every module takes its words through `ownTexts`: its own table of the nearest language
+ * (de, en, fr), with the operator's words over it. Before, a module only knew its three tables, and an added language
+ * showed its cards in English whatever the file said (nexmail Issue #24, 30.11.2026). */
+
+let own: { language: string; texts: Record<string, unknown> } | null = null
+const mergedCache = new WeakMap<object, { over: unknown; merged: unknown }>()
+
+/** The `_module` group of the language that now counts, or null to go back to the modules' own tables. */
+export function setOwnModuleTexts(language: string | null, texts: Record<string, unknown> | null | undefined): void {
+  own = language && texts && typeof texts === 'object' ? { language, texts } : null
+}
+
+function overlay(base: unknown, over: unknown): unknown {
+  if (typeof base === 'string') return typeof over === 'string' && over.trim() ? over : base
+  if (!base || typeof base !== 'object' || Array.isArray(base)) return base
+  if (!over || typeof over !== 'object' || Array.isArray(over)) return base
+  // Only the keys the module has: a file cannot add words a card never reads, nor change their kind.
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(base as Record<string, unknown>)) {
+    out[key] = overlay(value, (over as Record<string, unknown>)[key])
+  }
+  return out
+}
+
+/** A module's words (`base`, its table of the nearest language) with the operator's own words for `namespace` over
+ * them. `language`: when the module was given a language of its own (a card shown in another language than the
+ * page), the operator's words count only if they are for that language. The same object comes back for the same
+ * words, so a module may still compare tables. */
+export function ownTexts<T>(namespace: string, base: T, language?: string | null): T {
+  if (!own || (language && language !== own.language)) return base
+  const over = own.texts[namespace]
+  if (!over || typeof over !== 'object' || typeof base !== 'object' || base === null) return base
+  const known = mergedCache.get(base as object)
+  if (known && known.over === over) return known.merged as T
+  const merged = overlay(base, over) as T
+  mergedCache.set(base as object, { over, merged })
+  return merged
 }
 
 /** Fills `{name}` and the like in one of the kit's sentences. */

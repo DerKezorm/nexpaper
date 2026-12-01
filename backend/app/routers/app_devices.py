@@ -36,9 +36,10 @@ Found = Annotated[nexgeraete.Caller, Depends(api.device(config=CONFIG, store=ger
 #: The interface nexpaper speaks at ``/api/app/1`` and the oldest an app may speak with this server.
 API = 1
 MIN_API = 1
-#: The parts of nexpaper's own interface beyond the module an app may ask for; none yet (its documents, uploads and
-#: deadlines are ``/api/v1`` with the same key).
-FEATURES: tuple[str, ...] = ()
+#: The parts of nexpaper's own interface beyond the module an app may ask for: ``shares``, sharing a vault on the routes
+#: of the shared module teilen under ``/api/app/1/sharing`` (since 1.15.0). Its documents, uploads and deadlines are
+#: ``/api/v1`` with the same key.
+FEATURES: tuple[str, ...] = ("shares",)
 
 
 def hello() -> api.NexgeraeteHello:

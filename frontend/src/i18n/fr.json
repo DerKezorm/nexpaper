@@ -739,7 +739,6 @@
     "shared": "partagé",
     "documents_one": "{{n}} document",
     "documents_other": "{{n}} documents",
-    "changeRights": "Modifier les accès",
     "you": "Vous",
     "viewDocuments": "Voir les documents",
     "defaultHint": "vos téléversements arrivent ici",
@@ -756,13 +755,7 @@
     "linkMeta": "jusqu'au {{until}} · ouvert {{count}}×",
     "withdraw": "Révoquer",
     "note": "Remarque : un coffre personnel signifie que nexpaper ne le montre à personne d'autre. Les fichiers sont stockés comme fichiers ordinaires sur le serveur, pour qu'ils restent à vous sans nexpaper ; quiconque gère le serveur peut les voir là.",
-    "saved": "Accès enregistrés.",
     "created": "Coffre « {{name}} » créé.",
-    "membersMine": "Partager mon coffre",
-    "membersOf": "{{name}} : qui peut faire quoi",
-    "ownerNote": "Propriétaire, gère toujours",
-    "remove": "Retirer",
-    "right": "Droit de {{name}}",
     "createTitle": "Coffre partagé",
     "createText": "Pour tout ce qui concerne plusieurs personnes : ménage, voiture, maison de vacances, petite entreprise. Vous décidez ensuite qui peut faire quoi.",
     "nameLabel": "Nom",
@@ -775,7 +768,13 @@
     "deleteMove": "Les documents qu'il contient, corbeille comprise, vont dans ce coffre :",
     "deleteNowhere": "Il n'y a aucun autre coffre où vous pouvez déposer des documents. Déplacez-les d'abord, puis le coffre pourra être supprimé.",
     "deleteConfirm": "Supprimer",
-    "deleted": "Coffre « {{name}} » supprimé."
+    "deleted": "Coffre « {{name}} » supprimé.",
+    "share": "Partager",
+    "settings": "Réglages",
+    "settingsTitle": "{{name}} : réglages",
+    "settingsSaved": "Enregistré.",
+    "leave": "Quitter",
+    "left": "Vous avez quitté « {{name}} »."
   },
   "share": {
     "title": "Partager",
@@ -2043,12 +2042,6 @@
       "text": "{{name}} ne pourra plus ouvrir « {{title}} » par ce partage.",
       "confirm": "Retirer le partage"
     },
-    "members": {
-      "title": "Retirer du coffre ?",
-      "text_one": "{{names}} ne verra plus rien dans ce coffre. Les documents partagés individuellement restent visibles. Pour l'y réintégrer, ajoutez-le de nouveau.",
-      "text_other": "{{names}} ne verront plus rien dans ce coffre. Les documents partagés individuellement restent visibles. Pour les y réintégrer, ajoutez-les de nouveau.",
-      "confirm": "Retirer"
-    },
     "export": {
       "title": "Supprimer l'exportation ?",
       "text": "Le fichier ZIP est supprimé et les liens vers lui cessent de fonctionner. Cette action est irréversible ; une nouvelle exportation est possible.",
@@ -2134,6 +2127,11 @@
       "tags_other": "Les {{count}} documents avec l'étiquette « {{from}} » reçoivent « {{into}} ». « {{from}} » est supprimée. Cette action est irréversible.",
       "unused": "« {{from}} » n'a aucun document et est supprimé. Cette action est irréversible.",
       "confirm": "Fusionner"
+    },
+    "leaveVault": {
+      "title": "Quitter « {{name}} » ?",
+      "text": "Ensuite, vous ne voyez plus rien dans ce coffre. Les documents partagés individuellement avec vous restent visibles. Vous n’y revenez que si quelqu’un partage à nouveau le coffre avec vous.",
+      "confirm": "Quitter"
     }
   },
   "kinds": {

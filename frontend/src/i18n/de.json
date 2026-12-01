@@ -739,7 +739,6 @@
     "shared": "gemeinsam",
     "documents_one": "{{n}} Dokument",
     "documents_other": "{{n}} Dokumente",
-    "changeRights": "Freigaben ändern",
     "you": "Du",
     "viewDocuments": "Dokumente ansehen",
     "defaultHint": "hierhin gehen deine Uploads",
@@ -756,13 +755,7 @@
     "linkMeta": "bis {{until}} · {{count}}× geöffnet",
     "withdraw": "Zurückziehen",
     "note": "Hinweis: Ein persönlicher Tresor heißt, dass nexpaper ihn niemand anderem zeigt. Die Dateien liegen lesbar auf dem Server, damit sie dir auch ohne nexpaper gehören; wer den Server selbst verwaltet, kann sie dort sehen.",
-    "saved": "Freigaben gespeichert.",
     "created": "Tresor „{{name}}“ angelegt.",
-    "membersMine": "Meinen Tresor teilen",
-    "membersOf": "{{name}}: wer darf was",
-    "ownerNote": "Besitzer, immer Verwalten",
-    "remove": "Entfernen",
-    "right": "Recht von {{name}}",
     "createTitle": "Gemeinsamer Tresor",
     "createText": "Für alles, was mehreren gehört: Haushalt, Auto, Ferienwohnung, ein kleiner Betrieb. Wer was darf, legst du danach fest.",
     "nameLabel": "Name",
@@ -775,7 +768,13 @@
     "deleteMove": "Die Dokumente darin, auch die im Papierkorb, gehen in diesen Tresor:",
     "deleteNowhere": "Es gibt keinen anderen Tresor, in den du Dokumente legen darfst. Verschiebe sie erst, dann lässt sich der Tresor löschen.",
     "deleteConfirm": "Löschen",
-    "deleted": "Tresor „{{name}}“ gelöscht."
+    "deleted": "Tresor „{{name}}“ gelöscht.",
+    "share": "Teilen",
+    "settings": "Einstellungen",
+    "settingsTitle": "{{name}}: Einstellungen",
+    "settingsSaved": "Gespeichert.",
+    "leave": "Verlassen",
+    "left": "Du hast „{{name}}“ verlassen."
   },
   "share": {
     "title": "Teilen",
@@ -2043,12 +2042,6 @@
       "text": "{{name}} kann „{{title}}“ danach nicht mehr über diese Freigabe öffnen.",
       "confirm": "Freigabe entfernen"
     },
-    "members": {
-      "title": "Aus dem Tresor entfernen?",
-      "text_one": "{{names}} sieht danach nichts mehr in diesem Tresor. Einzeln geteilte Dokumente bleiben sichtbar. Wer wieder hinein soll, wird neu hinzugefügt.",
-      "text_other": "{{names}} sehen danach nichts mehr in diesem Tresor. Einzeln geteilte Dokumente bleiben sichtbar. Wer wieder hinein soll, wird neu hinzugefügt.",
-      "confirm": "Entfernen"
-    },
     "export": {
       "title": "Export löschen?",
       "text": "Die ZIP-Datei wird gelöscht, die Links dazu hören auf zu gehen. Das lässt sich nicht zurückholen, ein neuer Export ist möglich.",
@@ -2134,6 +2127,11 @@
       "tags_other": "Die {{count}} Dokumente mit dem Tag „{{from}}“ bekommen „{{into}}“. „{{from}}“ wird gelöscht. Das lässt sich nicht zurückholen.",
       "unused": "„{{from}}“ hat kein Dokument und wird gelöscht. Das lässt sich nicht zurückholen.",
       "confirm": "Zusammenführen"
+    },
+    "leaveVault": {
+      "title": "„{{name}}“ verlassen?",
+      "text": "Du siehst danach nichts mehr in diesem Tresor. Einzeln mit dir geteilte Dokumente bleiben sichtbar. Wieder hinein kommst du nur, wenn jemand den Tresor erneut mit dir teilt.",
+      "confirm": "Verlassen"
     }
   },
   "kinds": {

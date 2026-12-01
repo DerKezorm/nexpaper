@@ -158,6 +158,16 @@ answers `404 not_found`, exactly like one that does not exist; one they see but 
   and the owner of a personal vault always manages it. Nobody sees the personal vault of another person, the operator
   included, unless it was shared. The list comes with the caller's own vault first, then other personal vaults, then the
   shared ones in the order they were made; members with the owner first, then by right.
+- **Sharing a vault** (since 1.15.0) goes through the routes every nex app shares (the module teilen), outside
+  `/api/v1`: `/api/sharing` for a signed-in browser, `/api/app/1/sharing` for a device's key (`GET /api/app/1/hello`
+  names `shares` in `features`). `GET /people` lists the accounts of the server with name and picture, never an
+  address (`?address=` finds the one account with exactly that address); `GET /vault/{id}` is the dialog (for the owner
+  of a personal vault and who manages a vault; others with access `403 share_not_allowed`); `PUT
+  /vault/{id}/people/{account}` with `{"level": "read" | "edit" | "manage"}` shares or changes the level (a new share
+  mails the person); `DELETE /vault/{id}/people/{account}` takes it back, and with one's own id leaves (`204`; refused
+  with `share_owner` for the owner of a personal vault, `share_last_manager` for the last manager of a shared vault while
+  others are in it, `share_alone` for the only person in a shared vault). A vault has no guest link
+  (`share_guest_not_offered`). The member routes above stay as they are, for a browser only.
 - **Documents** (`/documents`): list (by id, `after`, `limit`; filters `vault_id`, `status`, `via_share=true|false`,
   `sender=<name>`, `tag=<name>`), read, change fields (`PATCH`: title, sender by name, `kind_id`, `date`, `amount` in cents,
   `tags`, `dates`, `status` inbox or filed), move to another vault (`edit` in both; sender and tags follow as the target

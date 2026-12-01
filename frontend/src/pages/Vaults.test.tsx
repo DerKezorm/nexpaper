@@ -1,7 +1,8 @@
 /**
  * The vaults page against test data: the cards with their members and rights, the documents shared one by one, the open
- * links, the dialog that changes who is in (sent on "Save", the owner of a personal vault staying), the operator's button
- * for a shared vault, and the operator's settings for links to the outside.
+ * links, sharing a vault in the dialog of the shared module teilen and leaving one from its card, the settings of a vault
+ * (its reference field, deleting a shared one), the operator's button for a shared vault, and the operator's settings for
+ * links to the outside.
  */
 import { act } from 'react'
 
@@ -83,11 +84,16 @@ describe('the cards', () => {
     expect([...cards[1].querySelectorAll('li')].map((li) => li.textContent)).toEqual(['TTomVerwalten', 'JDuLesen'])
   })
 
-  it('offer to change the rights only where the person manages', async () => {
+  it('offer sharing and the settings only where the person manages, and leaving where it does not', async () => {
     await page.show(<VaultsPage />, '/tresore')
-    expect(page.button('Freigaben ändern: Mein Tresor')).toBeTruthy()
-    expect(page.button('Freigaben ändern: Haushalt')).toBeTruthy()
-    expect(page.button('Freigaben ändern: Tom')).toBeUndefined()
+    for (const name of ['Mein Tresor', 'Haushalt']) {
+      expect(page.button(`Teilen: ${name}`)).toBeTruthy()
+      expect(page.button(`Einstellungen: ${name}`)).toBeTruthy()
+      expect(page.button(`Verlassen: ${name}`)).toBeUndefined()
+    }
+    expect(page.button('Teilen: Tom')).toBeUndefined()
+    expect(page.button('Einstellungen: Tom')).toBeUndefined()
+    expect(page.button('Verlassen: Tom')).toBeTruthy()
   })
 
   it('list the documents shared one by one and the open links, and revoke a link', async () => {
@@ -143,62 +149,56 @@ describe('the cards', () => {
 })
 
 describe('who is in a vault', () => {
-  it('is changed in a dialog and sent on Save, all of it in one call', async () => {
-    server.answers['PUT /api/v1/vaults/9/members'] = house
+  const sharingOfHouse = {
+    thing: { kind: 'vault', id: 9, name: 'Haushalt' },
+    levels: ['read', 'edit', 'manage'],
+    default_level: 'read',
+    owner: null,
+    people: [
+      { person: { id: 1, name: 'Jule', picture: null, letter: 'J', hue: 40, color: null }, level: 'manage', since: null },
+      { person: { id: 2, name: 'Tom', picture: null, letter: 'T', hue: 80, color: null }, level: 'edit', since: null },
+    ],
+    me: { id: 1, level: 'manage', operator: true, may_leave: true, leave_refused: null },
+    guest: { offered: false, allowed: false, link: null },
+  }
+  const everybody = { people: [
+    { id: 2, name: 'Tom', picture: null, letter: 'T', hue: 80, color: null },
+    { id: 3, name: 'Lea', picture: '/api/v1/avatars/3?v=1764567890', letter: 'L', hue: 120, color: null },
+  ] }
+
+  it('is shared in the dialog of the shared module: a tap shares at once, and the cards count anew', async () => {
+    server.answers['GET /api/sharing/vault/9'] = sharingOfHouse
+    server.answers['GET /api/sharing/people'] = everybody
+    server.answers['PUT /api/sharing/vault/9/people/3'] = { ...sharingOfHouse, people: [...sharingOfHouse.people, { person: everybody.people[1], level: 'read', since: null }] }
     await page.show(<VaultsPage />, '/tresore')
-    await page.click(page.button('Freigaben ändern: Haushalt'))
-    expect(page.text).toContain('Haushalt: wer darf was')
-    await page.choose(page.select('Recht von Tom'), 'manage')
-    await page.click(page.button('Entfernen: Lea'))
-    await page.click(page.button('Speichern'))
-    // Taking somebody out asks first, and says who loses the vault; Abbrechen sends nothing.
+    const before = server.calls.filter((c) => c.url === '/api/v1/vaults').length
+    await page.click(page.button('Teilen: Haushalt'))
+    await idle()
+    const dialog = document.querySelector('[data-testid="share-dialog"]')!
+    expect(dialog.textContent).toContain('„Haushalt“ teilen')
+    // The levels of a vault, the hint about new people (with the accounts' page for the operator), no guest link.
+    expect(dialog.textContent).toContain('Verwalten')
+    expect(dialog.textContent).toContain('Konten öffnen')
+    expect(dialog.textContent).not.toContain('Link für Gäste')
+    await page.click(dialog.querySelector<HTMLButtonElement>('button[aria-label="Lea hinzufügen"]'))
+    expect(server.changes()).toEqual(['PUT /api/sharing/vault/9/people/3'])
+    expect(server.called('PUT', '/api/sharing/vault/9/people/3')!.body).toEqual({ level: 'read' })
+    expect(server.calls.filter((c) => c.url === '/api/v1/vaults').length).toBe(before + 1)
+    // The routes of before are not used any more.
+    expect(server.calls.some((c) => c.url.includes('/members'))).toBe(false)
+  })
+
+  it('is left from the card where the person only reads, after asking', async () => {
+    server.answers['DELETE /api/sharing/vault/8/people/1'] = 204
+    await page.show(<VaultsPage />, '/tresore')
+    await page.click(page.button('Verlassen: Tom'))
     expect(server.changes()).toEqual([])
-    expect(plain(page.dialog!.textContent)).toContain('Lea sieht danach nichts mehr in diesem Tresor.')
+    expect(plain(page.dialog!.textContent)).toContain('„Tom“ verlassen?')
     await page.inDialog('Abbrechen')
     expect(server.changes()).toEqual([])
-    await page.click(page.button('Speichern'))
-    await page.inDialog('Entfernen')
-    expect(server.changes()).toEqual(['PUT /api/v1/vaults/9/members'])
-    expect(server.called('PUT', '/api/v1/vaults/9/members')!.body).toEqual({
-      members: [
-        { user_id: 1, right: 'manage' },
-        { user_id: 2, right: 'manage' },
-      ],
-    })
-  })
-
-  it('can add a person who is not in, with the right to read at first', async () => {
-    server.answers['PUT /api/v1/vaults/7/members'] = mineVault
-    await page.show(<VaultsPage />, '/tresore')
-    await page.click(page.button('Freigaben ändern: Mein Tresor'))
-    expect(page.text).toContain('Meinen Tresor teilen')
-    expect(page.text).toContain('Besitzer, immer Verwalten')
-    await page.click([...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Lea'))
-    await page.click(page.button('Speichern'))
-    expect(server.called('PUT', '/api/v1/vaults/7/members')!.body).toEqual({
-      members: [
-        { user_id: 1, right: 'manage' },
-        { user_id: 3, right: 'read' },
-      ],
-    })
-  })
-
-  it('leaves the owner of a personal vault no choice', async () => {
-    await page.show(<VaultsPage />, '/tresore')
-    await page.click(page.button('Freigaben ändern: Mein Tresor'))
-    expect(page.select('Recht von Jule')).toBeNull()
-    expect(page.button('Entfernen: Jule')).toBeUndefined()
-  })
-
-  it('shows what the server refuses and keeps the dialog open', async () => {
-    server.fails['PUT /api/v1/vaults/9/members'] = { status: 409, code: 'last_manager' }
-    await page.show(<VaultsPage />, '/tresore')
-    await page.click(page.button('Freigaben ändern: Haushalt'))
-    await page.click(page.button('Entfernen: Lea'))
-    await page.click(page.button('Speichern'))
-    await page.inDialog('Entfernen')
-    expect(page.text).toContain('Ein Tresor braucht mindestens einen, der ihn verwaltet.')
-    expect(page.button('Speichern')).toBeTruthy()
+    await page.click(page.button('Verlassen: Tom'))
+    await page.inDialog('Verlassen')
+    expect(server.changes()).toEqual(['DELETE /api/sharing/vault/8/people/1'])
   })
 })
 
@@ -209,28 +209,26 @@ describe('the reference field of a vault (#13)', () => {
     return label?.querySelector<HTMLInputElement>('input[type="checkbox"]') ?? null
   }
 
-  it('is set in the dialog of the own vault too, and sent before the people only when it changed', async () => {
+  it('is set in the settings of the own vault too, and sent only when it changed', async () => {
     server.answers['PATCH /api/v1/vaults/7'] = { ...mineVault, reference_name: 'Patientenakte', reference_hidden: true }
-    server.answers['PUT /api/v1/vaults/7/members'] = mineVault
     await page.show(<VaultsPage />, '/tresore')
-    await page.click(page.button('Freigaben ändern: Mein Tresor'))
+    await page.click(page.button('Einstellungen: Mein Tresor'))
     expect(page.text).toContain('Aktenzeichen-Feld')
     expect(nameField()!.placeholder).toBe('Aktenzeichen')
     expect(hide()!.checked).toBe(false)
     await page.type(nameField(), '  Patientenakte ')
     await page.check(hide())
     await page.click(page.button('Speichern'))
-    expect(server.changes()).toEqual(['PATCH /api/v1/vaults/7', 'PUT /api/v1/vaults/7/members'])
+    expect(server.changes()).toEqual(['PATCH /api/v1/vaults/7'])
     expect(server.called('PATCH', '/api/v1/vaults/7')!.body).toEqual({ reference_name: 'Patientenakte', reference_hidden: true })
   })
 
   it('sends only what changed, and an emptied name as the default', async () => {
     server.answers['GET /api/v1/vaults'] = [mineVault, toms, { ...house, reference_name: 'Patientenakte', reference_hidden: false }]
     server.answers['PATCH /api/v1/vaults/9'] = house
-    server.answers['PUT /api/v1/vaults/9/members'] = house
     await page.show(<VaultsPage />, '/tresore')
     expect(plain(page.box.querySelector('[data-testid="reference-note"]')!.textContent)).toBe('Das Aktenzeichen heißt hier „Patientenakte“.')
-    await page.click(page.button('Freigaben ändern: Haushalt'))
+    await page.click(page.button('Einstellungen: Haushalt'))
     expect(nameField()!.value).toBe('Patientenakte')
     await page.type(nameField(), '')
     await page.click(page.button('Speichern'))
@@ -244,11 +242,19 @@ describe('the reference field of a vault (#13)', () => {
     expect(plain(page.box.querySelector('[data-testid="reference-note"]')!.textContent)).toBe('Das Feld „Aktenzeichen“ ist ausgeblendet.')
   })
 
-  it('shows what the server refuses, and leaves the people as they were', async () => {
+  it('sends nothing when nothing changed', async () => {
+    await page.show(<VaultsPage />, '/tresore')
+    await page.click(page.button('Einstellungen: Mein Tresor'))
+    await page.click(page.button('Speichern'))
+    expect(server.changes()).toEqual([])
+    expect(page.dialog).toBeNull()
+  })
+
+  it('shows what the server refuses, and keeps the dialog open', async () => {
     // The server says `invalid_name`; the dialog names the field's name, not the vault's.
     server.fails['PATCH /api/v1/vaults/7'] = { status: 422, code: 'invalid_name' }
     await page.show(<VaultsPage />, '/tresore')
-    await page.click(page.button('Freigaben ändern: Mein Tresor'))
+    await page.click(page.button('Einstellungen: Mein Tresor'))
     await page.type(nameField(), 'Akte')
     await page.click(page.button('Speichern'))
     expect(page.text).toContain('Der Name des Felds hat höchstens 40 Zeichen, ohne Steuerzeichen.')
@@ -275,14 +281,14 @@ describe('a shared vault', () => {
     server.answers['GET /api/v1/vaults'] = [mineVault, toms, { ...house, documents: 0 }]
     server.answers['DELETE /api/v1/vaults/9'] = 204
     await page.show(<VaultsPage />, '/tresore')
-    await page.click(page.button('Freigaben ändern: Haushalt'))
+    await page.click(page.button('Einstellungen: Haushalt'))
     await page.inDialog('Tresor löschen')
     expect(page.dialog!.textContent).toContain('„Haushalt“ löschen?')
     expect(page.dialog!.querySelector('select')).toBeNull()
     // Abbrechen sends nothing and goes back to who is in.
     await page.inDialog('Abbrechen')
     expect(server.changes()).toEqual([])
-    expect(page.text).toContain('Haushalt: wer darf was')
+    expect(page.text).toContain('Haushalt: Einstellungen')
     await page.inDialog('Tresor löschen')
     await page.inDialog('Löschen')
     expect(server.changes()).toEqual(['DELETE /api/v1/vaults/9'])
@@ -292,7 +298,7 @@ describe('a shared vault', () => {
   it('sends the documents in it to a vault the person may add to, their own first, never one they only read', async () => {
     server.answers['DELETE /api/v1/vaults/9?move_to=7'] = 204
     await page.show(<VaultsPage />, '/tresore')
-    await page.click(page.button('Freigaben ändern: Haushalt'))
+    await page.click(page.button('Einstellungen: Haushalt'))
     await page.inDialog('Tresor löschen')
     const choice = page.dialog!.querySelector('select')!
     // Tom's vault (read only) is no place for them.
@@ -306,7 +312,7 @@ describe('a shared vault', () => {
     server.fails['DELETE /api/v1/vaults/9'] = { status: 409, code: 'vault_not_empty' }
     server.answers['DELETE /api/v1/vaults/9?move_to=7'] = 204
     await page.show(<VaultsPage />, '/tresore')
-    await page.click(page.button('Freigaben ändern: Haushalt'))
+    await page.click(page.button('Einstellungen: Haushalt'))
     await page.inDialog('Tresor löschen')
     await page.inDialog('Löschen')
     expect(page.dialog!.querySelector('select')).toBeTruthy()
@@ -317,7 +323,7 @@ describe('a shared vault', () => {
   it('cannot be deleted while there is nowhere for its documents to go', async () => {
     server.answers['GET /api/v1/vaults'] = [{ ...toms }, house]
     await page.show(<VaultsPage />, '/tresore')
-    await page.click(page.button('Freigaben ändern: Haushalt'))
+    await page.click(page.button('Einstellungen: Haushalt'))
     await page.inDialog('Tresor löschen')
     expect(page.dialog!.textContent).toContain('Es gibt keinen anderen Tresor, in den du Dokumente legen darfst.')
     expect(page.button('Löschen', page.dialog!)!.disabled).toBe(true)
@@ -325,7 +331,7 @@ describe('a shared vault', () => {
 
   it('is the only kind that offers it: a personal vault goes with its person', async () => {
     await page.show(<VaultsPage />, '/tresore')
-    await page.click(page.button('Freigaben ändern: Mein Tresor'))
+    await page.click(page.button('Einstellungen: Mein Tresor'))
     expect(page.button('Tresor löschen')).toBeUndefined()
   })
 })

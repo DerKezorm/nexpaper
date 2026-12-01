@@ -132,7 +132,8 @@ def test_hello_names_the_ways_to_sign_in_and_has_no_own_route(client: TestClient
     with program() as anyone:
         hello = anyone.get("/api/app/1/hello")
     assert hello.headers["Cache-Control"] == "no-store"
-    assert hello.json()["sign_in"] == ["password"] and hello.json()["features"] == []
+    # Since 1.15.0 nexpaper offers sharing on the routes of the module teilen (``/api/app/1/sharing``).
+    assert hello.json()["sign_in"] == ["password"] and hello.json()["features"] == ["shares"]
     owners = [route.endpoint.__module__ for route in app.routes
               if getattr(route, "path", "") == "/api/app/1/hello"]
     assert all(owner.endswith("nexgeraete.api") for owner in owners), owners

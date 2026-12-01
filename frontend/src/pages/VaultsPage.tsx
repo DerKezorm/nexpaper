@@ -1,28 +1,30 @@
 /**
- * Vaults: one personal vault per person, shared vaults from the operator. Each card shows who may do what; the rights are
- * changed right there. Below: what others shared one by one, and the open links the person made.
+ * Vaults: one personal vault per person, shared vaults from the operator. Each card shows who may do what; who manages a
+ * vault shares it in the dialog "Share" of the shared module teilen (since 1.15.0, `VaultShare.tsx`), and sets its
+ * reference field or deletes it under its settings. Whoever only reads or edits a vault leaves it from its card. Below:
+ * what others shared one by one, and the open links the person made.
  */
-import { FileText, FolderLock, Link2, ListTree, Plus, Settings2, Trash2, Users, X } from 'lucide-react'
+import { FileText, FolderLock, Link2, ListTree, LogOut, Plus, Settings2, Share2, Trash2, Users } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
-import { ApiError, documentsApi, sharingApi, vaultsApi, type DocumentInfo, type MyLink, type Person, type Vault, type VaultRight } from '../api/client'
+import { ApiError, documentsApi, sharingApi, vaultsApi, type DocumentInfo, type MyLink, type Person, type Vault } from '../api/client'
 import { Avatar } from '../components/Avatar'
 import { Button } from '../components/Button'
 import { Dialog } from '../components/Dialog'
 import { useConfirm } from '../components/useConfirm'
 import { VaultIcon } from '../components/VaultIcon'
+import { VaultShareDialog } from '../components/VaultShare'
 import { formatBytes } from '../lib/bytes'
 import { shortDate } from '../lib/dates'
 import { asAvatarPerson, personName } from '../lib/people'
 import { REFERENCE_NAME_MAX } from '../lib/reference'
 import { INBOX_CHANGED, iso } from '../lib/say'
+import { leaveVault } from '../lib/vaultSharing'
 import { useAuth } from '../state/auth'
 import { Feedback } from './settings/ui'
 import { RulesCard } from './settings/SortingCards'
-
-const RIGHTS: VaultRight[] = ['read', 'edit', 'manage']
 
 /** A sentence after something was done: handed to the frame's toast by way of the navigation state. */
 function useSay() {
@@ -41,6 +43,7 @@ export function VaultsPage() {
   const [links, setLinks] = useState<MyLink[]>([])
   const [problem, setProblem] = useState<string | null>(null)
   const [editing, setEditing] = useState<Vault | null>(null)
+  const [sharing, setSharing] = useState<Vault | null>(null)
   const [creating, setCreating] = useState(false)
   const [removing, setRemoving] = useState<Vault | null>(null)
   const { ask, dialog } = useConfirm()
@@ -92,6 +95,19 @@ export function VaultsPage() {
         say(t('share.withdrawn'))
       },
     })
+  const nameOf = (v: Vault) => (v.personal_of === mineId ? t('vaults.mine') : v.name)
+  /** Leaves a vault the person only reads or edits, after asking (one who manages leaves in "Share"). */
+  const leave = (v: Vault) =>
+    ask({
+      title: t('confirm.leaveVault.title', { name: iso(nameOf(v)) }),
+      text: t('confirm.leaveVault.text'),
+      confirm: t('confirm.leaveVault.confirm'),
+      run: async () => {
+        await leaveVault(v.id, mineId)
+        say(t('vaults.left', { name: nameOf(v) }))
+        void load()
+      },
+    })
 
   return (
     <div className="page page-wide space-y-6 pt-6 pb-28 lg:pt-8 lg:pb-12">
@@ -127,9 +143,14 @@ export function VaultsPage() {
                   </p>
                 </div>
                 {v.my_right === 'manage' && (
-                  <button type="button" onClick={() => setEditing(v)} className="rounded-full p-2 text-muted hover:bg-sheet-2 hover:text-ink" aria-label={`${t('vaults.changeRights')}: ${own ? t('vaults.mine') : v.name}`}>
-                    <Settings2 size={17} />
-                  </button>
+                  <>
+                    <button type="button" onClick={() => setSharing(v)} className="rounded-full p-2 text-muted hover:bg-sheet-2 hover:text-ink" aria-label={`${t('vaults.share')}: ${nameOf(v)}`} title={t('vaults.share')}>
+                      <Share2 size={17} />
+                    </button>
+                    <button type="button" onClick={() => setEditing(v)} className="rounded-full p-2 text-muted hover:bg-sheet-2 hover:text-ink" aria-label={`${t('vaults.settings')}: ${nameOf(v)}`} title={t('vaults.settings')}>
+                      <Settings2 size={17} />
+                    </button>
+                  </>
                 )}
               </div>
               <ul className="mt-4 space-y-1.5">
@@ -151,6 +172,11 @@ export function VaultsPage() {
                 <Link to="/" className="text-sm font-semibold text-accent">
                   {t('vaults.viewDocuments')}
                 </Link>
+                {!own && v.my_right !== 'manage' && (
+                  <button type="button" onClick={() => leave(v)} className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink" aria-label={`${t('vaults.leave')}: ${nameOf(v)}`}>
+                    <LogOut size={14} aria-hidden /> {t('vaults.leave')}
+                  </button>
+                )}
                 {v.id === uploadsTo && <span className="ml-auto text-xs text-muted">{t('vaults.defaultHint')}</span>}
               </div>
             </section>
@@ -222,15 +248,26 @@ export function VaultsPage() {
       </Link>
       {dialog}
 
+      {sharing && (
+        <VaultShareDialog
+          vaultId={sharing.id}
+          name={nameOf(sharing)}
+          onClose={() => setSharing(null)}
+          onChange={() => void load()}
+          onLeave={() => {
+            say(t('vaults.left', { name: nameOf(sharing) }))
+            void load()
+          }}
+        />
+      )}
       {editing && !removing && (
-        <Members
+        <VaultSettings
           vault={editing}
-          people={people}
-          mineId={mineId}
+          title={nameOf(editing)}
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null)
-            say(t('vaults.saved'))
+            say(t('vaults.settingsSaved'))
             void load()
           }}
           onDelete={editing.personal_of === null ? () => setRemoving(editing) : undefined}
@@ -277,20 +314,13 @@ async function sharedOneByOne(): Promise<DocumentInfo[]> {
   return found
 }
 
-type Row = { user_id: number; right: VaultRight }
-
-/** Who is in a vault and with which right. Changes are collected and sent on "Save"; the owner of a personal vault stays.
- * Below, the vault's reference field (#13): its name and whether it shows, for the own vault too (sent only when changed). */
-function Members({ vault, people, mineId, onClose, onSaved, onDelete }: { vault: Vault; people: Person[]; mineId: number; onClose: () => void; onSaved: () => void; onDelete?: () => void }) {
+/** The settings of a vault, for who manages it: its reference field (#13: its name and whether it shows, for the own
+ * vault too; sent only when changed) and, for a shared vault, "Delete vault". Who is in it is shared in "Share". */
+function VaultSettings({ vault, title, onClose, onSaved, onDelete }: { vault: Vault; title: string; onClose: () => void; onSaved: () => void; onDelete?: () => void }) {
   const { t } = useTranslation()
-  const [rows, setRows] = useState<Row[]>(vault.members.map((m) => ({ user_id: m.user_id, right: m.right })))
   const [problem, setProblem] = useState<string | null>(null)
   const [values, setValues] = useState<Record<string, unknown>>({})
   const [busy, setBusy] = useState(false)
-  const byId = new Map(people.map((p) => [p.id, p]))
-  for (const m of vault.members) if (!byId.has(m.user_id)) byId.set(m.user_id, { id: m.user_id, name: m.name, display_name: m.display_name })
-  const free = people.filter((p) => !rows.some((r) => r.user_id === p.id))
-  const own = vault.personal_of === mineId
   const [referenceName, setReferenceName] = useState(vault.reference_name ?? '')
   const [referenceHidden, setReferenceHidden] = useState(!!vault.reference_hidden)
   /** The reference field as it changed, as the server takes it; null when nothing changed. */
@@ -301,41 +331,18 @@ function Members({ vault, people, mineId, onClose, onSaved, onDelete }: { vault:
     if (referenceHidden !== !!vault.reference_hidden) change.reference_hidden = referenceHidden
     return Object.keys(change).length ? change : null
   }
-  /** The people (and the reference field, when changed), the field first: a refused name leaves the members as they were. */
-  const send = async () => {
+  const save = async () => {
     const change = referenceChange()
-    if (change)
-      await vaultsApi.change(vault.id, change).catch((error: unknown) => {
-        // The server says `invalid_name` for the field's name too; here it is said for that name, not the vault's.
-        throw error instanceof ApiError && error.code === 'invalid_name' ? new ApiError(error.status, 'invalid_reference_name', error.values) : error
-      })
-    await vaultsApi.setMembers(vault.id, rows)
-  }
-
-  const { ask, dialog } = useConfirm()
-  /** Saves; when somebody is taken out of the vault, asks first, as they lose it. */
-  const save = () => {
-    const dropped = vault.members.filter((m) => !rows.some((r) => r.user_id === m.user_id))
-    if (dropped.length === 0) return write()
-    ask({
-      title: t('confirm.members.title'),
-      text: t('confirm.members.text', { names: dropped.map((m) => iso(personName(byId.get(m.user_id) ?? m))).join(', '), count: dropped.length }),
-      confirm: t('confirm.members.confirm'),
-      run: async () => {
-        await send()
-        onSaved()
-      },
-    })
-  }
-  const write = async () => {
+    if (!change) return onClose()
     setBusy(true)
     setProblem(null)
     try {
-      // All at once, in one write: a refusal (the last manager, somebody gone) leaves the vault as it was.
-      await send()
+      await vaultsApi.change(vault.id, change)
       onSaved()
     } catch (error) {
-      setProblem(error instanceof ApiError ? error.code : 'internal_error')
+      // The server says `invalid_name` for the field's name too; here it is said for that name, not the vault's.
+      const code = error instanceof ApiError ? error.code : 'internal_error'
+      setProblem(code === 'invalid_name' ? 'invalid_reference_name' : code)
       setValues(error instanceof ApiError ? error.values : {})
     } finally {
       setBusy(false)
@@ -343,58 +350,8 @@ function Members({ vault, people, mineId, onClose, onSaved, onDelete }: { vault:
   }
 
   return (
-    <Dialog title={own ? t('vaults.membersMine') : t('vaults.membersOf', { name: vault.name })} onClose={onClose}>
-      <ul className="space-y-2">
-        {rows.map((row) => {
-          const person = byId.get(row.user_id)
-          const name = person ? personName(person) : '?'
-          return (
-            <li key={row.user_id} className="flex items-center gap-2.5 rounded-xl bg-sheet-2/60 px-3 py-2 text-sm">
-              {person && <Avatar person={asAvatarPerson(person)} size={26} />}
-              <span className="flex-1 font-semibold">{row.user_id === mineId ? t('vaults.you') : name}</span>
-              {row.user_id === vault.personal_of ? (
-                <span className="text-xs text-muted">{t('vaults.ownerNote')}</span>
-              ) : (
-                <>
-                  <select
-                    value={row.right}
-                    aria-label={t('vaults.right', { name })}
-                    onChange={(e) => setRows(rows.map((r) => (r.user_id === row.user_id ? { ...r, right: e.target.value as VaultRight } : r)))}
-                    className="input h-8 w-32 text-sm"
-                  >
-                    {RIGHTS.map((r) => (
-                      <option key={r} value={r}>
-                        {t(`rights.${r}.name`)}
-                      </option>
-                    ))}
-                  </select>
-                  <button type="button" onClick={() => setRows(rows.filter((r) => r.user_id !== row.user_id))} className="rounded-full p-1 text-muted hover:text-ink" aria-label={`${t('vaults.remove')}: ${name}`}>
-                    <X size={15} />
-                  </button>
-                </>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-      {free.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          {free.map((p) => (
-            <Button key={p.id} size="sm" variant="line" onClick={() => setRows([...rows, { user_id: p.id, right: 'read' }])}>
-              <Plus size={14} aria-hidden /> {personName(p)}
-            </Button>
-          ))}
-        </div>
-      )}
-      <dl className="mt-5 space-y-1 rounded-2xl border border-line p-4 text-xs">
-        {RIGHTS.map((r) => (
-          <div key={r} className="flex gap-2">
-            <dt className="w-24 font-semibold">{t(`rights.${r}.name`)}</dt>
-            <dd className="text-ink-2">{t(`rights.${r}.text`)}</dd>
-          </div>
-        ))}
-      </dl>
-      <section className="mt-5 space-y-2 rounded-2xl border border-line p-4 text-sm" aria-label={t('reference.vault.title')} data-testid="reference-settings">
+    <Dialog title={t('vaults.settingsTitle', { name: title })} onClose={onClose}>
+      <section className="space-y-2 rounded-2xl border border-line p-4 text-sm" aria-label={t('reference.vault.title')} data-testid="reference-settings">
         <h3 className="font-semibold">{t('reference.vault.title')}</h3>
         <p className="text-xs text-ink-2">{t('reference.vault.text')}</p>
         <label className="block">
@@ -420,7 +377,6 @@ function Members({ vault, people, mineId, onClose, onSaved, onDelete }: { vault:
       <div className="mt-4">
         <Feedback problem={problem} values={values} />
       </div>
-      {dialog}
       <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
         {/* Only a shared vault goes; a personal one goes with its person. */}
         {onDelete && (

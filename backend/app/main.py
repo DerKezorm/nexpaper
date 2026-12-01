@@ -101,6 +101,7 @@ from .services import (
     settings_service,
     storage,
     task_from_document,
+    teilen_store,
     totp,
     verbinden_store,
 )
@@ -457,6 +458,12 @@ app.include_router(mcp_api.router(
     address=schluessel_store.address, sender=client_ip, prefix="/api/v1/connections/mcp",
     notify=lambda event, request: mcp_store.notify(event, request),
     tags=["mcp"]))
+# Sharing a vault (the shared module teilen 0.1.1, ``services/teilen_store.py``): the dialog "Share" of every nex app
+# under ``/api/sharing`` (a signed-in browser) and ``/api/app/1/sharing`` (a device's key, ``hello.features`` names
+# ``shares``). The links to one document and the upload requests stay nexpaper's own (``routers/sharing.py``).
+teilen_store.configure()
+for _sharing, _described in teilen_store.routers():
+    app.include_router(_sharing, include_in_schema=_described)
 
 
 #: Files a browser asks the server about again each time: the service worker (an old one would keep its old ways for a

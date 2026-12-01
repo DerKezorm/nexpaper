@@ -7,7 +7,8 @@ over what you already have in Paperless-ngx.
 - **One inbox for everything.** Photos from the phone, files from the browser, a scanner's folder, a mailbox, an import
   from Paperless: all of it waits in the inbox with the fields filled in, and one click files it.
 - **Vaults.** Everybody has a vault of their own, and the operator makes shared ones ("Household", "Business"). Rights
-  are read, edit or manage; single documents can also be shared with a person or, for somebody without an account, as a
+  are read, edit or manage, given in the same "Share" dialog as in every nex app (everybody on the server with their
+  picture, one tap shares); single documents can also be shared with a person or, for somebody without an account, as a
   link that ends.
 - **Text recognition and search.** Scans become searchable PDFs; the original stays exactly as it came, with its
   checksum. The search understands parts of words and filters (`kind:invoice amount:>100`).
