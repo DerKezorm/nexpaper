@@ -370,6 +370,50 @@ class Adapter(StandardAdapter):
             account = package.login.resolve_login(store, typed)
         return 200, account.id if account is not None else None
 
+    def sign_in_speaking(self, typed: str, password: str, accept_language: str) -> Any:
+        """Since konten 1.2.0: ``POST /api/v1/auth/login`` from a browser that sends this ``Accept-Language``; the
+        common way of every sign-in (``routers/auth.start``) hands it to ``profiles.note_browser_language``. The
+        account id, None when refused."""
+        from fastapi.testclient import TestClient
+
+        from app.main import app
+        from app.security import brake
+
+        brake.forget()
+        browser = TestClient(app, base_url="http://testserver", headers={**TAB, "Accept-Language": accept_language})
+        answer = browser.post("/api/v1/auth/login", json={"name": typed, "password": password})
+        if answer.status_code != 200:
+            return None
+        package = __import__(self.package, fromlist=["login"])
+        with self.store() as store:
+            account = package.login.resolve_login(store, typed)
+        return account.id if account is not None else None
+
+    def accept_invite_speaking(self, token: str, username: str, password: str, accept_language: str) -> Any:
+        """Since konten 1.2.0: ``POST /api/v1/invite/{token}`` (display name and username ``username``, no address)
+        from a browser that sends this ``Accept-Language``; the new account's id."""
+        from fastapi.testclient import TestClient
+
+        from app.main import app
+        from app.security import brake
+
+        brake.forget()
+        browser = TestClient(app, base_url="http://testserver", headers={**TAB, "Accept-Language": accept_language})
+        answer = browser.post(f"/api/v1/invite/{token}", json={"display_name": username, "name": username,
+                                                                "password": password, "password_confirm": password})
+        assert answer.status_code == 200, answer.text
+        return answer.json()["id"]
+
+    def mail_language(self, account_id: Any) -> str:
+        """Since konten 1.2.0: the language nexpaper writes a mail of the module to this account in: the function
+        ``services/kontenpost`` takes for ``from_account_mail`` (and the post store for ``Recipient``)."""
+        from app.db import SessionLocal
+        from app.models import Account
+        from app.services import kontenpost
+
+        with SessionLocal() as db:
+            return kontenpost.language_for(db, db.get(Account, int(account_id)))
+
     def listed_invites(self) -> list[dict[str, Any]]:
         """``GET /api/v1/invites`` as the operator's list gets it: expired invitations stay until withdrawn."""
         from app.db import SessionLocal

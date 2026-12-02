@@ -120,9 +120,12 @@ def invite(payload: InviteIn, request: Request, operator: OperatorAccount, db: D
     sent = False
     if payload.send:
         try:
+            # To somebody without an account: the inviting operator's own language, the page they invite from,
+            # their browser's, then the operator who stands for the server (konten 1.2.0).
             post_store.send_now(db, kontenpost.invite_letter(
                 db, email, link, by=operator.display_name or operator.name,
-                until=row.expires_at.date().isoformat(), days=payload.days))
+                until=row.expires_at.date().isoformat(), days=payload.days,
+                inviter=operator, page=interface_language(request)))
             sent = True
         except nexpost.MailError as exc:
             # The link was to go by mail only: kept, the invitation would stand without anybody holding its link.
@@ -190,7 +193,9 @@ def accept(token: Token, payload: AcceptIn, request: Request, response: Response
     try:
         done = konten_invites.accept_invite(
             store, token, display_name=payload.display_name or "", username=payload.name, email=address,
-            password=payload.password, language=interface_language(request), mail=kontenpost.can_mail(db),
+            # The invitation chooses no language: the new account follows its browser (konten 1.2.0).
+            password=payload.password, language="", browser=request.headers.get("accept-language", ""),
+            mail=kontenpost.can_mail(db),
             older_request=older, proven=mailed,
         )
     except nexkonten.AccountError as exc:

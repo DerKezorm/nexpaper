@@ -77,9 +77,12 @@ def check_address(address: str) -> str:
     return text
 
 
-def language_for(account_language: str = "", operator_language: str = "") -> str:
-    """The language of a mail: the account's, else the operator's, else English (``de-AT`` counts as ``de``)."""
-    for candidate in (account_language, operator_language):
+def language_for(*choices: str) -> str:
+    """The language of a mail: the first of ``choices`` the module has texts for (``de-AT`` counts as ``de``), else
+    English. Since 1.2.0 any number, best first; an app hands it the account's chain from the konten module
+    (``language_for(*nexkonten.profiles.mail_languages(store, account))``: the account's own language, its browser's,
+    the operator's own, the operator's browser's). Two as before (the account's, the operator's) still work."""
+    for candidate in choices:
         short = (candidate or "").strip().lower()[:2]
         if short in LANGUAGES:
             return short

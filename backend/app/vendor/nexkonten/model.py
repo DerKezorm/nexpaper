@@ -92,6 +92,10 @@ class Account:
     #: The language the account chose (``de``, ``en-GB``), "" for the browser's. Kept at the account, part of the
     #: profile; mails to the account go out in it.
     language: str = ""
+    #: Since 1.2.0: the language of the browser the account was last seen with (setup, invitation, every sign-in), as
+    #: ``common.browser_language`` gives it (``de``, ``fr``), "" while none is known. Mails to an account that chose
+    #: none (``language`` "") go out in it (``profiles.mail_languages``). Never shown as a choice.
+    browser_language: str = ""
     #: Since 0.3.3: an address a provider named for an account with a password, only offered ("Use the address from
     #: <provider>?" in the profile, ``profiles.take_offered_email``); "" for none. Never counts, never signs in.
     offered_email: str = ""
@@ -135,6 +139,9 @@ class NewAccount:
     language: str = ""
     operator: bool = False
     invite: Invite | None = None
+    #: Since 1.2.0: the browser's language at the setup or the invitation (``Account.browser_language``); the store
+    #: writes it with the account.
+    browser_language: str = ""
     email_proven: bool = False
     #: Since E45: every new account starts with ``system`` (as the device says); the store writes it with the account.
     #: Only accounts of before have none and take a value once (``profiles.adopt_theme``).
@@ -357,6 +364,19 @@ class Store(Protocol):
 
     def set_language(self, account_id: AccountId, language: str) -> None:
         """The account's language ("" for the browser's)."""
+        ...
+
+    def set_browser_language(self, account_id: AccountId, language: str) -> None:
+        """Since 1.2.0: the language of the browser the account was last seen with (``Account.browser_language``),
+        never "" (the module writes only a language it found). It leaves ``language`` alone. Nothing committed here.
+        The contract tests ask for it; an app that kept such a column before (``browser_language`` in nexnotes,
+        nexlore, nexfolk, nextasks, nextime, nexcanvas) keeps its values."""
+        ...
+
+    def first_operator(self) -> Account | None:
+        """Since 1.2.0: the operator who stands for the server where a mail needs a language and its receiver has
+        none (``profiles.mail_languages``): the oldest operator account that is neither blocked nor deleted; None
+        when there is none."""
         ...
 
     # --- Passwords, failures, sessions ---------------------------------------------------------------------------

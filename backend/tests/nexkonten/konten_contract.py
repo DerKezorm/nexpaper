@@ -194,6 +194,26 @@ class StandardAdapter:
             except package.AccountError as error:
                 return error.status, None
 
+    def sign_in_speaking(self, typed: str, password: str, accept_language: str) -> Any:
+        """APP (since 1.2.0): a sign-in with "Username or email" and password from a browser that sends this
+        ``Accept-Language`` header, through the app's own sign-in route (``TestClient`` with ``headers={"Accept-
+        Language": ...}``): the account id it reaches, None when refused. The route hands the header to
+        ``profiles.note_browser_language``, so that the account keeps its browser's language."""
+        raise NotImplementedError("APP: sign_in_speaking")
+
+    def accept_invite_speaking(self, token: str, username: str, password: str, accept_language: str) -> Any:
+        """APP (since 1.2.0): the invitation of ``token`` accepted through the app's own route (display name and
+        username ``username``, no address, ``password``) from a browser that sends this ``Accept-Language``; the new
+        account's id. The route passes ``browser=`` the header and no language of its own to
+        ``invites.accept_invite``."""
+        raise NotImplementedError("APP: accept_invite_speaking")
+
+    def mail_language(self, account_id: Any) -> str:
+        """APP (since 1.2.0): the language the app writes a mail of the module (``from_account_mail``: "New sign-in",
+        a link for a new password …) to ``account_id`` in, as its own code picks it for that mail (``de``, ``en``,
+        ``fr``): ``nexpost.letters.language_for(*nexkonten.profiles.mail_languages(store, account))``."""
+        raise NotImplementedError("APP: mail_language")
+
     def listed_invites(self) -> list[dict[str, Any]]:
         """APP (since 0.3.10): the open invitations as the operator's list gets them from the app's own route, each a
         dict with at least ``email`` and ``expired`` (bool, what the app gives the list as ``ListedInvite.expired``).

@@ -25,9 +25,6 @@
     "title": "Paramètres",
     "saved": "Enregistré.",
     "ownPassword": "Votre propre mot de passe",
-    "language": {
-      "hint": "(s'applique sur tous vos appareils)"
-    },
     "phone": {
       "title": "Sur le téléphone",
       "text": "Pour les déplacements : nexpaper s'ouvre avec les grands boutons Prendre une photo et Choisir un fichier, et en dessous ce qui est en cours.",

@@ -75,6 +75,18 @@ def clean_language(raw: str) -> str:
     return text if _LANGUAGE.fullmatch(text) else ""
 
 
+#: The first language of an ``Accept-Language`` header (``de`` from ``de-DE,de;q=0.9,en;q=0.8``) or of a tag.
+_FIRST_LANGUAGE = re.compile(r"\s*([A-Za-z]{2,3})(?:[-_][A-Za-z0-9]{1,8})*\s*(?:[;,]|$)")
+
+
+def browser_language(raw: str) -> str:
+    """Since 1.2.0: the language a browser speaks, from its ``Accept-Language`` header or a language tag of the page:
+    the first one, its main part in lower case (``de`` from ``de-AT,de;q=0.9``, ``en`` from ``en-GB``); "" when it
+    names none (``*``, nothing, anything else)."""
+    found = _FIRST_LANGUAGE.match((raw or "")[:256])
+    return found.group(1).lower() if found else ""
+
+
 def taken_error(what: str) -> AccountError:
     if what == "email":
         return AccountError("email_taken", "This address belongs to another account already.", 409)

@@ -207,8 +207,9 @@ class PostStore:
         pending.append(callback)
 
     def recipient(self, account: object) -> Recipient | None:
-        """Where nexpaper mails an account: its address once confirmed, in its language (else the first operator's,
-        else English), with its name and the time zone its browser reported."""
+        """Where nexpaper mails an account: its address once confirmed, in the language of its mails (konten 1.2.0,
+        ``kontenpost.language_for``: its own, its browser's, the operator's, else English), with its name and the time
+        zone its browser reported."""
         from . import kontenpost, timezones
 
         row = account if isinstance(account, Account) else (
@@ -269,7 +270,8 @@ def send_now(db: Session, letter: Letter) -> None:
 
 def test_mail(db: Session, to: str, *, language: str = "") -> None:
     """The operator's test mail of the shared post module (nexpaper's logo, the same in every app), at once, in
-    ``language`` (else the operator's); ``nexpost.MailError`` with the reason, its code in the log."""
+    ``language`` (else the server's: the operator's own, the operator's browser's, konten 1.2.0); ``nexpost.MailError``
+    with the reason, its code in the log."""
     from . import kontenpost
 
     store = PostStore(db)

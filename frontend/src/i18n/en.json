@@ -25,9 +25,6 @@
     "title": "Settings",
     "saved": "Saved.",
     "ownPassword": "Your own password",
-    "language": {
-      "hint": "(applies on all your devices)"
-    },
     "phone": {
       "title": "On the phone",
       "text": "For on the go: nexpaper opens with the big buttons Take a photo and Choose a file, and below them what is happening.",

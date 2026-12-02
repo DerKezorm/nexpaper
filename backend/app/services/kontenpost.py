@@ -1,6 +1,8 @@
 """The mails of the shared account module, through the shared post module: the account module says what to send
 (``nexkonten.Mail``), this builds the link from the public address and the token, writes the letter
-(``nexpost.letters``) in the language of the account, else the first operator's, else English, and sends it.
+(``nexpost.letters``) in the language of the account and sends it. The language is the chain of the account module
+(konten 1.2.0, ``language_for``): the account's own, else its browser's at the last sign-in, else the operator's own,
+else the operator's browser's, else English.
 
 Two ways out, as in 1.12.0 for what somebody waits for:
 
@@ -19,9 +21,10 @@ from datetime import tzinfo
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..models import OPERATOR, Account
+from ..models import Account
 from ..vendor import nexkonten, nexpost
 from . import post_store, settings_service
+from .konten_store import KontenStore
 from .post_store import PostStore
 
 logger = logging.getLogger("nexpaper.mail")
@@ -49,20 +52,17 @@ def account_named(db: Session, name: str) -> Account | None:
     return db.scalar(select(Account).where(func.lower(Account.name) == (name or "").strip().lower()))
 
 
-def language_for(db: Session, account: Account | None) -> str:
-    """The language of a mail to ``account``: its own, else the first operator's, else English (the post module has
-    German, English and French)."""
-    choices: list[str] = []
-    if account is not None:
-        choices.append(account.language)
-    first = db.scalar(select(Account).where(Account.role == OPERATOR).order_by(Account.id).limit(1))
-    if first is not None:
-        choices.append(first.language)
-    for choice in choices:
-        short = (choice or "").strip().lower()[:2]
-        if short in nexpost.letters.LANGUAGES:
-            return short
-    return "en"
+def language_for(db: Session, account: Account | None, page: str = "") -> str:
+    """The language of a mail to ``account``, the same in every app (konten 1.2.0, post 1.2.0): its own, its browser's
+    at the last sign-in, the operator's own, the operator's browser's (the oldest operator still active), the first
+    the post module has texts for (German, English, French); else English. None: only the operator's.
+
+    An invitation goes to somebody without an account: it passes the inviting person as ``account`` and ``page``, the
+    language of the page it was sent from, which comes right after the inviter's own language (``invite_letter``)."""
+    store = KontenStore(db)
+    konto = store.get_account(account.id) if account is not None else None
+    own = konto.language if konto is not None else ""
+    return nexpost.letters.language_for(own, page, *nexkonten.profiles.mail_languages(store, konto))
 
 
 def letter_of(db: Session, mail: nexkonten.Mail, *, by: str = "", where: str = "", days: int = 0,
@@ -121,10 +121,12 @@ def send_now(db: Session, mail: nexkonten.Mail | None, *, days: int = 0, keep: b
 
 
 def invite_letter(db: Session, to: str, link: str, *, by: str, until: str = "", days: int = 0,
-                  language: str = "") -> nexpost.Letter:
-    """The invitation as the shared post module writes it, in the operator's language (the person invited has no
-    account yet). ``nexpost.MailError`` ``mail_address_invalid`` for an address it refuses."""
-    lang = language or language_for(db, None)
+                  language: str = "", inviter: Account | None = None, page: str = "") -> nexpost.Letter:
+    """The invitation as the shared post module writes it. The person invited has no account yet: the language of
+    whoever invites (``inviter``), their own, the page they invite from (``page``), their browser's, then the
+    operator's who stands for the server (``language_for``). ``nexpost.MailError`` ``mail_address_invalid`` for an
+    address it refuses."""
+    lang = language or language_for(db, inviter, page)
     valid = nexpost.letters.validity(lang, days=days) if days else (until or "")
     return nexpost.letters.compose("invite", to, language=lang, values={"by": by, "valid": valid}, link=link)
 
