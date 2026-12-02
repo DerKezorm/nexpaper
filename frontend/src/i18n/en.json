@@ -357,7 +357,7 @@
       "toPersonHint": "Into their own vault; the documents then belong to them. The person and everybody with rights in their vault will see them.",
       "choosePerson": "Person",
       "toVault": "Into a shared vault",
-      "toVaultHint": "Every member of that vault will see them.",
+      "toVaultHint": "Everybody with access to that vault will see them.",
       "chooseVault": "Vault",
       "noVault": "There is no shared vault yet.",
       "noPerson": "Nobody else has an account.",
@@ -570,7 +570,7 @@
     "link_unreadable": "This address cannot be shown any more. Create a new link.",
     "name_mismatch": "The name does not match. Type it exactly as shown.",
     "sync_from_start": "This state is too old. Sync again from the start.",
-    "too_many_members": "A vault cannot hold that many members.",
+    "too_many_members": "A vault cannot be shared with that many people.",
     "unsupported_type": "nexpaper does not take this kind of file. PDF, JPEG, PNG, TIFF, HEIC, WebP, AVIF and e-invoices as XML are allowed.",
     "xml_not_invoice": "nexpaper takes XML only as an e-invoice (UBL or CII).",
     "xml_doctype": "This XML file holds a document type definition. nexpaper does not take those, for safety.",
@@ -1032,7 +1032,7 @@
     },
     "vault": {
       "title": "Where your uploads go",
-      "text": "Counts for the phone, the browser, the mailbox and the inbox folder. It can be changed with every upload, and rules may move things. New things wait in the inbox of this vault. In shared vaults every member who may file there sees them.",
+      "text": "Counts for the phone, the browser, the mailbox and the inbox folder. It can be changed with every upload, and rules may move things. New things wait in the inbox of this vault. In shared vaults everybody who may file there sees them.",
       "saved": "Saved."
     },
     "oauth": {
@@ -2035,9 +2035,9 @@
       "confirm": "Withdraw link"
     },
     "unshare": {
-      "title": "Remove the share?",
-      "text": "{{name}} can no longer open \"{{title}}\" through this share afterwards.",
-      "confirm": "Remove share"
+      "title": "Stop sharing with {{name}}?",
+      "text": "\"{{title}}\" is then no longer shared with {{name}} one by one.",
+      "confirm": "Stop"
     },
     "export": {
       "title": "Delete the export?",
@@ -2928,7 +2928,7 @@
   "senderMemo": {
     "label": "Note",
     "title": "Note on {{name}}",
-    "text": "Shows on every document of this sender in the vault. Everybody in the vault sees it, nobody through a single share.",
+    "text": "Shows on every document of this sender in the vault. Everybody in the vault sees it; nobody who only gets a document shared one by one.",
     "placeholder": "Customer number, contract number, phone",
     "count": "{{count}} of {{max}} characters",
     "add": "Add a note",

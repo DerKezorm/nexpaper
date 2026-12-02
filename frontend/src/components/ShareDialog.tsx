@@ -135,7 +135,7 @@ export function ShareDialog({ document, onClose, say }: Props) {
   /** Ends the share of one person, after asking. */
   const stop = (target: DocumentShare) =>
     ask({
-      title: t('confirm.unshare.title'),
+      title: t('confirm.unshare.title', { name: iso(personName(target.user)) }),
       text: t('confirm.unshare.text', { name: iso(personName(target.user)), title: iso(document.title) }),
       confirm: t('confirm.unshare.confirm'),
       run: async () => {

@@ -291,7 +291,7 @@ describe('Server › Import', () => {
     await page.choose(select('Person für scanner'), '3')
     expect(page.text).toContain('kein Konto gleichen Namens, geht an Lea')
     await page.click([...document.querySelectorAll<HTMLButtonElement>('button[role="radio"]')].find((b) => b.textContent === 'Alles nach Haushalt'))
-    expect(page.text).toContain('Wer nicht Mitglied dieses Tresors ist, wird nicht Besitzer')
+    expect(page.text).toContain('Wer keinen Zugriff auf diesen Tresor hat, wird nicht Besitzer')
   })
 
   it('offers nothing to take over when everything is here already', async () => {

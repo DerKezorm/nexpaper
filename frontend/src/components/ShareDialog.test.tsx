@@ -79,7 +79,7 @@ describe('sharing with people', () => {
     await page.inDialog('Abbrechen')
     expect(server.changes()).toEqual([])
     await page.click(page.button('Nicht mehr teilen: Lea'))
-    await page.inDialog('Freigabe entfernen')
+    await page.inDialog('Beenden')
     expect(server.changes()).toEqual(['DELETE /api/v1/documents/5/shares/3'])
     expect(say).toHaveBeenCalledWith('Nicht mehr geteilt mit Lea.')
   })

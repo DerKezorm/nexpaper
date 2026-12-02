@@ -38,9 +38,9 @@ describe('the page behind a link', () => {
     await open()
     expect(page.box.querySelector('h1')!.textContent).toBe('Rechnung Heizungswartung')
     expect(page.text).toContain('Elektro Brandt GmbH · 2 Seiten')
-    expect(page.text).toContain('Jule hat dir ein Dokument freigegeben')
+    expect(page.text).toContain('Jule hat ein Dokument mit dir geteilt')
     expect(page.text).toContain('gilt bis 31.10.2026')
-    expect(page.text).toContain('Nur dieses Dokument ist freigegeben. Jule sieht, wann der Link geöffnet wurde')
+    expect(page.text).toContain('Geteilt ist nur dieses Dokument. Jule sieht, wann der Link geöffnet wurde')
     const download = page.box.querySelector<HTMLAnchorElement>('a[download]')!
     expect(download.getAttribute('href')).toBe('/api/v1/l/lnk_abc123456789/file')
     expect(page.box.querySelector('a[target="_blank"]')!.getAttribute('href')).toBe('/api/v1/l/lnk_abc123456789/file')
@@ -50,7 +50,7 @@ describe('the page behind a link', () => {
     server.answers['GET /api/v1/l/lnk_abc123456789'] = { ...shown, shared_by: '<strong>Jule</strong><name>x</name>' }
     await open()
     expect(page.box.querySelector('header strong, header name')).toBeNull()
-    expect(page.text).toContain('<strong>Jule</strong><name>x</name> hat dir ein Dokument freigegeben')
+    expect(page.text).toContain('<strong>Jule</strong><name>x</name> hat ein Dokument mit dir geteilt')
   })
 
   it('asks the server for the link and for nothing else', async () => {
@@ -64,7 +64,7 @@ describe('the page behind a link', () => {
     expect(page.box.querySelector('a[download]')).toBeNull()
     expect(page.box.querySelector('a[target="_blank"]')).toBeNull()
     expect(page.box.querySelector('a[href*="/file"]')).toBeNull()
-    expect(page.text).toContain('Nur zum Ansehen freigegeben, ohne Herunterladen.')
+    expect(page.text).toContain('Nur zum Ansehen geteilt, ohne Herunterladen.')
     // For the person who got the link: whom to ask (a document without pages to show).
     expect(page.text).toContain('Die Seiten lassen sich hier nicht zeigen.')
   })
@@ -119,7 +119,7 @@ describe('the page behind a link', () => {
     server.answers['GET /api/v1/l/lnk_abc123456789'] = { ...shown, has_pages: true, allow_download: false, viewable: false }
     await open()
     await until(() => page.box.querySelectorAll('img').length === 2)
-    expect(page.text).toContain('Nur zum Ansehen freigegeben, ohne Herunterladen.')
+    expect(page.text).toContain('Nur zum Ansehen geteilt, ohne Herunterladen.')
     expect(page.box.querySelector('a[download]')).toBeNull()
     expect(page.box.querySelector('a[href*="/file"]')).toBeNull()
   })
@@ -140,7 +140,7 @@ describe('the page behind a link', () => {
   it('names nobody when the person who shared it has no display name', async () => {
     server.answers['GET /api/v1/l/lnk_abc123456789'] = { ...shown, shared_by: '' }
     await open()
-    expect(page.text).toContain('Dir wurde ein Dokument freigegeben')
+    expect(page.text).toContain('Ein Dokument wurde mit dir geteilt')
     expect(page.text).toContain('Wer den Link gemacht hat, sieht')
   })
 
@@ -191,9 +191,9 @@ describe('what goes with it (N2)', () => {
     expect(page.text).toContain('Lieferschein Oktober')
     expect(page.text).toContain('Lieferschein · 02.10.2026 · 1 Seite')
     expect(page.text).toContain('Auftragsbestätigung')
-    expect(page.text).toContain('Nur diese 3 Dokumente sind freigegeben. Jule sieht, wann der Link geöffnet wurde')
+    expect(page.text).toContain('Geteilt sind nur diese 3 Dokumente. Jule sieht, wann der Link geöffnet wurde')
     // The head says how many, as the foot does.
-    expect(plain(page.box.querySelector('header')!.textContent)).toBe('Jule hat dir 3 Dokumente freigegeben gilt bis 31.10.2026')
+    expect(plain(page.box.querySelector('header')!.textContent)).toBe('Jule hat 3 Dokumente mit dir geteilt gilt bis 31.10.2026')
   })
 
   it('shows the name as text, never as markup, also in the head and the foot that count the documents', async () => {
@@ -201,14 +201,14 @@ describe('what goes with it (N2)', () => {
     server.answers['GET /api/v1/l/lnk_abc123456789'] = { ...shown, shared_by: hostile, also }
     await open()
     expect(page.box.querySelector('strong, name, img[src="x"]')).toBeNull()
-    expect(page.text).toContain(`${hostile} hat dir 3 Dokumente freigegeben`)
-    expect(page.text).toContain(`Nur diese 3 Dokumente sind freigegeben. ${hostile} sieht, wann der Link geöffnet wurde`)
+    expect(page.text).toContain(`${hostile} hat 3 Dokumente mit dir geteilt`)
+    expect(page.text).toContain(`Geteilt sind nur diese 3 Dokumente. ${hostile} sieht, wann der Link geöffnet wurde`)
   })
 
   it('counts in the head also without a name', async () => {
     server.answers['GET /api/v1/l/lnk_abc123456789'] = { ...shown, shared_by: '', also: also.slice(0, 1) }
     await open()
-    expect(page.text).toContain('Dir wurden 2 Dokumente freigegeben')
+    expect(page.text).toContain('2 Dokumente wurden mit dir geteilt')
   })
 
   it('opens one in the same page under the link’s own paths, and goes back to the first', async () => {
@@ -234,14 +234,14 @@ describe('what goes with it (N2)', () => {
     await page.click(entry('Auftragsbestätigung'))
     expect(page.box.querySelector('h1')!.textContent).toBe('Auftragsbestätigung')
     expect(page.box.querySelector('a[href*="/file"]')).toBeNull()
-    expect(page.text).toContain('Nur zum Ansehen freigegeben, ohne Herunterladen.')
+    expect(page.text).toContain('Nur zum Ansehen geteilt, ohne Herunterladen.')
   })
 
   it('shows no list and the old footer for a link with one document', async () => {
     server.answers['GET /api/v1/l/lnk_abc123456789'] = { ...shown, also: [] }
     await open()
     expect(page.text).not.toContain('Gehört dazu')
-    expect(page.text).toContain('Nur dieses Dokument ist freigegeben.')
+    expect(page.text).toContain('Geteilt ist nur dieses Dokument.')
   })
 
   it('speaks English too', async () => {

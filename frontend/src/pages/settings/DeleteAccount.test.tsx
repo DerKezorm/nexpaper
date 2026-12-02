@@ -109,7 +109,7 @@ describe('deleting an account', () => {
   it('says plainly who will see the documents, and when that is the operator', async () => {
     const dialog = await openFor('tom')
     expect(dialog.textContent).toContain('Sehen werden sie die Person und alle, die Rechte in ihrem Tresor haben.')
-    expect(dialog.textContent).toContain('Sehen werden sie alle Mitglieder dieses Tresors.')
+    expect(dialog.textContent).toContain('Sehen werden sie alle, die Zugriff auf diesen Tresor haben.')
     await page.click(choose(dialog, 'An eine andere Person'))
     await page.choose(dialog.querySelector<HTMLSelectElement>('select'), '3')
     expect(dialog.textContent).not.toContain('Du siehst die Dokumente danach selbst.')

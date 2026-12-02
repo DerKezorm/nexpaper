@@ -357,7 +357,7 @@
       "toPersonHint": "In ihren eigenen Tresor, die Dokumente gehören ihr dann. Sehen werden sie die Person und alle, die Rechte in ihrem Tresor haben.",
       "choosePerson": "Person",
       "toVault": "In einen gemeinsamen Tresor",
-      "toVaultHint": "Sehen werden sie alle Mitglieder dieses Tresors.",
+      "toVaultHint": "Sehen werden sie alle, die Zugriff auf diesen Tresor haben.",
       "chooseVault": "Tresor",
       "noVault": "Es gibt noch keinen gemeinsamen Tresor.",
       "noPerson": "Sonst hat niemand ein Konto.",
@@ -570,7 +570,7 @@
     "link_unreadable": "Diese Adresse lässt sich nicht mehr zeigen. Leg einen neuen Link an.",
     "name_mismatch": "Der Name stimmt nicht. Tipp ihn genau so ein, wie er dasteht.",
     "sync_from_start": "Dieser Stand ist zu alt. Bitte von vorn abgleichen.",
-    "too_many_members": "So viele Mitglieder passen nicht in einen Tresor.",
+    "too_many_members": "Mit so vielen Personen lässt sich ein Tresor nicht teilen.",
     "unsupported_type": "Diese Art Datei nimmt nexpaper nicht an. Erlaubt sind PDF, JPEG, PNG, TIFF, HEIC, WebP, AVIF und E-Rechnungen als XML.",
     "xml_not_invoice": "XML nimmt nexpaper nur als E-Rechnung an (UBL oder CII).",
     "xml_doctype": "Diese XML-Datei enthält eine Dokumenttyp-Definition. Die nimmt nexpaper aus Sicherheitsgründen nicht an.",
@@ -810,8 +810,8 @@
     "previewFor": "So sieht der Link für {{name}} aus"
   },
   "link": {
-    "sharedBy": "<name>{{name}}</name> hat dir ein Dokument freigegeben",
-    "sharedByUnknown": "Dir wurde ein Dokument freigegeben",
+    "sharedBy": "<name>{{name}}</name> hat ein Dokument mit dir geteilt",
+    "sharedByUnknown": "Ein Dokument wurde mit dir geteilt",
     "validUntil": "gilt bis {{date}}",
     "meta_one": "{{sender}} · {{count}} Seite",
     "meta_other": "{{sender}} · {{count}} Seiten",
@@ -820,12 +820,12 @@
     "view": "Im Browser ansehen",
     "ready": "Das Dokument liegt bereit.",
     "processing": "Das Dokument wird noch verarbeitet. Schau in ein paar Minuten noch einmal vorbei.",
-    "footer": "Nur dieses Dokument ist freigegeben. {{name}} sieht, wann der Link geöffnet wurde, und kann ihn jederzeit zurückziehen.",
-    "footerUnknown": "Nur dieses Dokument ist freigegeben. Wer den Link gemacht hat, sieht, wann er geöffnet wurde, und kann ihn jederzeit zurückziehen.",
+    "footer": "Geteilt ist nur dieses Dokument. {{name}} sieht, wann der Link geöffnet wurde, und kann ihn jederzeit zurückziehen.",
+    "footerUnknown": "Geteilt ist nur dieses Dokument. Wer den Link gemacht hat, sieht, wann er geöffnet wurde, und kann ihn jederzeit zurückziehen.",
     "gone": "Dieser Link gilt nicht mehr",
     "goneText": "Er ist abgelaufen oder wurde zurückgezogen, oder die Adresse stimmt nicht ganz. Frag bei der Person nach, die ihn geschickt hat.",
     "loading": "Einen Moment …",
-    "viewOnly": "Nur zum Ansehen freigegeben, ohne Herunterladen.",
+    "viewOnly": "Nur zum Ansehen geteilt, ohne Herunterladen.",
     "noPages": "Die Seiten lassen sich hier nicht zeigen. Wenn du das Dokument brauchst, frag die Person, die dir den Link geschickt hat.",
     "pagesLabel": "Seiten",
     "page": "Seite {{n}}"
@@ -1032,7 +1032,7 @@
     },
     "vault": {
       "title": "Wohin deine Uploads gehen",
-      "text": "Gilt für Handy, Browser, Postfach und Eingangsordner. Beim Hochladen lässt es sich jedes Mal ändern, und Regeln dürfen umlegen. Neues wartet im Eingang dieses Tresors. Bei gemeinsamen Tresoren sehen es alle Mitglieder, die dort ablegen dürfen.",
+      "text": "Gilt für Handy, Browser, Postfach und Eingangsordner. Beim Hochladen lässt es sich jedes Mal ändern, und Regeln dürfen umlegen. Neues wartet im Eingang dieses Tresors. Bei gemeinsamen Tresoren sehen es alle, die dort ablegen dürfen.",
       "saved": "Gespeichert."
     },
     "oauth": {
@@ -1426,7 +1426,7 @@
       "trashed": "In den Papierkorb gelegt. 30 Tage lang wiederherstellbar.",
       "partlyAi": "Vorschläge teils von der KI",
       "subject": "„{{subject}}“",
-      "explain": "Jeder Tresor hat seinen eigenen Eingang. Hier siehst du alle, in denen du Dokumente ablegen darfst. Bei jedem Eintrag steht, in welchem Tresor er wartet und von wem er kommt. In gemeinsamen Tresoren sehen alle Mitglieder mit Bearbeiten-Recht dasselbe.",
+      "explain": "Jeder Tresor hat seinen eigenen Eingang. Hier siehst du alle, in denen du Dokumente ablegen darfst. Bei jedem Eintrag steht, in welchem Tresor er wartet und von wem er kommt. In gemeinsamen Tresoren sehen alle mit dem Recht „Bearbeiten“ dasselbe.",
       "searchPlaceholder": "Titel oder Absender suchen",
       "sortLabel": "Sortierung",
       "sortNew": "Neueste zuerst",
@@ -1769,7 +1769,7 @@
     },
     "noMatch": "kein Konto gleichen Namens, geht an {{name}}",
     "whereOwnerHint": "Die Dokumente kommen in die persönlichen Tresore der zugeordneten Personen; jede sieht sie dort.",
-    "whereVaultHint": "Wer nicht Mitglied dieses Tresors ist, wird nicht Besitzer. Besitzer wirst dann du, wenn du Mitglied bist, sonst wer den Tresor verwaltet; die Person bekommt das Dokument geteilt."
+    "whereVaultHint": "Wer keinen Zugriff auf diesen Tresor hat, wird nicht Besitzer. Besitzer wirst dann du, wenn du Zugriff hast, sonst wer den Tresor verwaltet; die Person bekommt das Dokument geteilt."
   },
   "exports": {
     "button": "Exportieren",
@@ -1793,7 +1793,7 @@
     "sizeSum": "etwa {{size}} · Summe der Beträge {{sum}}",
     "tooMany": "Zu viel für ein ZIP: höchstens {{max}} Dokumente und {{size}}. Wähle einen kürzeren Zeitraum oder weniger Tresore.",
     "filters": "Dazu gelten die Filter des Archivs.",
-    "asLink": "Als Link freigeben statt herunterladen",
+    "asLink": "Als Link teilen statt herunterladen",
     "asLinkHint": "Der Steuerberater lädt das ZIP selbst, ohne Konto. Gilt {{days}} Tage, du siehst, wann er es geöffnet hat.",
     "recipient": "Für wen",
     "recipientDefault": "Steuerberater",
@@ -1815,7 +1815,7 @@
     "keptUntil": "liegt bis {{date}}",
     "download": "Herunterladen",
     "copyLink": "Link kopieren",
-    "makeLink": "Als Link freigeben",
+    "makeLink": "Als Link teilen",
     "copied": "Link kopiert.",
     "opened": "{{recipient}}: {{n}}× geöffnet, zuletzt {{date}}",
     "notOpened": "{{recipient}}: noch nicht geöffnet",
@@ -1840,15 +1840,15 @@
     },
     "page": {
       "sharedBy": "<name>{{name}}</name> gibt dir einen Export",
-      "sharedByUnknown": "Dir wurde ein Export freigegeben",
+      "sharedByUnknown": "Ein Export wurde mit dir geteilt",
       "heading": "Export für {{recipient}}",
       "meta": "{{n}} Dokumente · {{size}}",
       "period": "Zeitraum {{from}} bis {{to}}",
       "packing": "Das ZIP wird noch gepackt. Schau in ein paar Minuten noch einmal vorbei.",
       "ready": "Das ZIP liegt bereit.",
       "download": "ZIP herunterladen",
-      "footer": "Nur dieser Export ist freigegeben. {{name}} sieht, wann der Link geöffnet wurde, und kann ihn jederzeit zurückziehen.",
-      "footerUnknown": "Nur dieser Export ist freigegeben. Wer den Link gemacht hat, sieht, wann er geöffnet wurde, und kann ihn jederzeit zurückziehen."
+      "footer": "Geteilt ist nur dieser Export. {{name}} sieht, wann der Link geöffnet wurde, und kann ihn jederzeit zurückziehen.",
+      "footerUnknown": "Geteilt ist nur dieser Export. Wer den Link gemacht hat, sieht, wann er geöffnet wurde, und kann ihn jederzeit zurückziehen."
     }
   },
   "sorting": {
@@ -2035,9 +2035,9 @@
       "confirm": "Link zurückziehen"
     },
     "unshare": {
-      "title": "Freigabe entfernen?",
-      "text": "{{name}} kann „{{title}}“ danach nicht mehr über diese Freigabe öffnen.",
-      "confirm": "Freigabe entfernen"
+      "title": "Teilen mit {{name}} beenden?",
+      "text": "„{{title}}“ ist danach nicht mehr einzeln mit {{name}} geteilt.",
+      "confirm": "Beenden"
     },
     "export": {
       "title": "Export löschen?",
@@ -2928,7 +2928,7 @@
   "senderMemo": {
     "label": "Merkzettel",
     "title": "Merkzettel zu {{name}}",
-    "text": "Steht an jedem Dokument dieses Absenders im Tresor. Alle im Tresor sehen ihn, über eine Einzelfreigabe niemand.",
+    "text": "Steht an jedem Dokument dieses Absenders im Tresor. Alle im Tresor sehen ihn; wer ein Dokument nur einzeln geteilt bekommt, nicht.",
     "placeholder": "Kundennummer, Vertragsnummer, Telefon",
     "count": "{{count}} von {{max}} Zeichen",
     "add": "Merkzettel anlegen",
@@ -2957,10 +2957,10 @@
   },
   "linkRelated": {
     "linkText": "Für Leute ohne Konto, etwa Steuerberater, Versicherung oder Vermieter. Der Link zeigt nur dieses Dokument und, wenn du es unten wählst, die damit verknüpften. Er läuft von selbst ab.",
-    "sharedBy_one": "<name>{{name}}</name> hat dir ein Dokument freigegeben",
-    "sharedBy_other": "<name>{{name}}</name> hat dir {{count}} Dokumente freigegeben",
-    "sharedByUnknown_one": "Dir wurde ein Dokument freigegeben",
-    "sharedByUnknown_other": "Dir wurden {{count}} Dokumente freigegeben",
+    "sharedBy_one": "<name>{{name}}</name> hat ein Dokument mit dir geteilt",
+    "sharedBy_other": "<name>{{name}}</name> hat {{count}} Dokumente mit dir geteilt",
+    "sharedByUnknown_one": "Ein Dokument wurde mit dir geteilt",
+    "sharedByUnknown_other": "{{count}} Dokumente wurden mit dir geteilt",
     "purged": "Ein mitgezeigtes Dokument wurde endgültig gelöscht und wird über den Link nicht mehr gezeigt.",
     "show_one": "Auch das verknüpfte Dokument zeigen",
     "show_other": "Auch die {{count}} verknüpften Dokumente zeigen",
@@ -2974,8 +2974,8 @@
     "back": "Zurück zu „{{title}}“",
     "pages_one": "{{count}} Seite",
     "pages_other": "{{count}} Seiten",
-    "footer": "Nur diese {{count}} Dokumente sind freigegeben. {{name}} sieht, wann der Link geöffnet wurde, und kann ihn jederzeit zurückziehen.",
-    "footerUnknown": "Nur diese {{count}} Dokumente sind freigegeben. Wer den Link gemacht hat, sieht, wann er geöffnet wurde, und kann ihn jederzeit zurückziehen.",
+    "footer": "Geteilt sind nur diese {{count}} Dokumente. {{name}} sieht, wann der Link geöffnet wurde, und kann ihn jederzeit zurückziehen.",
+    "footerUnknown": "Geteilt sind nur diese {{count}} Dokumente. Wer den Link gemacht hat, sieht, wann er geöffnet wurde, und kann ihn jederzeit zurückziehen.",
     "through": "Auch über einen anderen Link sichtbar",
     "throughLine": "Für {{to}} über den Link an „{{title}}“, bis {{until}}",
     "throughLineOther": "Für {{to}} über den Link an einem anderen Dokument, bis {{until}}",

@@ -81,7 +81,7 @@ describe('the export dialog', () => {
       'Exportieren', 'Ein ZIP für den Steuerberater oder fürs eigene Archiv. Die Ordner darin heißen wie in nexpaper: Tresor, Jahr, Absender.',
       'Von', 'Bis', 'Tresore', 'Mein Tresor', 'Ferienwohnung', 'Inhalt', 'Durchsuchbare PDFs', 'mit Textschicht, so wie in nexpaper',
       'Originale dazu', 'die Dateien genau so, wie sie hereinkamen', 'Liste als CSV', 'Datum, Titel, Absender, Art, Betrag, Währung, Rechnungsnummer, Tresor, Datei',
-      'E-Rechnungen als XML', 'E-Rechnungen, die als XML hereinkamen, für die Buchhaltung', 'Im ZIP', 'Als Link freigeben statt herunterladen',
+      'E-Rechnungen als XML', 'E-Rechnungen, die als XML hereinkamen, für die Buchhaltung', 'Im ZIP', 'Als Link teilen statt herunterladen',
       'Der Steuerberater lädt das ZIP selbst, ohne Konto. Gilt 30 Tage, du siehst, wann er es geöffnet hat.', 'Abbrechen', 'ZIP erstellen',
     ]) {
       expect(page.text, words).toContain(words)
@@ -144,7 +144,7 @@ describe('the export dialog', () => {
     server.answers['POST /api/v1/exports'] = { ...made({ state: 'queued' }), link: { id: 2, recipient: 'Steuerbüro Lindenau', token: 'lnx_made', url: 'https://paper.example.com/x/lnx_made', until: '2026-11-09T10:00:00Z', opened_count: 0, last_opened_at: null, created_at: '2026-10-10T10:00:00Z', revoked_at: null, status: 'active' } }
     await open()
     await settle()
-    const asLink = [...document.querySelectorAll<HTMLLabelElement>('label')].find((l) => l.textContent?.startsWith('Als Link freigeben'))!.querySelector('input')
+    const asLink = [...document.querySelectorAll<HTMLLabelElement>('label')].find((l) => l.textContent?.startsWith('Als Link teilen'))!.querySelector('input')
     await page.click(asLink)
     const recipient = [...document.querySelectorAll<HTMLLabelElement>('label')].find((l) => l.textContent?.startsWith('Für wen'))!.querySelector('input')!
     expect(recipient.value).toBe('Steuerberater')
@@ -158,7 +158,7 @@ describe('the export dialog', () => {
   it('offers no link while the operator has links switched off', async () => {
     server.answers['GET /api/v1/sharing'] = { links_allowed: false, link_max_days: 30 }
     await open()
-    expect(page.text).not.toContain('Als Link freigeben statt herunterladen')
+    expect(page.text).not.toContain('Als Link teilen statt herunterladen')
     expect(page.text).toContain('Links nach außen sind auf diesem Server abgeschaltet.')
   })
 

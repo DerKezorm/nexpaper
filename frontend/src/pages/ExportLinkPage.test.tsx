@@ -43,7 +43,7 @@ describe('the page behind a link to an export', () => {
     const download = page.box.querySelector<HTMLAnchorElement>('a[download]')!
     expect(download.getAttribute('href')).toBe(`/api/v1/x/${TOKEN}/file`)
     expect(download.textContent).toContain('ZIP herunterladen')
-    expect(page.text).toContain('Nur dieser Export ist freigegeben. Jule sieht, wann der Link geöffnet wurde')
+    expect(page.text).toContain('Geteilt ist nur dieser Export. Jule sieht, wann der Link geöffnet wurde')
     expect(server.calls.map((c) => c.url)).toEqual([`/api/v1/x/${TOKEN}`])
   })
 

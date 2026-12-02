@@ -276,7 +276,7 @@ def set_members(db: Session, uid: int, vault_id: int, wanted: list[tuple[int, st
     """Who is in the vault with which right, all at once: one write, so that a refusal (the owner of a personal vault,
     the last manager, somebody unknown) leaves the vault as it was."""
     if len(wanted) > MAX_MEMBERS:
-        raise error("too_many_members", f"At most {MAX_MEMBERS} members.", 422)
+        raise error("too_many_members", f"A vault can be shared with at most {MAX_MEMBERS} people.", 422)
     target: dict[int, str] = {}
     for user_id, right in wanted:
         if right not in RIGHTS:

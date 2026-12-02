@@ -357,7 +357,7 @@
       "toPersonHint": "Dans son coffre personnel ; les documents lui appartiennent alors. La personne et tous ceux qui ont des droits sur son coffre les verront.",
       "choosePerson": "Personne",
       "toVault": "Dans un coffre partagé",
-      "toVaultHint": "Chaque membre de ce coffre les verra.",
+      "toVaultHint": "Toute personne ayant accès à ce coffre les verra.",
       "chooseVault": "Coffre",
       "noVault": "Il n'y a pas encore de coffre partagé.",
       "noPerson": "Personne d'autre n'a de compte.",
@@ -570,7 +570,7 @@
     "link_unreadable": "Cette adresse ne peut plus être affichée. Créez un nouveau lien.",
     "name_mismatch": "Le nom ne correspond pas. Saisissez-le exactement comme affiché.",
     "sync_from_start": "Cet état est trop ancien. Synchronisez de nouveau depuis le début.",
-    "too_many_members": "Un coffre ne peut pas contenir autant de membres.",
+    "too_many_members": "Un coffre ne peut pas être partagé avec autant de personnes.",
     "unsupported_type": "nexpaper n'accepte pas ce type de fichier. Sont acceptés : PDF, JPEG, PNG, TIFF, HEIC, WebP, AVIF et les factures électroniques en XML.",
     "xml_not_invoice": "nexpaper n'accepte le XML que sous forme de facture électronique (UBL ou CII).",
     "xml_doctype": "Ce fichier XML contient une définition de type de document. nexpaper ne les accepte pas, par sécurité.",
@@ -1032,7 +1032,7 @@
     },
     "vault": {
       "title": "Où vont vos téléversements",
-      "text": "S'applique au téléphone, au navigateur, à la boîte aux lettres et au dossier d'entrée. Modifiable à chaque téléversement, et des règles peuvent déplacer les documents. Les nouveautés attendent dans la boîte de réception de ce coffre. Dans les coffres partagés, chaque membre autorisé à y classer les voit.",
+      "text": "S'applique au téléphone, au navigateur, à la boîte aux lettres et au dossier d'entrée. Modifiable à chaque téléversement, et des règles peuvent déplacer les documents. Les nouveautés attendent dans la boîte de réception de ce coffre. Dans les coffres partagés, toute personne autorisée à y classer les voit.",
       "saved": "Enregistré."
     },
     "oauth": {
@@ -2035,9 +2035,9 @@
       "confirm": "Retirer le lien"
     },
     "unshare": {
-      "title": "Retirer le partage ?",
-      "text": "{{name}} ne pourra plus ouvrir « {{title}} » par ce partage.",
-      "confirm": "Retirer le partage"
+      "title": "Arrêter le partage avec {{name}} ?",
+      "text": "« {{title}} » n’est alors plus partagé individuellement avec {{name}}.",
+      "confirm": "Arrêter"
     },
     "export": {
       "title": "Supprimer l'exportation ?",
@@ -2928,7 +2928,7 @@
   "senderMemo": {
     "label": "Note",
     "title": "Note sur {{name}}",
-    "text": "S'affiche sur chaque document de cet expéditeur dans le coffre. Tous les membres du coffre la voient, personne via un partage individuel.",
+    "text": "S'affiche sur chaque document de cet expéditeur dans le coffre. Toutes les personnes du coffre la voient ; pas celles à qui un document est seulement partagé individuellement.",
     "placeholder": "Numéro de client, numéro de contrat, téléphone",
     "count": "{{count}} caractères sur {{max}}",
     "add": "Ajouter une note",

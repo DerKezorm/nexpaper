@@ -25,7 +25,7 @@
     ],
     "smallTitle": "Also",
     "small": [
-      "Single documents are still shared in the document’s “Share” window, together with the links to the outside.",
+      "Single documents are still shared in the document’s “Share” window, together with the links to the outside. Removing a person there now asks “Stop sharing with …?”.",
       "The search fields of the archive, the inbox, “Organise” and “Goes with” now have the same X to clear them as in every nex app; Escape clears them too, and the cursor stays in the field.",
       "The iPhone app keeps working as it is; sharing vaults comes with its next version. Programs find the new routes under /api/sharing."
     ]

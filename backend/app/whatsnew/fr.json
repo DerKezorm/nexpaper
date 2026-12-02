@@ -25,7 +25,7 @@
     ],
     "smallTitle": "En outre",
     "small": [
-      "Les documents seuls se partagent toujours dans la fenêtre « Partager » du document, avec les liens vers l’extérieur.",
+      "Les documents seuls se partagent toujours dans la fenêtre « Partager » du document, avec les liens vers l’extérieur. Retirer une personne y demande maintenant « Arrêter le partage avec … ? ».",
       "Les champs de recherche des archives, de la boîte de réception, de « Organiser » et de « Va avec » ont désormais le même X pour les vider que dans toutes les apps nex ; Échap les vide aussi, et le curseur reste dans le champ.",
       "L’app iPhone continue de fonctionner telle quelle ; le partage des coffres arrivera avec sa prochaine version. Les programmes trouvent les nouvelles routes sous /api/sharing."
     ]
