@@ -1,11 +1,13 @@
-// Vorlage nexteilen 0.1.1
+// Vorlage nexteilen 0.1.3
 // @vitest-environment jsdom
 /**
  * The dialog "Share" in the app (plan "Teilen – Modul"): every account of the server as a picture with its name, the
  * search narrows them and finds one by its address, who has access is grey with a tick, a tap shares with the chosen
  * level, "Has access" with the owner on top, changing and removing, one's own row that only reads and leaves after
  * asking (a thing without an owner too, the last manager staying), the hint about inviting (the link only for an
- * operator), the guest link, and an answer of another form that breaks nothing. Copied once by
+ * operator), the guest link, the app's hint and its switches of a share per person (since 0.1.2), an answer of another
+ * form that breaks nothing, and since 0.1.3 the module's words for the app's own places (settings, lists, menus) and
+ * the person's switch of the mail of a share. Copied once by
  * bauplaene/teilen/tools/sync.py to `frontend/src/nexteilen.test.tsx`; then the app's file. Fill in the places marked
  * APP.
  */
@@ -15,6 +17,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { NexuiLanguage } from './vendor/nexui'
 import { ADDRESS_DELAY, ShareDialog } from './vendor/nexteilen/ShareDialog'
+import { ShareMailRow } from './vendor/nexteilen/ShareMailRow'
+import { SHARE_TEXTS } from './vendor/nexteilen/teilen'
 import type { SharePerson, ShareRequest, Sharing } from './vendor/nexteilen/teilen'
 
 // APP: where the app mounts the routes, its kind of thing and its accounts page.
@@ -61,10 +65,12 @@ const request: ShareRequest = async <T,>(path: string, init?: { method?: string;
   const at = `${BASE}/${KIND}/7`
   if (method === 'PUT' && path.startsWith(`${at}/people/`)) {
     const id = Number(path.split('/').pop())
-    const level = (init?.body as { level: 'read' | 'edit' }).level
+    const { level, options } = init?.body as { level: 'read' | 'edit'; options?: Record<string, boolean> }
     const known = [FINN, ANA, BEN].find((item) => item.id === id)!
-    const others = state.people.filter((row) => row.person.id !== id)
-    state = { ...state, people: [...others, { person: known, level, since: null }] }
+    const held = state.people.find((row) => row.person.id === id)
+    const switches = { ...Object.fromEntries((state.options ?? []).map((option) => [option.key, option.default])), ...held?.options, ...options }
+    state = { ...state, people: state.people.map((row) => (row.person.id === id ? { ...row, level, options: switches } : row)) }
+    if (!held) state = { ...state, people: [...state.people, { person: known, level, since: null, options: switches }] }
   } else if (method === 'DELETE' && path.startsWith(`${at}/people/`)) {
     const id = Number(path.split('/').pop())
     state = { ...state, people: state.people.filter((row) => row.person.id !== id) }
@@ -88,11 +94,11 @@ async function settle(): Promise<void> {
   }
 }
 
-async function open(): Promise<void> {
+async function open(hint?: string): Promise<void> {
   await act(async () => {
     root.render(
       <NexuiLanguage language="de">
-        <ShareDialog kind={KIND} id={7} name="Familie" request={request} base={BASE} accountsHref={ACCOUNTS} onClose={() => (closed += 1)} onLeave={() => (left += 1)} />
+        <ShareDialog kind={KIND} id={7} name="Familie" hint={hint} request={request} base={BASE} accountsHref={ACCOUNTS} onClose={() => (closed += 1)} onLeave={() => (left += 1)} />
       </NexuiLanguage>,
     )
   })
@@ -282,11 +288,74 @@ describe('nexteilen ShareDialog', () => {
     expect(byTest('share-guest-make')).not.toBeNull()
   })
 
+  it("shows the app's hint under the title, and nothing where it gives none", async () => {
+    await open('Nur dieser eine Tag.')
+    expect(byTest('share-hint')?.textContent).toBe('Nur dieser eine Tag.')
+    act(() => root.unmount())
+    root = createRoot(box)
+    await open()
+    expect(byTest('share-hint')).toBeNull()
+    expect(byTest('share-row-options')).toBeNull()
+  })
+
+  it("sets the app's switches of one share in its row, keeping the level", async () => {
+    state = {
+      ...fresh(),
+      options: [
+        { key: 'with_values', words: { de: 'Werte', en: 'Values' }, default: false },
+        { key: 'with_notes', words: { en: 'Notes' }, default: true },
+      ],
+      people: [{ person: FINN, level: 'edit', since: null, options: { with_values: false, with_notes: true } }],
+    }
+    await open()
+    const group = byTest('share-row-options')!
+    expect(group.getAttribute('aria-label')).toBe('Was Finn Friend außerdem sieht')
+    expect(group.textContent).toContain('Werte')
+    expect(group.textContent).toContain('Notes')
+    const values = group.querySelector<HTMLInputElement>('[data-testid="share-option-with_values"]')!
+    expect(values.checked).toBe(false)
+    await click(values)
+    expect(calls.find((call) => call.method === 'PUT')?.body).toEqual({ level: 'edit', options: { with_values: true } })
+    expect(box.ownerDocument.querySelector<HTMLInputElement>('[data-testid="share-option-with_values"]')?.checked).toBe(true)
+    expect(box.ownerDocument.querySelector<HTMLInputElement>('[data-testid="share-option-with_notes"]')?.checked).toBe(true)
+    await click(tile('Ana'))
+    expect(calls.filter((call) => call.method === 'PUT').slice(-1)[0]?.body).toEqual({ level: 'read' })
+    expect(box.ownerDocument.querySelectorAll('[data-testid="share-row-options"]')).toHaveLength(2)
+  })
+
   it('shows the reason of a refusal in its words and the server state again', async () => {
     await open()
     refuse = 'share_not_allowed'
     await click(tile('Ana'))
     expect(byTest('share-problem')?.textContent).toContain('Teilen darf nur')
+  })
+
+  it('brings the words for the places of the app outside the dialog (since 0.1.3)', () => {
+    const { de, en, fr } = SHARE_TEXTS
+    expect([de.terms.sharing, de.terms.sharedWithMe, de.terms.guestLinks, de.terms.leave, de.terms.shareMenu]).toEqual(['Teilen', 'Mit mir geteilt', 'Links für Gäste', 'Verlassen', 'Teilen …'])
+    expect([en.terms.sharing, en.terms.sharedWithMe, en.terms.guestLinks]).toEqual(['Sharing', 'Shared with me', 'Links for guests'])
+    expect(Object.keys(fr.terms).sort()).toEqual(Object.keys(de.terms).sort())
+  })
+
+  it("shows the person's switch of the mail of a share in its words and hands each change on (since 0.1.3)", async () => {
+    const changes: boolean[] = []
+    let on = true
+    const show = () =>
+      act(() =>
+        root.render(
+          <NexuiLanguage language="de">
+            <ShareMailRow checked={on} onChange={(value) => { changes.push(value); on = value }} />
+          </NexuiLanguage>,
+        ),
+      )
+    show()
+    const check = byTest('share-mail') as HTMLInputElement
+    expect(check.checked).toBe(true)
+    expect(box.ownerDocument.querySelector(`label[for="${check.id}"]`)?.textContent).toBe('Wenn jemand etwas mit dir teilt')
+    await click(check)
+    expect(changes).toEqual([false])
+    show()
+    expect((byTest('share-mail') as HTMLInputElement).checked).toBe(false)
   })
 
   it('an answer of another form breaks nothing', async () => {

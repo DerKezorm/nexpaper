@@ -470,9 +470,9 @@ describe('what comes through a share of the document alone', () => {
     server.answers['GET /api/v1/inbox?shared=true&sort=new&limit=50'] = { items: [lent], total: 1, counts: { '9': 1 }, shared: 1, all: 2, reading: 0 }
     await show('/eingang')
     const chips = [...page.box.querySelectorAll('[role="group"] button')].map((b) => plain(b.textContent))
-    expect(chips).toContain('Einzeln mit dir geteilt (1)')
+    expect(chips).toContain('Einzeln mit mir geteilt (1)')
     expect(chips.join()).not.toContain('99')
-    await page.click(page.button('Einzeln mit dir geteilt (1)'))
+    await page.click(page.button('Einzeln mit mir geteilt (1)'))
     expect(server.called('GET', '/api/v1/inbox?shared=true&sort=new&limit=50')).toBeTruthy()
     expect(page.box.querySelectorAll('ul[aria-label="Eingang"] li')).toHaveLength(1)
   })

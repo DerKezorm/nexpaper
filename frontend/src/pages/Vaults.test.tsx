@@ -99,7 +99,7 @@ describe('the cards', () => {
   it('list the documents shared one by one and the open links, and revoke a link', async () => {
     server.answers['DELETE /api/v1/documents/30/links/4'] = 204
     await page.show(<VaultsPage />, '/tresore')
-    expect(page.text).toContain('Einzeln mit dir geteilt')
+    expect(page.text).toContain('Einzeln mit mir geteilt')
     expect(page.text).toContain('von Lea · Zahnarztpraxis · 02.10.2026')
     expect(page.text).not.toContain('Alt für X')
     expect(page.text).toContain('Mietvertrag für Steuerbüro')

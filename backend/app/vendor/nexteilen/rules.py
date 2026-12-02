@@ -14,11 +14,14 @@
   address. An address typed into the search finds the one account with exactly that address, without handing it back.
 - **Mail:** a new share sends the person "Alex shared … with you" through ``post`` (``notice.py``); a changed level, a
   share taken back or a person leaving sends nothing.
+- **Switches** (since 0.1.2): where the app gives a kind its own switches (``Kind.options``), every share carries them,
+  a new one with their defaults; whoever shares sets them per person, a changed switch mails nothing.
 """
 
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from datetime import datetime
 from typing import Any
 
@@ -26,7 +29,7 @@ from . import notice
 from .config import AppConfig, Kind, current
 from .errors import ShareError
 from .levels import MANAGE, OWNER, allows, default_for
-from .model import AccountId, Change, Person, Store, Thing, ThingId, Viewer
+from .model import AccountId, Change, Person, Share, Store, Thing, ThingId, Viewer
 from .shared import placeholder
 
 #: Most accounts the people list names (a family or a small office has far fewer; a bigger server finds the rest by
@@ -97,6 +100,28 @@ def _person_view(person: Person) -> dict[str, Any]:
             "color": person.color or None}
 
 
+def options_of(kind: Kind, share: Share | None) -> dict[str, bool]:
+    """Every switch of the kind as the share has it (a new share, ``None``: their defaults); empty for a kind without
+    switches (since 0.1.2)."""
+    held = share.options if share is not None else {}
+    return {option.key: bool(held.get(option.key, option.default)) for option in kind.options}
+
+
+def _options_view(kind: Kind) -> list[dict[str, Any]]:
+    return [{"key": option.key, "words": dict(option.words), "default": option.default} for option in kind.options]
+
+
+def _wanted(kind: Kind, given: Mapping[str, object] | None) -> dict[str, bool]:
+    """The switches a request names, checked: only the kind's, each on or off; ``share_option_invalid`` else."""
+    if not given:
+        return {}
+    known = {option.key for option in kind.options}
+    for key, value in given.items():
+        if key not in known or not isinstance(value, bool):
+            raise ShareError("share_option_invalid", "This switch is not offered here.", field="options")
+    return {key: bool(value) for key, value in given.items()}
+
+
 def _iso(value: datetime | None) -> str | None:
     return value.isoformat() if value is not None else None
 
@@ -161,11 +186,13 @@ def sharing(store: Store, viewer: Viewer, kind: str, thing_id: ThingId, config: 
         person = _living(store, share.account)
         if person is None or (thing.owner is not None and _same(person.id, thing.owner)):
             continue
-        rows.append({"person": _person_view(person), "level": share.level, "since": _iso(share.since)})
+        rows.append({"person": _person_view(person), "level": share.level, "since": _iso(share.since),
+                     "options": options_of(found_kind, share)})
     return {
         "thing": {"kind": kind, "id": thing.id, "name": thing.name},
         "levels": list(levels_of(thing, found_kind)),
         "default_level": default_for(levels_of(thing, found_kind)),
+        "options": _options_view(found_kind),
         "owner": _person_view(owner) if owner is not None else None,
         "people": rows,
         "me": {"id": viewer.id, "level": level_of(store, kind, thing_id, viewer.id), "operator": viewer.operator,
@@ -175,13 +202,16 @@ def sharing(store: Store, viewer: Viewer, kind: str, thing_id: ThingId, config: 
 
 
 def share(store: Store, viewer: Viewer, kind: str, thing_id: ThingId, account: AccountId, level: str,
-          config: AppConfig | None = None) -> bool:
+          config: AppConfig | None = None, options: Mapping[str, object] | None = None) -> bool:
     """Shares the thing with the account at ``level``, or changes the level; the same request twice changes nothing.
-    A new share puts the mail to the person into the outbox. True when something changed."""
+    ``options`` (since 0.1.2): switches of the kind to set for this person (those it does not name stay as they are, a
+    new share takes their defaults). A new share puts the mail to the person into the outbox. True when something
+    changed."""
     config = config or current()
     thing, found_kind = _managed(store, config, kind, thing_id, viewer)
     if level not in levels_of(thing, found_kind):
         raise ShareError("share_level_invalid", "This level is not offered here.", field="level")
+    given = _wanted(found_kind, options)
     if thing.owner is not None and _same(account, thing.owner):
         raise ShareError("share_owner", "The owner keeps every right.")
     if _same(account, viewer.id):
@@ -190,12 +220,23 @@ def share(store: Store, viewer: Viewer, kind: str, thing_id: ThingId, account: A
     if person is None:
         raise ShareError("share_person_not_found", "This person does not exist.")
     before = level_of(store, kind, thing_id, person.id)
-    if before == level:
+    held = next((found for found in store.shares(kind, thing_id) if _same(found.account, person.id)), None)
+    current_options = options_of(found_kind, held if before is not None else None)
+    wanted = {**current_options, **given}
+    if before == level and wanted == current_options:
         return False
-    store.set_share(kind, thing.id, person.id, level, Change(by=viewer.id, before=before))
-    if before is None and config.mail:
+    store.set_share(kind, thing.id, person.id, level, Change(by=viewer.id, before=before, options=wanted))
+    if before is None and config.mail and wants_mail(store, person.id):
         _mail(store, config, found_kind, thing, level, viewer, person)
     return True
+
+
+def wants_mail(store: Store, account: AccountId) -> bool:
+    """Whether the account gets the mail "X shared Y with you" (decision 8, since 0.1.3): yes until the person switches
+    it off. The app keeps the choice where it keeps the account's other notification choices and says it in
+    ``Store.share_mail``; a store without that method (0.1.2) counts as yes."""
+    ask = getattr(store, "share_mail", None)
+    return True if ask is None else bool(ask(account))
 
 
 def _mail(store: Store, config: AppConfig, kind: Kind, thing: Thing, level: str, viewer: Viewer,

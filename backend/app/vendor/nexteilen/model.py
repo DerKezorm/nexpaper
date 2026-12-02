@@ -12,7 +12,8 @@ text; ``AppConfig.account_id`` and ``Kind.thing_id`` turn them back (default ``i
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from datetime import datetime, tzinfo
 from typing import Any, Protocol
 
@@ -63,11 +64,14 @@ class Thing:
 
 @dataclass(frozen=True)
 class Share:
-    """The thing is shared with ``account`` at ``level``, since ``since`` (None where the app does not know)."""
+    """The thing is shared with ``account`` at ``level``, since ``since`` (None where the app does not know).
+    ``options`` (since 0.1.2): the share's switches by key (``Kind.options``); a switch it does not name counts as its
+    ``Option.default``. Empty for a kind without switches."""
 
     account: AccountId
     level: str
     since: datetime | None = None
+    options: Mapping[str, bool] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -101,11 +105,14 @@ class Viewer:
 class Change:
     """What the module asks the store to do, handed to ``Store.set_share``/``Store.remove_share``: ``by`` the account
     that made the change (the owner, one with ``manage``, or the person itself when it leaves), ``before`` the level
-    before (None: a new share), ``left`` true when the person removed itself ("Leave")."""
+    before (None: a new share), ``left`` true when the person removed itself ("Leave"). ``options`` (since 0.1.2): for
+    ``set_share``, every switch of the kind as the share has it after the change (``{"with_values": True, …}``), to
+    keep with the share; empty for a kind without switches and for ``remove_share``."""
 
     by: AccountId
     before: str | None = None
     left: bool = False
+    options: Mapping[str, bool] = field(default_factory=dict)
 
 
 class Store(Protocol):
@@ -122,8 +129,9 @@ class Store(Protocol):
         their share (since 0.1.1); an app that lists nobody there keeps such shares until the thing is back or gone."""
 
     def set_share(self, kind: str, thing_id: ThingId, account: AccountId, level: str, change: Change) -> None:
-        """Share the thing with the account at ``level``, or change the level of its share. The app does here what
-        goes with it (nextime: every event counts as changed, the account's collections)."""
+        """Share the thing with the account at ``level``, or change the level of its share, or its switches
+        (``change.options``, since 0.1.2; the level may then stay as it is). The app does here what goes with it
+        (nextime: every event counts as changed, the account's collections)."""
 
     def remove_share(self, kind: str, thing_id: ThingId, account: AccountId, change: Change) -> None:
         """End the share (``change.left``: the person left; else the owner or a manager took it back)."""
@@ -164,9 +172,17 @@ class Store(Protocol):
         """The server's address as the request reached it, without a slash at the end (``https://time.example.com``):
         guest addresses and the button of the mail start with it."""
 
+    def share_mail(self, account: AccountId) -> bool:
+        """Whether the account wants the mail "X shared Y with you" (decision 8, since 0.1.3): True until the person
+        switched it off. The app keeps this one choice of the person where it keeps the account's other notification
+        choices (My account › Notifications: nexlore ``Account.notify``, nextasks ``notify_routes``, nexfolk
+        ``preferences``), a missing choice is True. The module asks it before ``notify`` for every new share; a store
+        without this method counts as True."""
+
     def notify(self, account: AccountId) -> Any:
         """Where a mail to this account goes: ``nexpost.app_letters.recipient(<the app's post store>, <account>)``,
-        a ``nexpost`` ``Recipient`` or None (no address, or the app sends no mail about shares)."""
+        a ``nexpost`` ``Recipient`` or None (no address, no mail server). Since 0.1.3 the person's choice is
+        ``share_mail``'s, not this method's: an app that asked its notification choices here asks them there."""
 
     def send(self, letter: Any) -> None:
         """Put the mail into the outbox: ``nexpost.outbox.queue(<the app's post store>, letter)``."""

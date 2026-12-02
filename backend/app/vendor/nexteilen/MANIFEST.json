@@ -1,30 +1,34 @@
 {
   "files": {
-    "backend/app/vendor/nexteilen/__init__.py": "sha256-ZZM8lT94XWZOsXFn0xFrd0ME6akybHS0wZw5gKyGsVM=",
-    "backend/app/vendor/nexteilen/api.py": "sha256-1gKZmMPsfIYPo55oyvhnwpevphKBO37cRMsc6/PX7ao=",
-    "backend/app/vendor/nexteilen/config.py": "sha256-cPDCSz95r1oCUo7/vHuPbx2szy2/GRzUIxlq7Ntlnk0=",
-    "backend/app/vendor/nexteilen/errors.py": "sha256-eSJHQbpcfes0aZaBeFhMjyKvGMvTLnNNThQGkxHIy74=",
+    "backend/app/vendor/nexteilen/__init__.py": "sha256-P9uP2B9hKpr1/gRqYlUM4+dft6TRim9KU1SHH1XHHRw=",
+    "backend/app/vendor/nexteilen/api.py": "sha256-iMjB1BdJpibcRAOeWq5jpZFxQRcsqiEf5Wsotwj5hG4=",
+    "backend/app/vendor/nexteilen/config.py": "sha256-W7xyyWYHKNjTUmBXaKNGrzAF+NHyaE16FX7VuQvXvIo=",
+    "backend/app/vendor/nexteilen/errors.py": "sha256-5YC89Gtd/sd0nSGXIyclv0Cvit+rzTMHFqf+8MJ0QOo=",
     "backend/app/vendor/nexteilen/guest.py": "sha256-9CKSWVJAFrbiC/m/JaJGUywm5SaCQPkh7I8UEEmYMI0=",
     "backend/app/vendor/nexteilen/levels.py": "sha256-MkVJi4YnbstRIVN71RgZFEKMiL8icyBGLCqpQ4hEexs=",
-    "backend/app/vendor/nexteilen/model.py": "sha256-rbyngh24sl5nhV/4zJz8Egmc+vqL5uCzqxaZMFmxdqk=",
+    "backend/app/vendor/nexteilen/model.py": "sha256-xbldS4s2IBhvtcZytq4Tyx6fu6VEqiXHHNyzmC/xD2c=",
     "backend/app/vendor/nexteilen/notice.py": "sha256-ElFNaaFmq1wicHRPHmCI+vJwL7Ec+vF/Wm2uqZBh/fc=",
-    "backend/app/vendor/nexteilen/rules.py": "sha256-3Btd0eUAulTwvxQ5eKXJxgrCoX/Q9Py1ZIMfy/4ao0A=",
+    "backend/app/vendor/nexteilen/rules.py": "sha256-4FoaPO8B48kD8UAQKtH+o09fUgfB066hOnOog4q+QqA=",
     "backend/app/vendor/nexteilen/shared.py": "sha256-VWWRbhGjTumw7Nqiyy9GaQninH4a6tShWa6MKFWp308=",
+    "backend/app/vendor/nexteilen/words.py": "sha256-wcygRwW5biHtv+bViic5o1WS1nzUcKH532QcYS4xoc4=",
     "backend/tests/nexteilen/conftest.py": "sha256-O/CN89b89KB/VYx92RhVmd34bFw9eC3XXSO/j5TqGDI=",
-    "backend/tests/nexteilen/teilen_contract.py": "sha256-kr3h9IX4sMsPlC/Lila2j6rPs4g9xFcKG8qUAXbIusE=",
-    "backend/tests/nexteilen/test_nexteilen_routes.py": "sha256-F2x5epJjo5GeGJD4NKgwXLBOeVJcoIWAfmytpLx8Vrk=",
+    "backend/tests/nexteilen/teilen_contract.py": "sha256-QJB+kPxiySWxJRvePJATatWQhYeXcOCm58OcACWBCKo=",
+    "backend/tests/nexteilen/test_nexteilen_mail.py": "sha256-qayiHxOBcErDOmUdV99PqPlqDOZNTOVU+y7tK1aRKDE=",
+    "backend/tests/nexteilen/test_nexteilen_routes.py": "sha256-SC5toXFjbKB6cvotA9erbeKQGBLdQ5PgU6uA8oBGnRQ=",
     "backend/tests/nexteilen/test_nexteilen_vendored.py": "sha256-5eXvPQT6PJkBYu3qkAJBDW/K+5VOMz2OHGtRWl/nYY0=",
-    "frontend/src/vendor/nexteilen/ShareDialog.tsx": "sha256-KXzlH1vWBY8/DLPfjjk57j66beWqK8drrNKAEVDHgTs=",
-    "frontend/src/vendor/nexteilen/index.ts": "sha256-EnD0mSszLKJEAhYFFrM4WfGMVdD2Esg3ckqSBzzQTs0=",
-    "frontend/src/vendor/nexteilen/teilen.de.json": "sha256-l2/iURhepguue7ue8vXjsyairphv3SMLQZ+0yGIgN6I=",
-    "frontend/src/vendor/nexteilen/teilen.en.json": "sha256-Ve0+PcaOqedycGN69ELz009ZZtVEMmnu1tnkysHGp3E=",
-    "frontend/src/vendor/nexteilen/teilen.fr.json": "sha256-SGm5U5/O4/fhwVy0G41HT1dYM+1T4QYAvMinonJ4FqY=",
-    "frontend/src/vendor/nexteilen/teilen.ts": "sha256-w39O6sKeguI8WICRiNxmYfnqoTpzVPxAs+FG5u2kMZg="
+    "backend/tests/nexteilen/test_nexteilen_words.py": "sha256-X8CVZLEZPGEkanJNC6B6mRISdh9yIHrWTcdSQ28gZBM=",
+    "frontend/src/vendor/nexteilen/ShareDialog.tsx": "sha256-g1ohCysGucQWSU90jFLef6jsHn9oGSSksvGyegc2vbo=",
+    "frontend/src/vendor/nexteilen/ShareMailRow.tsx": "sha256-RtceHonFCpN6Br1oOsfSxgFmi89SVB1WzFkiqojsEpI=",
+    "frontend/src/vendor/nexteilen/index.ts": "sha256-SQNcdN/Ix5RZXq0yyWSFO4e2RzMdNiZ9SxGULWIVN+A=",
+    "frontend/src/vendor/nexteilen/teilen.de.json": "sha256-nV7jcuxstvvLVZjSdRLSm8LVFEDwC/ROCpoMU19fcTg=",
+    "frontend/src/vendor/nexteilen/teilen.en.json": "sha256-Mx47OOb0BhnQbjRKTPl6JwalCe9agu/eYa1hIgo2qRw=",
+    "frontend/src/vendor/nexteilen/teilen.fr.json": "sha256-RFZbeJ652IzmKFh0DCS54MYW2RQK3s5JhTUKvBi/lZo=",
+    "frontend/src/vendor/nexteilen/teilen.ts": "sha256-V+VpHBet1/7div9Xt8GbaVLOAJsi4O0VQRDo8RsrIsI="
   },
   "module": "teilen",
   "requires": {
     "fastapi": ">=0.121.0"
   },
   "vendor_path": "backend/app/vendor/nexteilen",
-  "version": "0.1.1"
+  "version": "0.1.3"
 }

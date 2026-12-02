@@ -747,7 +747,7 @@
       "edit": "darf bearbeiten",
       "manage": "darf verwalten"
     },
-    "sharedWithMe": "Einzeln mit dir geteilt",
+    "sharedWithMe": "Einzeln mit mir geteilt",
     "sharedBy": "von {{owner}} · {{sender}} · {{date}}",
     "noSender": "ohne Absender",
     "openLinks": "Offene Links nach außen",
@@ -769,11 +769,9 @@
     "deleteNowhere": "Es gibt keinen anderen Tresor, in den du Dokumente legen darfst. Verschiebe sie erst, dann lässt sich der Tresor löschen.",
     "deleteConfirm": "Löschen",
     "deleted": "Tresor „{{name}}“ gelöscht.",
-    "share": "Teilen",
     "settings": "Einstellungen",
     "settingsTitle": "{{name}}: Einstellungen",
     "settingsSaved": "Gespeichert.",
-    "leave": "Verlassen",
     "left": "Du hast „{{name}}“ verlassen."
   },
   "share": {
@@ -1299,7 +1297,6 @@
       "export": "Exportieren",
       "placeholder": "Suchen in Titel, Absender und im ganzen Text",
       "searchLabel": "Suche",
-      "clear": "Suche leeren",
       "helpTitle": "So geht die Suche",
       "help": [
         "alle Wörter müssen vorkommen",
@@ -1443,7 +1440,7 @@
       "loadMore": "Mehr laden",
       "noMatch": "Nichts im Eingang passt zu diesem Filter.",
       "select": "{{title}} auswählen",
-      "sharedGroup": "Einzeln mit dir geteilt ({{count}})",
+      "sharedGroup": "Einzeln mit mir geteilt ({{count}})",
       "selectAll": "Alle {{count}} geladenen auswählen",
       "selected_one": "{{count}} ausgewählt",
       "selected_other": "{{count}} ausgewählt",
@@ -2130,8 +2127,7 @@
     },
     "leaveVault": {
       "title": "„{{name}}“ verlassen?",
-      "text": "Du siehst danach nichts mehr in diesem Tresor. Einzeln mit dir geteilte Dokumente bleiben sichtbar. Wieder hinein kommst du nur, wenn jemand den Tresor erneut mit dir teilt.",
-      "confirm": "Verlassen"
+      "text": "Du siehst danach nichts mehr in diesem Tresor. Einzeln mit dir geteilte Dokumente bleiben sichtbar. Wieder hinein kommst du nur, wenn jemand den Tresor erneut mit dir teilt."
     }
   },
   "kinds": {
@@ -2725,7 +2721,7 @@
     "myVaultHint": "Nur deine eigenen Dokumente.",
     "othersToo": "Auch die anderen mit Bearbeiten-Recht werden erinnert.",
     "onlyYou": "Nur du wirst erinnert.",
-    "shared": "Einzeln mit dir geteilt",
+    "shared": "Einzeln mit mir geteilt",
     "sharedHint_one": "{{count}} Dokument, das jemand mit dir zum Bearbeiten geteilt hat.",
     "sharedHint_other": "{{count}} Dokumente, die jemand mit dir zum Bearbeiten geteilt hat.",
     "readOnly": "Nur lesen, darum keine Erinnerungen:",
@@ -2812,7 +2808,6 @@
     "dialogTitle": "Verknüpfen",
     "dialogText": "Was gehört zu {{title}}? Hier stehen nur Dokumente, die du bearbeiten darfst.",
     "searchPlaceholder": "Dokument suchen",
-    "clear": "Suche leeren",
     "typeToSearch": "Tippe einen Titel, einen Absender oder ein Wort aus dem Dokument.",
     "noHits": "Nichts gefunden, das du verknüpfen darfst.",
     "results": "Treffer",

@@ -6,7 +6,10 @@
  *   tap; the search narrows the row (a word at the start of a word of the name), an address asks the server for the
  *   one account with exactly it (the answer never names an address). Whoever has access already is grey with a tick;
  * - "Access" (`Segment`, only when the thing offers more than one level): the level a tapped person gets;
- * - "Has access": the owner on top, then each person with picture, name, its level (to change) and "Remove"; the
+ * - the app's short hint under the title where it gives one (`hint`, since 0.1.2: what the people see, what stays
+ *   one's own);
+ * - "Has access": the owner on top, then each person with picture, name, its level (to change) and "Remove", and
+ *   under it the app's switches of that share where it has some (since 0.1.2: nexdiary's values and notes); the
  *   asking person's own row only reads ("You", its level) and offers "Leave" where the server says it may (since 0.1.1:
  *   in a thing without an owner the asking person is among the people; the last manager stays, see `me.leave_refused`);
  * - the hint that the operator invites new people under Settings › Server › Accounts, for an operator with the link;
@@ -29,6 +32,7 @@ import {
   Badge,
   Button,
   Buttons,
+  Checkbox,
   ConfirmDialog,
   CopyRow,
   Dialog,
@@ -40,6 +44,7 @@ import {
   SelectField,
   TextLink,
   iconOf,
+  useNexuiLanguage,
   useNexuiTexts,
 } from '../nexui'
 import {
@@ -47,6 +52,7 @@ import {
   filterPeople,
   looksLikeAddress,
   makeShareApi,
+  optionWord,
   problemCode,
   type ShareLevel,
   type SharePerson,
@@ -62,6 +68,8 @@ export type ShareDialogProps = {
   id: number | string
   /** The thing's name, for the title until the server answers. */
   name: string
+  /** A short sentence of the app under the title (since 0.1.2): what the people see, what stays one's own. */
+  hint?: string
   /** The app's client (its headers, its errors). */
   request: ShareRequest
   /** Where the routes are mounted (`/api/sharing`). */
@@ -115,9 +123,11 @@ function PersonTile({ person, has, onPick, texts, busy }: { person: SharePerson;
   )
 }
 
-export function ShareDialog({ kind, id, name, request, base = '/api/sharing', accountsHref = '/settings/accounts', language, onClose, onChange, onLeave, testId = 'share-dialog' }: ShareDialogProps) {
+export function ShareDialog({ kind, id, name, hint, request, base = '/api/sharing', accountsHref = '/settings/accounts', language, onClose, onChange, onLeave, testId = 'share-dialog' }: ShareDialogProps) {
   const texts = useShareTexts(language)
   const kit = useNexuiTexts()
+  const kitLanguage = useNexuiLanguage()
+  const wordsIn = language ?? kitLanguage
   const api = useMemo(() => makeShareApi(request, base), [request, base])
   const [sharing, setSharing] = useState<Sharing | null>(null)
   const [people, setPeople] = useState<SharePerson[]>([])
@@ -225,11 +235,17 @@ export function ShareDialog({ kind, id, name, request, base = '/api/sharing', ac
   const isMe = (person: SharePerson) => sharing !== null && String(person.id) === String(sharing.me.id)
   const others = (sharing?.people ?? []).filter((share) => !isMe(share.person))
   const mine = sharing?.people.find((share) => isMe(share.person)) ?? null
+  const switches = sharing?.options ?? []
   const stays = sharing?.me.leave_refused === 'share_last_manager' ? texts.staysLastManager : sharing?.me.leave_refused === 'share_alone' ? texts.staysAlone : undefined
 
   return (
     <Dialog title={title} onClose={onClose} closeLabel={kit.close} testId={testId}>
       <div className="flex flex-col gap-5">
+        {hint && (
+          <p className="m-0 text-sm leading-5 text-[var(--nexui-text-muted)]" data-testid="share-hint">
+            {hint}
+          </p>
+        )}
         {problem && (
           <Notice tone="danger" testId="share-problem">
             {problem}
@@ -338,6 +354,23 @@ export function ShareDialog({ kind, id, name, request, base = '/api/sharing', ac
                           {texts.remove}
                         </Button>
                       </div>
+                    }
+                    note={
+                      switches.length > 0 ? (
+                        // The app's switches of this one share: each goes to the server at once, the level stays.
+                        <span role="group" aria-label={fillShare(texts.optionsOf, { name: share.person.name })} className="flex flex-wrap gap-x-5 gap-y-1 pt-1" data-testid="share-row-options">
+                          {switches.map((option) => (
+                            <Checkbox
+                              key={option.key}
+                              label={optionWord(option, wordsIn)}
+                              checked={share.options?.[option.key] ?? option.default}
+                              disabled={busy}
+                              onChange={(on) => void act(() => api.setLevel(kind, id, share.person.id, share.level, { [option.key]: on }))}
+                              testId={`share-option-${option.key}`}
+                            />
+                          ))}
+                        </span>
+                      ) : undefined
                     }
                     testId="share-row"
                   />

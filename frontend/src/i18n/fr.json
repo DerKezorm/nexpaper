@@ -747,7 +747,7 @@
       "edit": "peut modifier",
       "manage": "peut gérer"
     },
-    "sharedWithMe": "Partagés avec vous individuellement",
+    "sharedWithMe": "Partagés avec moi individuellement",
     "sharedBy": "de {{owner}} · {{sender}} · {{date}}",
     "noSender": "pas d'expéditeur",
     "openLinks": "Liens ouverts vers l'extérieur",
@@ -769,11 +769,9 @@
     "deleteNowhere": "Il n'y a aucun autre coffre où vous pouvez déposer des documents. Déplacez-les d'abord, puis le coffre pourra être supprimé.",
     "deleteConfirm": "Supprimer",
     "deleted": "Coffre « {{name}} » supprimé.",
-    "share": "Partager",
     "settings": "Réglages",
     "settingsTitle": "{{name}} : réglages",
     "settingsSaved": "Enregistré.",
-    "leave": "Quitter",
     "left": "Vous avez quitté « {{name}} »."
   },
   "share": {
@@ -1299,7 +1297,6 @@
       "export": "Exporter",
       "placeholder": "Rechercher dans les titres, les expéditeurs et tout le texte",
       "searchLabel": "Rechercher",
-      "clear": "Effacer la recherche",
       "helpTitle": "Comment fonctionne la recherche",
       "help": [
         "chaque mot doit être trouvé",
@@ -1443,7 +1440,7 @@
       "loadMore": "Charger plus",
       "noMatch": "Rien dans la boîte de réception ne correspond à ce filtre.",
       "select": "Sélectionner {{title}}",
-      "sharedGroup": "Partagés avec vous individuellement ({{count}})",
+      "sharedGroup": "Partagés avec moi individuellement ({{count}})",
       "selectAll": "Sélectionner les {{count}} chargés",
       "selected_one": "{{count}} sélectionné",
       "selected_other": "{{count}} sélectionnés",
@@ -2130,8 +2127,7 @@
     },
     "leaveVault": {
       "title": "Quitter « {{name}} » ?",
-      "text": "Ensuite, vous ne voyez plus rien dans ce coffre. Les documents partagés individuellement avec vous restent visibles. Vous n’y revenez que si quelqu’un partage à nouveau le coffre avec vous.",
-      "confirm": "Quitter"
+      "text": "Ensuite, vous ne voyez plus rien dans ce coffre. Les documents partagés individuellement avec vous restent visibles. Vous n’y revenez que si quelqu’un partage à nouveau le coffre avec vous."
     }
   },
   "kinds": {
@@ -2725,7 +2721,7 @@
     "myVaultHint": "Seulement vos propres documents.",
     "othersToo": "Les autres qui peuvent modifier sont aussi avertis.",
     "onlyYou": "Vous seul êtes averti.",
-    "shared": "Partagés avec vous individuellement",
+    "shared": "Partagés avec moi individuellement",
     "sharedHint_one": "{{count}} document que quelqu'un a partagé avec vous en modification.",
     "sharedHint_other": "{{count}} documents que quelqu'un a partagés avec vous en modification.",
     "readOnly": "Lecture seule, donc pas de rappels :",
@@ -2812,7 +2808,6 @@
     "dialogTitle": "Relier",
     "dialogText": "Qu'est-ce qui va avec {{title}} ? Seuls les documents que vous pouvez modifier sont affichés ici.",
     "searchPlaceholder": "Trouver un document",
-    "clear": "Effacer la recherche",
     "typeToSearch": "Tapez un titre, un expéditeur ou un mot du document.",
     "noHits": "Rien trouvé que vous puissiez relier.",
     "results": "Résultats",

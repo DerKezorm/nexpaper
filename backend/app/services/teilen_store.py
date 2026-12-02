@@ -1,4 +1,4 @@
-"""The shared module teilen (``vendor/nexteilen``, teilen 0.1.1) over nexpaper's own tables: a vault is the thing,
+"""The shared module teilen (``vendor/nexteilen``, teilen 0.1.3) over nexpaper's own tables: a vault is the thing,
 ``vault_members`` holds who is in it at which level, the accounts are the people.
 
 Two forms of one kind ``vault`` (plan "Teilen – Modul", T3 and T16):
@@ -180,6 +180,12 @@ class TeilenStore:
 
             self._post = PostStore(self.db)
         return self._post
+
+    def share_mail(self, account: Any) -> bool:
+        """The person's choice on My account › Notifications (``reminder_settings.share_mail``): on without a row."""
+        from . import reminders
+
+        return reminders.preferences_of(self.db, int(account)).share_mail
 
     def notify(self, account: Any) -> Any:
         from . import post_store

@@ -25,7 +25,7 @@ const page = new Page()
 
 const BASE: Reminders = {
   deadlines: true, trashed: 0,
-  rhythm: 'single', push: true, mail: false, lead: { due: 3, cancel: 14, warranty: 30 }, same_day: true, muted: [], muted_shared: false,
+  rhythm: 'single', push: true, mail: false, lead: { due: 3, cancel: 14, warranty: 30 }, same_day: true, muted: [], muted_shared: false, share_mail: true,
   options: { due: [1, 3, 7, 14], cancel: [7, 14, 30, 60], warranty: [7, 14, 30, 60] }, hour: 8, time_zone: 'Europe/Berlin', push_devices: 2,
   mail_address: 'jule@example.com', mail_problem: null,
   vaults: [
@@ -101,8 +101,8 @@ describe('my account, reminders', () => {
     // The address of before leads to "Benachrichtigungen" (E1); the first card is the kit's "Auf welchem Weg", then nexpaper's.
     expect(page.box.querySelector('[aria-current="page"][data-testid^="settings-nav-"]')!.textContent).toContain('Benachrichtigungen')
     expect(page.box.querySelector('[data-testid="settings-area-notifications"]')).toBeTruthy()
-    expect(cards()).toEqual(['Auf welchem Weg', 'Mitteilungen auf deinen Geräten', 'Fristen verwenden', 'Wie du erinnert wirst', 'Wie früh', 'Welche Tresore', 'So sieht es aus'])
-    expect([...page.box.querySelectorAll('section[data-card]')].map((card) => card.getAttribute('data-card'))).toEqual(['notify-ways', 'devices-push', 'deadlines-use', 'deadlines-how', 'deadlines-early', 'deadlines-vaults', 'deadlines-preview'])
+    expect(cards()).toEqual(['Auf welchem Weg', 'Mitteilungen auf deinen Geräten', 'Fristen verwenden', 'Wie du erinnert wirst', 'Wie früh', 'Welche Tresore', 'So sieht es aus', 'Teilen'])
+    expect([...page.box.querySelectorAll('section[data-card]')].map((card) => card.getAttribute('data-card'))).toEqual(['notify-ways', 'devices-push', 'deadlines-use', 'deadlines-how', 'deadlines-early', 'deadlines-vaults', 'deadlines-preview', 'sharing'])
     expect(page.text).toContain('Je Frist eine Nachricht, so früh wie unten eingestellt.')
     expect(toggle('Push aufs Handy und in den Browser')!.checked).toBe(true)
     expect(page.text).toContain('Auf 2 Geräten eingeschaltet. Tippen öffnet das Dokument.')
@@ -182,7 +182,7 @@ describe('my account, reminders', () => {
     expect(page.text).toContain('Die Wochenübersicht geht per Mail an jule@example.com.')
     expect(page.text).toContain('Montags um 8 Uhr eine Mail mit allem, was in dieser Woche ansteht.')
     expect(toggle('Push aufs Handy und in den Browser')).toBeNull()
-    expect(cards()).toEqual(['Auf welchem Weg', 'Mitteilungen auf deinen Geräten', 'Fristen verwenden', 'Wie du erinnert wirst', 'Welche Tresore', 'So sieht es aus'])
+    expect(cards()).toEqual(['Auf welchem Weg', 'Mitteilungen auf deinen Geräten', 'Fristen verwenden', 'Wie du erinnert wirst', 'Welche Tresore', 'So sieht es aus', 'Teilen'])
   })
 
   it('warns when no single reminder can reach the person', async () => {
@@ -210,7 +210,7 @@ describe('my account, reminders', () => {
   it('comes in English too', async () => {
     await changeLanguage('en', false)
     await page.show(<SettingsRoutes />, NOTIFICATIONS)
-    expect(cards()).toEqual(['Which way', 'Notifications on your devices', 'Use deadlines', 'How you are reminded', 'How early', 'Which vaults', 'What it looks like'])
+    expect(cards()).toEqual(['Which way', 'Notifications on your devices', 'Use deadlines', 'How you are reminded', 'How early', 'Which vaults', 'What it looks like', 'Sharing'])
     expect(page.text).toContain('Cancel by Thu, Oct 22: Handyvertrag Telekom')
     page.close()
     answer({ may_go: 2 })
@@ -249,7 +249,7 @@ describe('deadlines on or off for the person', () => {
     auth.me = off
     server.answers['PUT /api/v1/me/preferences'] = { ...me.profile, deadlines: true }
     await page.show(<SettingsRoutes />, NOTIFICATIONS)
-    expect(cards()).toEqual(['Auf welchem Weg', 'Mitteilungen auf deinen Geräten', 'Fristen sind aus'])
+    expect(cards()).toEqual(['Auf welchem Weg', 'Mitteilungen auf deinen Geräten', 'Fristen sind aus', 'Teilen'])
     expect(page.text).toContain('Im Menü steht kein Punkt Fristen, du bekommst keine Erinnerungen und keine Wochenübersicht.')
     expect(page.text).toContain('Die Termine an den Dokumenten bleiben, und die anderen Personen sind nicht betroffen.')
     expect(toggle('Fristen verwenden')).toBeNull()
@@ -277,7 +277,7 @@ describe('deadlines on or off for the person', () => {
     await changeLanguage('en', false)
     auth.me = off
     await page.show(<SettingsRoutes />, NOTIFICATIONS)
-    expect(cards()).toEqual(['Which way', 'Notifications on your devices', 'Deadlines are off'])
+    expect(cards()).toEqual(['Which way', 'Notifications on your devices', 'Deadlines are off', 'Sharing'])
     expect(page.button('Switch deadlines on')).toBeTruthy()
     auth.me = me
   })
@@ -291,5 +291,47 @@ describe('the deadlines page', () => {
     expect(rows.map((row) => plain(row.textContent).includes('stumm'))).toEqual([true, false])
     const link = [...page.box.querySelectorAll('a')].find((a) => a.textContent === 'Mein Konto › Benachrichtigungen')!
     expect(link.getAttribute('href')).toBe('/settings/notifications')
+  })
+})
+
+describe('my account, the mail of a share (teilen 0.1.3)', () => {
+  const shareMail = () => page.box.querySelector<HTMLInputElement>('[data-card="sharing"] [data-testid="share-mail"]')
+
+  it('is on from the start under "Teilen" and goes off and on at once, nothing else sent', async () => {
+    await page.show(<SettingsRoutes />, NOTIFICATIONS)
+    expect(shareMail()!.checked).toBe(true)
+    expect(labelOf(shareMail()!)).toBe('Wenn jemand etwas mit dir teilt')
+    expect(plain(page.box.querySelector('[data-card="sharing"]')!.textContent)).toContain('Eine Mail mit dem Namen, deinem Recht und einem Knopf dorthin.')
+    server.answers['PUT /api/v1/me/reminders'] = { ...BASE, share_mail: false }
+    await page.click(shareMail())
+    expect(server.calls.filter((c) => c.method === 'PUT').map((c) => c.body)).toEqual([{ share_mail: false }])
+    expect(shareMail()!.checked).toBe(false)
+    server.answers['PUT /api/v1/me/reminders'] = { ...BASE, share_mail: true }
+    await page.click(shareMail())
+    expect(server.calls.filter((c) => c.method === 'PUT').map((c) => c.body)).toEqual([{ share_mail: false }, { share_mail: true }])
+    expect(shareMail()!.checked).toBe(true)
+  })
+
+  it('shows what the server holds, and says why no mail comes while none can go', async () => {
+    answer({ share_mail: false, mail_problem: 'unconfirmed' })
+    await page.show(<SettingsRoutes />, NOTIFICATIONS)
+    expect(shareMail()!.checked).toBe(false)
+    expect(plain(page.box.querySelector('[data-card="sharing"]')!.textContent)).toContain('Deine Mailadresse ist noch nicht bestätigt.')
+  })
+
+  it('stays with the deadlines off, and takes its words in English', async () => {
+    await changeLanguage('en', false)
+    auth.me = { ...me, language: 'en', profile: { ...me.profile, deadlines: false } }
+    await page.show(<SettingsRoutes />, NOTIFICATIONS)
+    expect(labelOf(shareMail()!)).toBe('When somebody shares something with you')
+    expect(shareMail()!.checked).toBe(true)
+  })
+
+  it('goes back when the server refuses the change', async () => {
+    server.fails['PUT /api/v1/me/reminders'] = { status: 422, code: 'bad_reminder' }
+    await page.show(<SettingsRoutes />, NOTIFICATIONS)
+    await page.click(shareMail())
+    await idle()
+    expect(shareMail()!.checked).toBe(true)
   })
 })

@@ -119,6 +119,8 @@ class Preferences:
     lead: dict[str, int] = field(default_factory=lambda: dict(DEFAULT_LEAD))
     same_day: bool = True
     muted_shared: bool = False
+    #: The mail "X shared a vault with you" (teilen 0.1.3): on unless the person switched it off.
+    share_mail: bool = True
 
     @property
     def single(self) -> bool:
@@ -140,7 +142,7 @@ def preferences_of(db: Session, uid: int) -> Preferences:
     }
     return Preferences(rhythm=row.rhythm if row.rhythm in RHYTHMS else "single", push=bool(row.push),
                        mail=bool(row.mail), lead=lead, same_day=bool(row.same_day),
-                       muted_shared=bool(row.muted_shared))
+                       muted_shared=bool(row.muted_shared), share_mail=row.share_mail is not False)
 
 
 def mail_problem(db: Session, account: Account) -> str | None:
@@ -222,6 +224,7 @@ def view(db: Session, account: Account) -> dict[str, Any]:
         "same_day": prefs.same_day,
         "muted": sorted(muted),
         "muted_shared": prefs.muted_shared,
+        "share_mail": prefs.share_mail,
         "options": {key: list(values) for key, values in LEADS.items()},
         "hour": HOUR,
         "time_zone": zone_name(account),
@@ -264,6 +267,8 @@ def save(db: Session, account: Account, change: dict[str, Any]) -> None:
     row.lead_due, row.lead_cancel, row.lead_warranty = lead["due"], lead["cancel"], lead["warranty"]
     row.same_day = bool(change.get("same_day", current.same_day))
     row.muted_shared = bool(change.get("muted_shared", current.muted_shared))
+    # The mail of a share is a wish, kept also while no mail can go: the page says why none comes.
+    row.share_mail = bool(change.get("share_mail", current.share_mail))
     row.updated_at = clock.now()
     editable = editable_vaults(db, account.id)
     stored = set(muted_of(db, account.id))

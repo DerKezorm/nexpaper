@@ -58,6 +58,7 @@ import { inboxChanged, iso, listOf } from '../lib/say'
 import { useAuth } from '../state/auth'
 import { slots as appSlots, type Slots } from '../slots'
 import { useWide } from '../lib/wide'
+import { SearchField } from '../vendor/nexui'
 import { DocumentPane } from './DocumentPage'
 
 /** How long the field waits after the last key before it searches. */
@@ -577,23 +578,16 @@ export function ArchivePage({ slots = appSlots }: { slots?: Slots }) {
           if (!searchBox.current?.contains(event.relatedTarget as Node | null)) setHelp(false)
         }}
       >
-        <Search size={19} className="absolute top-1/2 left-4 -translate-y-1/2 text-muted" aria-hidden />
-        <input
-          type="search"
+        {/* The kit's field (ui 1.5.0): its X and Escape empty it and keep the focus; the help opens with the focus. */}
+        <SearchField
           value={typed}
-          onChange={(event) => setTyped(event.target.value)}
-          ref={field}
+          onValue={setTyped}
+          inputRef={field}
           onFocus={() => setHelp(true)}
           placeholder={t('docs.archive.placeholder')}
-          aria-label={t('docs.archive.searchLabel')}
+          label={t('docs.archive.searchLabel')}
           maxLength={500}
-          className="input h-12 pr-12 pl-12 text-base [&::-webkit-search-cancel-button]:hidden"
         />
-        {typed && (
-          <button type="button" onClick={() => setTyped('')} className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1.5 text-muted hover:bg-sheet-2" aria-label={t('docs.archive.clear')}>
-            <X size={17} aria-hidden />
-          </button>
-        )}
         {help && !typed && (
           <div className="card rise absolute inset-x-0 top-full z-20 mt-2 p-4 text-sm" data-testid="search-help">
             <p className="mb-2 text-xs font-bold tracking-wide text-muted uppercase">{t('docs.archive.helpTitle')}</p>
@@ -1502,9 +1496,8 @@ function SenderDialog({ senders, onClose, onPick }: { senders: NameCount[]; onCl
   return (
     <Dialog title={t('docs.archive.allSenders', { n: senders.length.toLocaleString(i18n.language) })} onClose={onClose}>
       <div className="flex gap-2">
-        <div className="relative flex-1">
-          <Search size={16} className="absolute top-1/2 left-3 -translate-y-1/2 text-muted" aria-hidden />
-          <input data-autofocus value={find} onChange={(event) => setFind(event.target.value)} placeholder={t('docs.archive.findSender')} aria-label={t('docs.archive.findSender')} className="input h-10 w-full pl-9" />
+        <div className="min-w-0 flex-1">
+          <SearchField data-autofocus value={find} onValue={setFind} label={t('docs.archive.findSender')} />
         </div>
         <select value={byName ? 'name' : 'count'} onChange={(event) => setByName(event.target.value === 'name')} aria-label={t('docs.archive.senderOrder')} className="input w-auto px-2">
           <option value="count">{t('docs.archive.mostFirst')}</option>

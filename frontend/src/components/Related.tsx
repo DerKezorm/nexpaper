@@ -8,7 +8,7 @@
  * Removing a pair ("Lösen") asks nothing first: nothing is deleted, the pair can be set again any moment, and the
  * proposal it came from comes back below the list, so a slip is undone with one click.
  */
-import { Plus, Search, X } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -25,6 +25,7 @@ import { shortDate } from '../lib/dates'
 import { errorText } from '../lib/errors'
 import { pageOf, proposalLine, type RelatedShown } from '../lib/related'
 import { iso, listOf } from '../lib/say'
+import { SearchField } from '../vendor/nexui'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { KindPill } from './docs'
@@ -241,24 +242,7 @@ export function RelatedDialog({ document: d, linked, onClose, onLinked }: { docu
           </ul>
         </div>
       )}
-      <div className="relative">
-        <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" aria-hidden />
-        <input
-          type="search"
-          value={typed}
-          onChange={(event) => setTyped(event.target.value)}
-          placeholder={t('related.searchPlaceholder')}
-          aria-label={t('related.searchPlaceholder')}
-          maxLength={200}
-          className="input h-10 pl-9"
-          data-autofocus
-        />
-        {typed && (
-          <button type="button" onClick={() => setTyped('')} className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full p-1 text-muted hover:text-ink" aria-label={t('related.clear')}>
-            <X size={14} aria-hidden />
-          </button>
-        )}
-      </div>
+      <SearchField value={typed} onValue={setTyped} label={t('related.searchPlaceholder')} maxLength={200} data-autofocus />
       {hits === null ? (
         <p className="mt-3 text-xs text-muted">{t('related.typeToSearch')}</p>
       ) : hits.length === 0 ? (

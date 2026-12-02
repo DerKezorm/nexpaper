@@ -164,7 +164,7 @@ answers `404 not_found`, exactly like one that does not exist; one they see but 
   address (`?address=` finds the one account with exactly that address); `GET /vault/{id}` is the dialog (for the owner
   of a personal vault and who manages a vault; others with access `403 share_not_allowed`); `PUT
   /vault/{id}/people/{account}` with `{"level": "read" | "edit" | "manage"}` shares or changes the level (a new share
-  mails the person); `DELETE /vault/{id}/people/{account}` takes it back, and with one's own id leaves (`204`; refused
+  mails the person, unless they switched that mail off: `share_mail` under Reminders); `DELETE /vault/{id}/people/{account}` takes it back, and with one's own id leaves (`204`; refused
   with `share_owner` for the owner of a personal vault, `share_last_manager` for the last manager of a shared vault while
   others are in it, `share_alone` for the only person in a shared vault). A vault has no guest link
   (`share_guest_not_offered`). The member routes above stay as they are, for a browser only.
@@ -491,7 +491,8 @@ are counted from the end a person last set (or the end when the renewal changed)
 `GET /api/v1/me/reminders` says how the own account is reminded of deadlines: `rhythm` (`single`, one message per
 deadline; `weekly`, a mail on Mondays; `both`), `push`, `mail`, `lead` (`{due, cancel, warranty}`, days ahead, of
 `options`: 1, 3, 7, 14 for a bill, 7, 14, 30, 60 for the last day to cancel and the end of a warranty), `same_day`,
-`muted` (vault ids), `muted_shared` (nothing about documents reached through a share alone), and what that needs:
+`muted` (vault ids), `muted_shared` (nothing about documents reached through a share alone), `share_mail` (since
+1.15.0: the mail "X shared a vault with you", on until the person switches it off), and what that needs:
 `hour` and `time_zone` (8 o'clock in the person's zone), `push_devices`, `mail_address` (confirmed, else empty),
 `mail_problem` (`no_server`, `no_address`, `unconfirmed` or null), `vaults` (edit or manage: `{id, name, icon, personal,
 personal_of_other, muted, others}`), `read_only` (never reminded), `shared` (documents shared with `edit`), `may_go`

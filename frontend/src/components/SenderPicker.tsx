@@ -12,6 +12,7 @@ import { useId, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { filterNames, suggest } from '../lib/suggest'
+import { SearchField } from '../vendor/nexui'
 import { Dialog } from './Dialog'
 import { Marked } from './docs'
 
@@ -181,15 +182,14 @@ function AllSenders({ names, label, chosen, onClose, onPick }: { names: string[]
   const hits = filterNames(names, query)
   return (
     <Dialog title={t('docs.senderPicker.title', { field: label })} onClose={onClose}>
-      <input
+      <SearchField
         data-autofocus
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onValue={setQuery}
         placeholder={t('docs.senderPicker.filterPlaceholder')}
-        aria-label={t('docs.senderPicker.filter')}
+        label={t('docs.senderPicker.filter')}
         autoComplete="off"
         maxLength={160}
-        className="input"
       />
       <p className="mt-2 text-xs text-muted">{t('docs.senderPicker.count', { shown: hits.length.toLocaleString(i18n.language), total: names.length.toLocaleString(i18n.language) })}</p>
       {hits.length > 0 ? (

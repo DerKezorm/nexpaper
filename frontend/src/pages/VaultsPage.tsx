@@ -23,6 +23,7 @@ import { REFERENCE_NAME_MAX } from '../lib/reference'
 import { INBOX_CHANGED, iso } from '../lib/say'
 import { leaveVault } from '../lib/vaultSharing'
 import { useAuth } from '../state/auth'
+import { useShareTexts } from '../vendor/nexteilen'
 import { Feedback } from './settings/ui'
 import { RulesCard } from './settings/SortingCards'
 
@@ -35,6 +36,8 @@ function useSay() {
 
 export function VaultsPage() {
   const { t, i18n } = useTranslation()
+  /** The module's words of sharing outside its dialog (teilen 0.1.3): "Teilen", "Verlassen". */
+  const { terms } = useShareTexts(i18n.language)
   const { me } = useAuth()
   const say = useSay()
   const [vaults, setVaults] = useState<Vault[] | null>(null)
@@ -101,7 +104,7 @@ export function VaultsPage() {
     ask({
       title: t('confirm.leaveVault.title', { name: iso(nameOf(v)) }),
       text: t('confirm.leaveVault.text'),
-      confirm: t('confirm.leaveVault.confirm'),
+      confirm: terms.leave,
       run: async () => {
         await leaveVault(v.id, mineId)
         say(t('vaults.left', { name: nameOf(v) }))
@@ -144,7 +147,7 @@ export function VaultsPage() {
                 </div>
                 {v.my_right === 'manage' && (
                   <>
-                    <button type="button" onClick={() => setSharing(v)} className="rounded-full p-2 text-muted hover:bg-sheet-2 hover:text-ink" aria-label={`${t('vaults.share')}: ${nameOf(v)}`} title={t('vaults.share')}>
+                    <button type="button" onClick={() => setSharing(v)} className="rounded-full p-2 text-muted hover:bg-sheet-2 hover:text-ink" aria-label={`${terms.share}: ${nameOf(v)}`} title={terms.share}>
                       <Share2 size={17} />
                     </button>
                     <button type="button" onClick={() => setEditing(v)} className="rounded-full p-2 text-muted hover:bg-sheet-2 hover:text-ink" aria-label={`${t('vaults.settings')}: ${nameOf(v)}`} title={t('vaults.settings')}>
@@ -173,8 +176,8 @@ export function VaultsPage() {
                   {t('vaults.viewDocuments')}
                 </Link>
                 {!own && v.my_right !== 'manage' && (
-                  <button type="button" onClick={() => leave(v)} className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink" aria-label={`${t('vaults.leave')}: ${nameOf(v)}`}>
-                    <LogOut size={14} aria-hidden /> {t('vaults.leave')}
+                  <button type="button" onClick={() => leave(v)} className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-ink" aria-label={`${terms.leave}: ${nameOf(v)}`}>
+                    <LogOut size={14} aria-hidden /> {terms.leave}
                   </button>
                 )}
                 {v.id === uploadsTo && <span className="ml-auto text-xs text-muted">{t('vaults.defaultHint')}</span>}

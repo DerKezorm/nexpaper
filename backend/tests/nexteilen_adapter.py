@@ -32,6 +32,10 @@ class Adapter(StandardAdapter):
     app_prefix: str | None = "/api/app/1/sharing"
     hello: str | None = "/api/app/1/hello"
     has_owner = True
+    # Since 0.1.3: the page's sources hold every word people read about sharing (the mails of the server are the
+    # module's own, the guide is the README).
+    words_places: tuple[str, ...] = ("frontend/src",)
+    old_words_kept: tuple[tuple[str, str, str], ...] = ()
 
     def start(self) -> None:
         from app import clock
@@ -113,15 +117,25 @@ class Adapter(StandardAdapter):
             return row.email
 
     def thing(self) -> tuple[str, Any]:
-        """The owner's personal vault (made with the account; one per person)."""
+        """The owner's personal vault (made with the account; one per person). A person has only one, so a test that
+        asks for a further new thing (the mail of a share, since 0.1.3) gets the personal vault of a new account, which
+        the role "owner" manages as well (P1: another manager of a personal vault shares it too)."""
         from sqlalchemy import select
 
         from app.db import SessionLocal
-        from app.models import Vault
+        from app.models import MANAGE, Vault, VaultMember
+        from tests.conftest import make_account
 
+        self.things = getattr(self, "things", 0) + 1
+        whose = self.ids["owner"]
+        if self.things > 1:
+            whose = make_account(f"teilen{next(_runs)}more").id
         with SessionLocal() as db:
-            found = db.scalar(select(Vault.id).where(Vault.personal_of == self.ids["owner"]))
-        assert found is not None
+            found = db.scalar(select(Vault.id).where(Vault.personal_of == whose))
+            assert found is not None
+            if whose != self.ids["owner"]:
+                db.add(VaultMember(vault_id=found, user_id=self.ids["owner"], right=MANAGE))
+                db.commit()
         return "vault", found
 
     def sees(self, role: str, kind: str, thing_id: Any) -> bool:
@@ -134,6 +148,12 @@ class Adapter(StandardAdapter):
 
     def allow_guest_links(self, allowed: bool) -> None:
         return None
+
+    def switch_share_mail(self, role: str, on: bool) -> None:
+        """As on My account › Notifications: ``PUT /api/v1/me/reminders`` with ``share_mail`` alone."""
+        answer = self.client(role).put("/api/v1/me/reminders", json={"share_mail": on})
+        assert answer.status_code == 200, answer.text
+        assert answer.json()["share_mail"] is on
 
     def block(self, role: str) -> None:
         from app import clock

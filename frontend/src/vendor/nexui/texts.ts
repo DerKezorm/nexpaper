@@ -68,6 +68,10 @@ const DE = {
   whatsNewEarlier: 'Frühere Versionen',
   whatsNewOperator: 'Für Betreiber',
   close: 'Schließen',
+  // Since 1.5.0 (nexmail issue #26): the X of the search field, and its shortcut (`{key}` Ctrl or ⌘).
+  searchClear: 'Suche leeren',
+  searchCtrl: 'Strg',
+  searchShortcut: '{key} {letter}',
   // Since 1.1.2 (E65): a moment of today or yesterday (`formatMoment`).
   today: 'heute',
   yesterday: 'gestern',
@@ -174,6 +178,10 @@ const EN: NexuiTexts = {
   whatsNewEarlier: 'Earlier versions',
   whatsNewOperator: 'For operators',
   close: 'Close',
+  // Since 1.5.0 (nexmail issue #26): the X of the search field, and its shortcut (`{key}` Ctrl or ⌘).
+  searchClear: 'Clear search',
+  searchCtrl: 'Ctrl',
+  searchShortcut: '{key} {letter}',
   // Since 1.1.2 (E65): a moment of today or yesterday (`formatMoment`).
   today: 'today',
   yesterday: 'yesterday',
@@ -276,6 +284,10 @@ const FR: NexuiTexts = {
   whatsNewEarlier: 'Versions précédentes',
   whatsNewOperator: 'Pour les opérateurs',
   close: 'Fermer',
+  // Since 1.5.0 (nexmail issue #26): the X of the search field, and its shortcut (`{key}` Ctrl or ⌘).
+  searchClear: 'Effacer la recherche',
+  searchCtrl: 'Ctrl',
+  searchShortcut: '{key} {letter}',
   // Since 1.1.2 (E65): a moment of today or yesterday (`formatMoment`).
   today: 'aujourd’hui',
   yesterday: 'hier',

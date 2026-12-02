@@ -639,6 +639,22 @@ describe('the search of the archive', () => {
     expect(document.activeElement).toBe(field)
   })
 
+  it("is the kit's search field: one X of its own, Escape empties it, the focus stays and the help comes back", async () => {
+    await show()
+    const field = page.box.querySelector<HTMLInputElement>('input[type="search"]')!
+    expect(field.closest('[data-part="search-field"]')).toBeTruthy()
+    await act(async () => field.focus())
+    await page.type(field, 'alt')
+    await until(() => where() === '/?q=alt')
+    expect(page.box.querySelectorAll('button[aria-label="Suche leeren"]')).toHaveLength(1)
+    expect(page.box.querySelector('[data-testid="search-help"]')).toBeNull()
+    await act(async () => field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
+    await until(() => where() === '/')
+    expect(field.value).toBe('')
+    expect(document.activeElement).toBe(field)
+    expect(page.box.querySelector('[data-testid="search-help"]')).toBeTruthy()
+  })
+
   it('closes the help when the focus leaves the field and its help', async () => {
     await show()
     const field = page.box.querySelector<HTMLInputElement>('input[type="search"]')!

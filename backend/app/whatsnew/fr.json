@@ -9,8 +9,8 @@
       },
       {
         "title": "Un mail lors du partage",
-        "where": "Mail de la personne",
-        "body": "Qui reçoit un coffre nouvellement partagé reçoit un mail dans sa langue, avec le droit et un bouton vers les coffres, si le serveur envoie des mails et que l’adresse est confirmée. Un droit modifié ou un retrait n’envoie rien."
+        "where": "Mail de la personne, Mon compte › Notifications",
+        "body": "Qui reçoit un coffre nouvellement partagé reçoit un mail dans sa langue, avec le droit et un bouton vers les coffres, si le serveur envoie des mails et que l’adresse est confirmée. Un droit modifié ou un retrait n’envoie rien. Le mail est activé pour tout le monde ; qui n’en veut pas le désactive pour soi sous Mon compte › Notifications, dans « Partage ». Le coffre est partagé quand même."
       },
       {
         "title": "Quitter",
@@ -26,6 +26,7 @@
     "smallTitle": "En outre",
     "small": [
       "Les documents seuls se partagent toujours dans la fenêtre « Partager » du document, avec les liens vers l’extérieur.",
+      "Les champs de recherche des archives, de la boîte de réception, de « Organiser » et de « Va avec » ont désormais le même X pour les vider que dans toutes les apps nex ; Échap les vide aussi, et le curseur reste dans le champ.",
       "L’app iPhone continue de fonctionner telle quelle ; le partage des coffres arrivera avec sa prochaine version. Les programmes trouvent les nouvelles routes sous /api/sharing."
     ]
   },

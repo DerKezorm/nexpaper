@@ -9,8 +9,8 @@
       },
       {
         "title": "A mail when sharing",
-        "where": "The person’s mail",
-        "body": "Whoever gets a vault shared anew receives a mail in their language, with the right and a button to the vaults, as long as the server sends mail and the address is confirmed. A changed right or taking someone out sends nothing."
+        "where": "The person’s mail, My account › Notifications",
+        "body": "Whoever gets a vault shared anew receives a mail in their language, with the right and a button to the vaults, as long as the server sends mail and the address is confirmed. A changed right or taking someone out sends nothing. The mail is on for everybody; who does not want it switches it off for themselves under My account › Notifications, in “Sharing”. The vault is shared all the same."
       },
       {
         "title": "Leaving",
@@ -26,6 +26,7 @@
     "smallTitle": "Also",
     "small": [
       "Single documents are still shared in the document’s “Share” window, together with the links to the outside.",
+      "The search fields of the archive, the inbox, “Organise” and “Goes with” now have the same X to clear them as in every nex app; Escape clears them too, and the cursor stays in the field.",
       "The iPhone app keeps working as it is; sharing vaults comes with its next version. Programs find the new routes under /api/sharing."
     ]
   },

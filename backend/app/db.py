@@ -46,7 +46,7 @@ _settings.data_dir.mkdir(parents=True, exist_ok=True)
 BUSY_SECONDS = 15
 
 #: The version of the schema the models describe.
-SCHEMA_VERSION = 21
+SCHEMA_VERSION = 22
 
 
 def _step_v2(connection: Connection) -> None:
@@ -534,6 +534,13 @@ def _step_reference(connection: Connection) -> None:
         connection.exec_driver_sql(statement)
 
 
+def _step_share_mail(connection: Connection) -> None:
+    """The mail of a share, per person (module teilen 0.1.3, decision 8): one column at the reminder settings, on for
+    every row there is (nobody chose it before, and the mail went to everybody). A person without a row has it on as
+    well. Written out as it stood when the step was made."""
+    connection.exec_driver_sql("ALTER TABLE reminder_settings ADD COLUMN share_mail BOOLEAN DEFAULT 1 NOT NULL")
+
+
 #: ``MIGRATIONS[n]`` brings a database from version ``n - 1`` to ``n``. Version 1 is the first schema; it has no step.
 #: Later steps are written out as the tables stood then, not taken from the models, which move on.
 MIGRATIONS: dict[int, Callable[[Connection], None]] = {
@@ -565,6 +572,8 @@ MIGRATIONS: dict[int, Callable[[Connection], None]] = {
     20: _step_upload_requests,
     # Issue #13, the reference of a document and what each vault calls it.
     21: _step_reference,
+    # teilen 0.1.3, the mail of a share on from the start and switched off per person.
+    22: _step_share_mail,
 }
 
 def _has_column(connection: Connection, table: str, column: str) -> bool:

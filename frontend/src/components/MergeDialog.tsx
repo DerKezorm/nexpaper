@@ -16,6 +16,7 @@ import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { PageThumb } from './PageThumb'
 import { codeOf } from '../lib/toolErrors'
+import { SearchField } from '../vendor/nexui'
 import { useOutsideAsk } from './useOutsideAsk'
 import { ToolProblem } from './ToolProblem'
 
@@ -101,7 +102,9 @@ export function MergeDialog({ document, onClose, onMerged, say }: MergeDialogPro
   return (
     <Dialog title={t('pagetools.merge.title')} onClose={onClose}>
       <p className="-mt-2 mb-3 text-sm text-ink-2">{t('pagetools.merge.intro', { title: order[0].title })}</p>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('pagetools.merge.search')} aria-label={t('pagetools.merge.search')} className="input mb-3" autoFocus />
+      <div className="mb-3">
+        <SearchField value={q} onValue={setQ} label={t('pagetools.merge.search')} autoFocus />
+      </div>
       <ul className="space-y-1.5">
         {list.map((x) => (
           <li key={x.id}>

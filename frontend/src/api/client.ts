@@ -1564,6 +1564,8 @@ export type Reminders = {
   same_day: boolean
   muted: number[]
   muted_shared: boolean
+  /** The mail "X shared a vault with you" (module teilen 0.1.3): on until the person switches it off. */
+  share_mail: boolean
   options: { due: number[]; cancel: number[]; warranty: number[] }
   hour: number
   time_zone: string
@@ -1577,7 +1579,7 @@ export type Reminders = {
   /** Documents nexpaper put in the trash by itself in the last seven days. */
   trashed: number
 }
-export type RemindersChange = Partial<Pick<Reminders, 'rhythm' | 'push' | 'mail' | 'same_day' | 'muted' | 'muted_shared'>> & { lead?: Partial<ReminderLead> }
+export type RemindersChange = Partial<Pick<Reminders, 'rhythm' | 'push' | 'mail' | 'same_day' | 'muted' | 'muted_shared' | 'share_mail'>> & { lead?: Partial<ReminderLead> }
 export type ReminderTest = { push: PushResult; mail: boolean; by_push: boolean; by_mail: boolean }
 
 export const remindersApi = {

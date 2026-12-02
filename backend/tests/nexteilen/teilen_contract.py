@@ -10,7 +10,9 @@ false: a space), ``owner`` is the account that made it and its only person with 
 from __future__ import annotations
 
 import importlib
+import json
 from contextlib import AbstractContextManager
+from pathlib import Path
 from types import ModuleType
 from typing import Any
 
@@ -28,6 +30,13 @@ class StandardAdapter:
     #: space in nexlore, nextasks, nexcanvas; a shared vault in nexpaper): ``owner`` made it and manages it, the
     #: contract then proves the form of such a thing (no owner in the answer, the own row, the last manager).
     has_owner: bool = True
+    #: Where the app keeps the words and pages people read (since 0.1.3, decision 10), relative to the app's root:
+    #: the page's sources by default; add the guide or the server's texts where they speak to people
+    #: (``backend/app/guide``). Released "What's new" texts, vendored modules and tests are left out on their own.
+    words_places: tuple[str, ...] = ("frontend/src",)
+    #: Old words of sharing the app keeps on purpose (since 0.1.3): ``(path, old word, why)``, the path relative to the
+    #: app's root and may be a pattern; the old word as the check names it. Empty is the rule.
+    old_words_kept: tuple[tuple[str, str, str], ...] = ()
 
     def start(self) -> None:
         raise NotImplementedError
@@ -51,8 +60,9 @@ class StandardAdapter:
         raise NotImplementedError
 
     def thing(self) -> tuple[str, Any]:
-        """``(kind, id)`` of a new thing of the owner that can be shared with more than one level; without an owner
-        (``has_owner`` false) one that ``owner`` made, with ``owner`` as its only person, at ``manage``."""
+        """``(kind, id)`` of a new thing of the owner that can be shared with the most levels the app offers (one is
+        enough where the app has one, since 0.1.2); without an owner (``has_owner`` false) one that ``owner`` made,
+        with ``owner`` as its only person, at ``manage``."""
         raise NotImplementedError
 
     def guest_thing(self) -> tuple[str, Any] | None:
@@ -75,6 +85,18 @@ class StandardAdapter:
         """The operator's switch for guest links."""
         raise NotImplementedError
 
+    def option_shows(self, role: str, kind: str, thing_id: Any, key: str) -> bool:
+        """Whether the role, the thing shared with it, gets what the share's switch ``key`` lets through, in the app's
+        own view (nexdiary: the ratings of the day for ``with_values``). Asked only where the kind has switches
+        (``Kind.options``, since 0.1.2)."""
+        raise NotImplementedError
+
+    def switch_share_mail(self, role: str, on: bool) -> None:
+        """The role switches the mail "X shared Y with you" on or off for itself (since 0.1.3, decision 8), the way
+        the person does it on My account › Notifications (best through the app's own route), so that the contract
+        proves the app's ``Store.share_mail`` reads that very choice."""
+        raise NotImplementedError
+
     def block(self, role: str) -> None:
         """The operator blocks the role's account."""
         raise NotImplementedError
@@ -86,6 +108,14 @@ class StandardAdapter:
 
 def package(app: StandardAdapter) -> ModuleType:
     return importlib.import_module(app.package)
+
+
+def app_root(app: Any) -> Path:
+    """The app's root folder (its repository), from where the vendored package lies (``MANIFEST.json`` names its
+    path in the app)."""
+    folder = Path(importlib.import_module(app.package).__file__ or "").resolve().parent
+    manifest = json.loads((folder / "MANIFEST.json").read_text(encoding="utf-8"))
+    return folder.parents[len(Path(manifest["vendor_path"]).parts) - 1]
 
 
 def catch_mail(app: StandardAdapter) -> AbstractContextManager[Any]:

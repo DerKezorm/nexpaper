@@ -66,6 +66,7 @@ import { INBOX_CHANGED, inboxChanged, iso, listOf, moment, useSay, useSourceText
 import { vaultLabel } from '../lib/vaultLabel'
 import { useAuth } from '../state/auth'
 import { slots as appSlots, type Slots } from '../slots'
+import { SearchField } from '../vendor/nexui'
 
 const SOURCE_ICON: Record<string, typeof Mail> = { upload: Upload, camera: Smartphone, mail: Mail, folder: FolderInput, share: Share2, paperless: Inbox, api: Smartphone, request: Share2 }
 /** While something is still being read, the list is asked for again this often. */
@@ -295,15 +296,9 @@ export function InboxPage({ slots = appSlots }: { slots?: Slots }) {
             <div className={`mb-4 space-y-3 ${chosen !== null ? 'hidden lg:block' : ''}`}>
               <VaultFilter vaults={writable} value={vault} onChange={(value) => change({ vault: value })} mineId={me.id} counts={counts} total={view.all} label={t('order.vault')} extra={sharedCount > 0 || vault === SHARED ? { value: SHARED, label: t('docs.inbox.sharedGroup', { count: sharedCount }) } : undefined} />
               <div className="flex flex-wrap items-center gap-2">
-                <input
-                  type="search"
-                  value={typed}
-                  onChange={(event) => setTyped(event.target.value)}
-                  placeholder={t('docs.inbox.searchPlaceholder')}
-                  aria-label={t('docs.inbox.searchPlaceholder')}
-                  maxLength={100}
-                  className="input h-10 min-w-48 flex-1"
-                />
+                <div className="min-w-48 flex-1">
+                  <SearchField value={typed} onValue={setTyped} label={t('docs.inbox.searchPlaceholder')} maxLength={100} />
+                </div>
                 <Chip active={showFilters || active > 0} onClick={() => setShowFilters(!showFilters)}>
                   <SlidersHorizontal size={14} aria-hidden /> {active > 0 ? t('docs.archive.filterCount', { count: active }) : t('docs.archive.filter')}
                 </Chip>

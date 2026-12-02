@@ -75,6 +75,8 @@ class RemindersOut(BaseModel):
     muted: list[int]
     #: Nothing about documents reached through a share alone.
     muted_shared: bool
+    #: The mail "X shared a vault with you" (module teilen): on from the start, off when the caller switched it off.
+    share_mail: bool
     options: LeadOptions
     #: The hour of the day the reminders go, in ``time_zone``.
     hour: int
@@ -111,6 +113,7 @@ class RemindersIn(BaseModel):
     muted: list[Annotated[StrictInt, Field(ge=1, le=2**31 - 1)]] | None = Field(default=None,
                                                                            max_length=reminders.MUTED_MAX)
     muted_shared: bool | None = None
+    share_mail: bool | None = None
 
 
 class PushCount(BaseModel):
@@ -139,7 +142,7 @@ def put_reminders(payload: RemindersIn, account: Caller, db: DbSession) -> dict[
     change = payload.model_dump(exclude_unset=True)
     if "lead" in change:
         change["lead"] = {key: value for key, value in (change["lead"] or {}).items() if value is not None}
-    for key in ("rhythm", "push", "mail", "same_day", "muted_shared", "muted"):
+    for key in ("rhythm", "push", "mail", "same_day", "muted_shared", "share_mail", "muted"):
         if key in change and change[key] is None:
             del change[key]
     reminders.save(db, account, change)

@@ -666,6 +666,27 @@ def test_mail_is_switched_on_only_when_it_can_go(town: Town) -> None:
         assert jule.put("/api/v1/me/reminders", json={"push": False}).status_code == 200
 
 
+def test_the_mail_of_a_share_is_on_from_the_start_and_off_only_by_the_person_even_without_a_mail_server(
+        town: Town) -> None:
+    """teilen 0.1.3 (decision 8): ``share_mail`` is on without a row; switching it off or on is a wish, never refused
+    while no mail can go (no ``mail_unavailable``); only what was sent changes, and the module reads it."""
+    from app.services.teilen_store import TeilenStore
+
+    with new_client(town.jule) as jule:
+        found = jule.get("/api/v1/me/reminders").json()
+        assert found["share_mail"] is True and found["mail_problem"] == "no_server"
+        answer = jule.put("/api/v1/me/reminders", json={"share_mail": False})
+        assert answer.status_code == 200 and answer.json()["share_mail"] is False
+        # Another choice later leaves it as it is.
+        assert jule.put("/api/v1/me/reminders", json={"same_day": False}).json()["share_mail"] is False
+        with SessionLocal() as db:
+            assert TeilenStore(db).share_mail(town.jule.id) is False
+            assert TeilenStore(db).share_mail(town.lea.id) is True
+        assert jule.put("/api/v1/me/reminders", json={"share_mail": True}).json()["share_mail"] is True
+        assert jule.put("/api/v1/me/reminders", json={"share_mail": None}).json()["share_mail"] is True
+        assert jule.put("/api/v1/me/reminders", json={"share_mail": "nein"}).status_code == 422
+
+
 def test_a_device_reaches_the_own_choices_and_a_key_does_not(town: Town) -> None:
     apikeys.forget()
     with SessionLocal() as db:
@@ -819,11 +840,13 @@ def test_the_zone_of_the_server_is_named_by_its_iana_name(town: Town, monkeypatc
 
 
 def undo_last_step_and_redo_it() -> None:
-    """The database as the update finds it: the step runs on the tables of today (here with documents already in)."""
+    """The database as the update finds it: the step runs on the tables of today (here with documents already in).
+    The later steps that change its tables follow, so that the tables are those of today again for the tests after."""
     with database.engine.begin() as connection:
         for table in ("reminders_sent", "reminder_mutes", "reminder_settings"):
             connection.exec_driver_sql(f"DROP TABLE {table}")
         database._step_reminders(connection)
+        database._step_share_mail(connection)
 
 
 def seed_marks(stage: str) -> int:

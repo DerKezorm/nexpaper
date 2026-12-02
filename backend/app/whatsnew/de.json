@@ -9,8 +9,8 @@
       },
       {
         "title": "Eine Mail beim Teilen",
-        "where": "Mail der Person",
-        "body": "Wer einen Tresor neu geteilt bekommt, erhält eine Mail in seiner Sprache, mit dem Recht und einem Knopf zu den Tresoren, sofern der Server Mail verschickt und die Adresse bestätigt ist. Ein geändertes Recht oder das Herausnehmen schickt nichts."
+        "where": "Mail der Person, Mein Konto › Benachrichtigungen",
+        "body": "Wer einen Tresor neu geteilt bekommt, erhält eine Mail in seiner Sprache, mit dem Recht und einem Knopf zu den Tresoren, sofern der Server Mail verschickt und die Adresse bestätigt ist. Ein geändertes Recht oder das Herausnehmen schickt nichts. Die Mail ist für alle eingeschaltet; wer sie nicht möchte, schaltet sie unter Mein Konto › Benachrichtigungen im Abschnitt „Teilen“ für sich ab. Geteilt wird trotzdem."
       },
       {
         "title": "Verlassen",
@@ -26,6 +26,7 @@
     "smallTitle": "Außerdem",
     "small": [
       "Einzelne Dokumente teilst du weiter im Fenster „Teilen“ des Dokuments, zusammen mit den Links nach außen.",
+      "Die Suchfelder in Archiv, Eingang, „Ordnung“ und bei „Gehört zu“ haben jetzt dasselbe X zum Leeren wie in allen nex-Apps; Escape leert sie auch, und der Cursor bleibt im Feld.",
       "Die iPhone-App läuft unverändert weiter; das Teilen von Tresoren kommt mit ihrer nächsten Version. Programme finden die neuen Wege unter /api/sharing."
     ]
   },

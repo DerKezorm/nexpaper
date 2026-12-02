@@ -5,20 +5,23 @@
  * removed on its own; before the card "Benachrichtigungen auf deinen Geräten" under Connections), and the iPhone and
  * iPad app (under Connections; how many are connected, the shared module geraete 0.1.0). Then the module's card of what
  * each connected device is told ("Mitteilungen auf deinen Geräten"), then nexpaper's own cards of the deadlines
- * (`RemindersCards.tsx`).
+ * (`RemindersCards.tsx`). Last the card "Teilen" with the mail when somebody shares a vault with the person (the module
+ * teilen's `ShareMailRow`, 0.1.3: on until switched off, kept in `reminder_settings.share_mail`); it stands also when
+ * the person uses no deadlines.
  */
-import { Laptop, Smartphone } from 'lucide-react'
+import { Laptop, Share2, Smartphone } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
-import { ApiError, pushApi, type Me, type PushDevice } from '../../api/client'
+import { ApiError, pushApi, remindersApi, type Me, type PushDevice, type Reminders } from '../../api/client'
 import { DEVICES_AT, deviceRequest } from '../../api/devices'
 import { dayOfMoment } from '../../lib/dates'
 import { currentSubscription, installed, readiness, subscribe, unsubscribe, type PushReadiness } from '../../lib/push'
 import { iso } from '../../lib/say'
 import { DevicePushCard, useDevicesWay } from '../../vendor/nexgeraete'
-import { Box, Button, ConfirmDialog, Field, NotifyWays } from '../../vendor/nexui'
+import { ShareMailRow, useShareTexts } from '../../vendor/nexteilen'
+import { Box, Button, Card, ConfirmDialog, Field, NotifyWays } from '../../vendor/nexui'
 import { useAction } from './actions'
 import { Outcome } from './Outcome'
 import { RemindersPart } from './RemindersCards'
@@ -34,7 +37,45 @@ export function NotificationsArea({ me }: { me: Me }) {
       <Ways me={me} />
       <DevicePushCard request={deviceRequest} base={DEVICES_AT} app="nexpaper" language={i18n.language} connectionsHref={CONNECTIONS} />
       <RemindersPart me={me} />
+      <ShareMailCard />
     </>
+  )
+}
+
+/** "Teilen": the mail when somebody shares a vault with the person (teilen 0.1.3, decision 8). Saved at once; where
+ * no mail can go (no mail server, no confirmed address) the choice stays and the row says why none comes. */
+function ShareMailCard() {
+  const { t, i18n } = useTranslation()
+  const { terms } = useShareTexts(i18n.language)
+  const [r, setR] = useState<Reminders | null>(null)
+  const action = useAction()
+  useEffect(() => {
+    let alive = true
+    remindersApi.get().then(
+      (found) => alive && setR(found),
+      () => undefined,
+    )
+    return () => {
+      alive = false
+    }
+  }, [])
+  if (!r) return null
+  const change = (on: boolean) => {
+    setR({ ...r, share_mail: on })
+    void action.run(async () => {
+      try {
+        setR(await remindersApi.save({ share_mail: on }))
+      } catch (caught) {
+        setR({ ...r, share_mail: !on })
+        throw caught
+      }
+    })
+  }
+  return (
+    <Card id="sharing" icon={Share2} title={terms.sharing}>
+      <ShareMailRow checked={r.share_mail !== false} hint={r.mail_problem ? t(`reminders.mailWhy.${r.mail_problem}`) : undefined} onChange={change} />
+      <Outcome problem={action.problem} values={action.values} />
+    </Card>
   )
 }
 

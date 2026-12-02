@@ -5,7 +5,8 @@ browser's session, under ``/api/app/1/sharing`` with the device's token; ``hello
 ``GET    <prefix>/people?address=…``                         the one with exactly this address: ``{people: [Person]}``
                                                             (one or none; the answer names no address)
 ``GET    <prefix>/{kind}/{id}``                              the dialog: ``Sharing``
-``PUT    <prefix>/{kind}/{id}/people/{account}``             ``{"level"}``: share, or change the level; ``Sharing``
+``PUT    <prefix>/{kind}/{id}/people/{account}``             ``{"level", "options"?}``: share, or change the level
+                                                            or the share's switches (since 0.1.2); ``Sharing``
 ``DELETE <prefix>/{kind}/{id}/people/{account}``             take the share back; ``Sharing``. One's own id: leave,
                                                             204 (afterwards the dialog is no longer one's to see);
                                                             refused as ``Sharing.me.leave_refused`` says
@@ -27,7 +28,7 @@ from collections.abc import Callable
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from pydantic import BaseModel, Field, create_model
+from pydantic import BaseModel, Field, StrictBool, create_model
 
 from . import guest, rules
 from .config import current
@@ -39,6 +40,8 @@ FEATURE = "shares"
 
 class LevelIn(BaseModel):
     level: str = Field(max_length=16)
+    #: Switches of the share to set (since 0.1.2, ``Kind.options``); those not named stay as they are.
+    options: dict[str, StrictBool] | None = Field(default=None, max_length=16)
 
 
 class LinkIn(BaseModel):
@@ -130,7 +133,7 @@ def router(
     def put_person(kind: str, thing_id: str, account: str, body: level_in, who: Who, own: Own) -> dict[str, Any]:
         try:
             thing = rules.thing_id(kind, thing_id)
-            if rules.share(own, who, kind, thing, rules.account_id(account), body.level):
+            if rules.share(own, who, kind, thing, rules.account_id(account), body.level, options=body.options):
                 changed(own, who, kind, thing)
             return answer(own, who, kind, thing)
         except ShareError as problem:

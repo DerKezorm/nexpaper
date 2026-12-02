@@ -13,16 +13,18 @@
     "frontend/src/vendor/nexui/NexMark.tsx": "sha256-5VtxhdbM2RruZwVQoNe8Y9i+37KjYypsyRvT5yaiTLA=",
     "frontend/src/vendor/nexui/Notice.tsx": "sha256-pMXKJd4oisKcV02aj4GpuXezGXzj7GywqH8rsHcyUMc=",
     "frontend/src/vendor/nexui/NotifyWays.tsx": "sha256-4jyentLjfyOYg/5maKTVJFwNLEW5QUbOsW1bbfUEBJg=",
+    "frontend/src/vendor/nexui/SearchField.tsx": "sha256-Wm4yuQQoi3mzHKLSEESTR8ODc5vTUtQpGiZvjHGjdmA=",
     "frontend/src/vendor/nexui/Segment.tsx": "sha256-Y+Rozyhmqgq5ZlmLxvnXkuYGAo+T4Tg3c57OXlK5Gfs=",
     "frontend/src/vendor/nexui/Settings.tsx": "sha256-Y1Q5VZWdMs0sNYVe3L5fSbwz/3n3hgRN9W49/fKrb8Y=",
     "frontend/src/vendor/nexui/Table.tsx": "sha256-m/lrXp5LOja0A2dg9KrXXhUGR+RtVybh2EQVYejXUbg=",
     "frontend/src/vendor/nexui/appLinks.ts": "sha256-sIi7m3qEIZVspYmBpzhFvuQy5U66dzXEDlm+8JJ4xbo=",
     "frontend/src/vendor/nexui/icons.ts": "sha256-Pp+2gPW4lbFbX35apMrJ4iA+sKuQnqSgVIr3PmnxjP4=",
-    "frontend/src/vendor/nexui/index.ts": "sha256-Vj6Wfl2uKVYtY/qajgJjra9g2NNNN8XInjWtN1eHCtM=",
+    "frontend/src/vendor/nexui/index.ts": "sha256-p/hjDbzaPxSMkJYnvn0ev9oN/LVZ/dMnRYj7KM+twQo=",
     "frontend/src/vendor/nexui/nexBrand.ts": "sha256-g1kZkxm1ObzgpK+MQBVLRl+gFi2/n69wRR+IWmkAzUE=",
-    "frontend/src/vendor/nexui/nexui.test.tsx": "sha256-R2mrFumlKIFcFntaH09Cb9DxMFBZUI83AQZe/iYgMYg=",
+    "frontend/src/vendor/nexui/nexui.test.tsx": "sha256-xZh2H4luZWArnmzklkvNEZtdN5AI3tB9FPTuypKPLiE=",
+    "frontend/src/vendor/nexui/searchKeys.ts": "sha256-oGs1VERARUjt3RyABTeAj7g6ryKjo4of3gTW45LYJbk=",
     "frontend/src/vendor/nexui/styles.ts": "sha256-8JqU6nYkFqI8KGmP77RpKR/eA0RbxATHHFRDAYPUKss=",
-    "frontend/src/vendor/nexui/texts.ts": "sha256-LQPZDZhrjdLb3AzhFwtQ/3ogSB7hB1PcuYTVZSCtKHs=",
+    "frontend/src/vendor/nexui/texts.ts": "sha256-LD/yXCYi70LNTglcOlnzBRgB1wFeIt5Aek9jL+0SVpM=",
     "frontend/src/vendor/nexui/when.ts": "sha256-b4oL+Jtc+T8e0l4FCw2sPAxnTx+c+20mvW+6bsnALvY="
   },
   "module": "ui",
@@ -33,5 +35,5 @@
     "tailwindcss": ">=4.1.0"
   },
   "vendor_path": "frontend/src/vendor/nexui",
-  "version": "1.4.0"
+  "version": "1.5.0"
 }

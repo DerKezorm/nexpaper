@@ -747,7 +747,7 @@
       "edit": "may edit",
       "manage": "may manage"
     },
-    "sharedWithMe": "Shared with you one by one",
+    "sharedWithMe": "Shared with me one by one",
     "sharedBy": "from {{owner}} · {{sender}} · {{date}}",
     "noSender": "no sender",
     "openLinks": "Open links to the outside",
@@ -769,11 +769,9 @@
     "deleteNowhere": "There is no other vault you may add documents to. Move them first, then the vault can be deleted.",
     "deleteConfirm": "Delete",
     "deleted": "Vault “{{name}}” deleted.",
-    "share": "Share",
     "settings": "Settings",
     "settingsTitle": "{{name}}: settings",
     "settingsSaved": "Saved.",
-    "leave": "Leave",
     "left": "You left “{{name}}”."
   },
   "share": {
@@ -1299,7 +1297,6 @@
       "export": "Export",
       "placeholder": "Search titles, senders and the whole text",
       "searchLabel": "Search",
-      "clear": "Clear the search",
       "helpTitle": "How searching works",
       "help": [
         "every word must be found",
@@ -1443,7 +1440,7 @@
       "loadMore": "Load more",
       "noMatch": "Nothing in the inbox matches this filter.",
       "select": "Select {{title}}",
-      "sharedGroup": "Shared with you one by one ({{count}})",
+      "sharedGroup": "Shared with me one by one ({{count}})",
       "selectAll": "Select all {{count}} loaded",
       "selected_one": "{{count}} selected",
       "selected_other": "{{count}} selected",
@@ -2130,8 +2127,7 @@
     },
     "leaveVault": {
       "title": "Leave “{{name}}”?",
-      "text": "Afterwards you see nothing in this vault. Documents shared with you one by one stay visible. You only get back in when somebody shares the vault with you again.",
-      "confirm": "Leave"
+      "text": "Afterwards you see nothing in this vault. Documents shared with you one by one stay visible. You only get back in when somebody shares the vault with you again."
     }
   },
   "kinds": {
@@ -2725,7 +2721,7 @@
     "myVaultHint": "Only your own documents.",
     "othersToo": "The others who may change things are reminded too.",
     "onlyYou": "Only you are reminded.",
-    "shared": "Shared with you one by one",
+    "shared": "Shared with me one by one",
     "sharedHint_one": "{{count}} document somebody shared with you to change.",
     "sharedHint_other": "{{count}} documents somebody shared with you to change.",
     "readOnly": "Read only, so no reminders:",
@@ -2812,7 +2808,6 @@
     "dialogTitle": "Connect",
     "dialogText": "What goes with {{title}}? Only documents you may change are shown here.",
     "searchPlaceholder": "Find a document",
-    "clear": "Clear the search",
     "typeToSearch": "Type a title, a sender or a word from the document.",
     "noHits": "Nothing found that you may connect.",
     "results": "Hits",

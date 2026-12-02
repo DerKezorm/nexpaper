@@ -112,7 +112,8 @@ def test_the_owner_sees_the_dialog_with_levels_of_the_module_and_itself_on_top(a
     kind, thing_id = app.thing()
     answer = _sharing(app, owner, kind, thing_id)
     assert answer["thing"]["kind"] == kind and str(answer["thing"]["id"]) == str(thing_id)
-    assert len(answer["levels"]) >= 2 and set(answer["levels"]) <= set(LEVELS)
+    # One level is enough (since 0.1.2: nexdiary shares a day to read, its switches say what goes with it).
+    assert len(answer["levels"]) >= 1 and set(answer["levels"]) <= set(LEVELS)
     assert answer["levels"] == sorted(answer["levels"], key=LEVELS.index)
     assert answer["default_level"] in answer["levels"]
     me = str(app.account_id("owner"))
@@ -297,6 +298,67 @@ def test_the_checks_of_the_module_agree_with_the_app(app: Any, owner: Any) -> No
         assert nexteilen.level_of(own, kind, thing_id, app.account_id("friend")) == level
         assert nexteilen.may(own, kind, thing_id, app.account_id("friend"), "see")
         assert not nexteilen.may(own, kind, thing_id, app.account_id("friend"), "manage")
+
+
+# --- Switches of a share (since 0.1.2) -------------------------------------------------------------------------------
+
+
+def _options(app: Any, kind: str) -> tuple[Any, ...]:
+    found = package(app).current().kind(kind)
+    assert found is not None, kind
+    return tuple(found.options)
+
+
+def test_a_new_share_carries_the_switches_of_the_app_with_their_defaults(app: Any, owner: Any) -> None:
+    kind, thing_id = app.thing()
+    options = _options(app, kind)
+    answer = _sharing(app, owner, kind, thing_id)
+    assert answer["options"] == [{"key": option.key, "words": dict(option.words), "default": option.default}
+                                 for option in options]
+    for option in answer["options"]:
+        assert option["words"]["en"]
+    shared = _put(app, owner, kind, thing_id, "friend", answer["default_level"])
+    assert shared.status_code == 200, shared.text
+    assert _row(app, shared.json(), "friend")["options"] == {option.key: option.default for option in options}
+    for option in options:
+        assert app.option_shows("friend", kind, thing_id, option.key) is option.default, option.key
+
+
+def test_a_switch_holds_for_one_person_mails_nothing_and_a_level_alone_keeps_it(app: Any, owner: Any) -> None:
+    kind, thing_id = app.thing()
+    options = _options(app, kind)
+    level = _sharing(app, owner, kind, thing_id)["default_level"]
+    _put(app, owner, kind, thing_id, "friend", level)
+    _put(app, owner, kind, thing_id, "other", level)
+    for option in options:
+        with catch_mail(app) as caught:
+            response = owner.put(path(app.prefix, kind, thing_id, f"/people/{app.account_id('friend')}"),
+                                 json={"level": level, "options": {option.key: not option.default}})
+        assert response.status_code == 200, response.text
+        assert [letter for letter in caught.letters if letter.kind == "share"] == []
+        assert _row(app, response.json(), "friend")["options"][option.key] is (not option.default)
+        assert _row(app, response.json(), "friend")["level"] == level
+        assert _row(app, response.json(), "other")["options"][option.key] is option.default
+        assert app.option_shows("friend", kind, thing_id, option.key) is (not option.default), option.key
+        assert app.option_shows("other", kind, thing_id, option.key) is option.default, option.key
+    # A level alone (a client of 0.1.1) leaves the switches as they are.
+    again = _put(app, owner, kind, thing_id, "friend", level)
+    assert again.status_code == 200
+    assert _row(app, again.json(), "friend")["options"] == {option.key: not option.default for option in options}
+    assert _row(app, again.json(), "other")["options"] == {option.key: option.default for option in options}
+
+
+def test_a_switch_the_app_does_not_have_is_refused(app: Any, owner: Any) -> None:
+    kind, thing_id = app.thing()
+    level = _sharing(app, owner, kind, thing_id)["default_level"]
+    target = path(app.prefix, kind, thing_id, f"/people/{app.account_id('friend')}")
+    unknown = owner.put(target, json={"level": level, "options": {"no_such_switch": True}})
+    assert unknown.status_code == 422 and code(unknown) == "share_option_invalid"
+    assert not app.sees("friend", kind, thing_id)
+    for option in _options(app, kind):
+        wrong = owner.put(target, json={"level": level, "options": {option.key: "yes"}})
+        assert wrong.status_code == 422, option.key
+    assert not app.sees("friend", kind, thing_id)
 
 
 # --- Guest link ------------------------------------------------------------------------------------------------------

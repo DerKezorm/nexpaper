@@ -16,7 +16,13 @@ export type ShareLevel = (typeof LEVELS)[number]
  * null; `letter` and `hue` the placeholder (konten's `avatarPlaceholder`), `color` the app's colour of this person. */
 export type SharePerson = { id: number | string; name: string; picture: string | null; letter: string; hue: number; color: string | null }
 
-export type ShareRow = { person: SharePerson; level: ShareLevel; since: string | null }
+/** A switch of a share beside its level, the app's own (since 0.1.2; nexdiary `with_values`): its key, its words per
+ * language (English always) and whether a new share starts with it on. */
+export type ShareOption = { key: string; words: Record<string, string>; default: boolean }
+
+/** `options`: every switch of the app as this share has it (since 0.1.2; `readSharing` always fills it, empty without
+ * switches; optional so that an app's own answers of 0.1.1 still fit). */
+export type ShareRow = { person: SharePerson; level: ShareLevel; since: string | null; options?: Record<string, boolean> }
 
 export type GuestLinkView = {
   url: string | null
@@ -37,6 +43,9 @@ export type Sharing = {
   thing: { kind: string; id: number | string; name: string }
   levels: ShareLevel[]
   default_level: ShareLevel
+  /** The app's switches of a share (since 0.1.2); empty where it has none or the server is older (optional as in
+   * `ShareRow`). */
+  options?: ShareOption[]
   owner: SharePerson | null
   people: ShareRow[]
   me: ShareMe
@@ -68,6 +77,24 @@ export function readPerson(value: unknown): SharePerson | null {
   }
 }
 
+function readOption(value: unknown): ShareOption | null {
+  if (!isRecord(value) || typeof value.key !== 'string' || !value.key || !isRecord(value.words)) return null
+  const words: Record<string, string> = {}
+  for (const [language, word] of Object.entries(value.words)) if (typeof word === 'string' && word) words[language] = word
+  return { key: value.key, words, default: value.default === true }
+}
+
+function readSwitches(value: unknown, options: ShareOption[]): Record<string, boolean> {
+  const held = isRecord(value) ? value : {}
+  return Object.fromEntries(options.map((option) => [option.key, typeof held[option.key] === 'boolean' ? (held[option.key] as boolean) : option.default]))
+}
+
+/** The words of a switch in the given language (`de`, `de-AT`), else the English, else its key. */
+export function optionWord(option: ShareOption, language: string): string {
+  const base = language.toLowerCase().split(/[-_]/)[0] ?? ''
+  return option.words[language] ?? option.words[base] ?? option.words.en ?? option.key
+}
+
 function isLevel(value: unknown): value is ShareLevel {
   return typeof value === 'string' && (LEVELS as readonly string[]).includes(value)
 }
@@ -79,11 +106,12 @@ export function readSharing(value: unknown): Sharing | null {
   if (typeof thing.kind !== 'string' || !isId(thing.id) || typeof thing.name !== 'string') return null
   const levels = value.levels.filter(isLevel)
   if (levels.length === 0) return null
+  const options = (Array.isArray(value.options) ? value.options : []).map(readOption).filter((option): option is ShareOption => option !== null)
   const people: ShareRow[] = []
   for (const row of value.people) {
     if (!isRecord(row) || !isLevel(row.level)) continue
     const person = readPerson(row.person)
-    if (person) people.push({ person, level: row.level, since: typeof row.since === 'string' ? row.since : null })
+    if (person) people.push({ person, level: row.level, since: typeof row.since === 'string' ? row.since : null, options: readSwitches(row.options, options) })
   }
   const me = isRecord(value.me) ? value.me : {}
   const guest = isRecord(value.guest) ? value.guest : {}
@@ -92,6 +120,7 @@ export function readSharing(value: unknown): Sharing | null {
     thing: { kind: thing.kind, id: thing.id, name: thing.name },
     levels,
     default_level: isLevel(value.default_level) && levels.includes(value.default_level) ? value.default_level : levels.includes('read') ? 'read' : levels[0]!,
+    options,
     owner: readPerson(value.owner),
     people,
     me: {
@@ -137,8 +166,9 @@ export function makeShareApi(request: ShareRequest, base = '/api/sharing') {
     people: () => request<unknown>(`${base}/people`).then(readPeople),
     byAddress: (address: string) => request<unknown>(`${base}/people`, { query: { address } }).then(readPeople),
     sharing: (kind: string, id: number | string) => request<unknown>(at(kind, id)).then(sure),
-    setLevel: (kind: string, id: number | string, person: number | string, level: ShareLevel) =>
-      request<unknown>(`${at(kind, id)}/people/${encodeURIComponent(String(person))}`, { method: 'PUT', body: { level } }).then(sure),
+    /** Shares or changes the level; `options` sets switches of the share as well (since 0.1.2), the others stay. */
+    setLevel: (kind: string, id: number | string, person: number | string, level: ShareLevel, options?: Record<string, boolean>) =>
+      request<unknown>(`${at(kind, id)}/people/${encodeURIComponent(String(person))}`, { method: 'PUT', body: options ? { level, options } : { level } }).then(sure),
     remove: (kind: string, id: number | string, person: number | string) =>
       request<unknown>(`${at(kind, id)}/people/${encodeURIComponent(String(person))}`, { method: 'DELETE' }).then(sure),
     leave: (kind: string, id: number | string, me: number | string) => request<unknown>(`${at(kind, id)}/people/${encodeURIComponent(String(me))}`, { method: 'DELETE' }).then(() => undefined),

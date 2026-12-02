@@ -1234,7 +1234,7 @@ __all__ += ["DeadlineSnooze"]
 
 class ReminderSettings(Base):
     """How a person is reminded of deadlines (Mein Konto › Benachrichtigungen). No row: the defaults (one by one by
-    push, at 3, 14 and 30 days, and on the day itself; no mail, no weekly mail)."""
+    push, at 3, 14 and 30 days, and on the day itself; no mail, no weekly mail; the mail of a share on)."""
 
     __tablename__ = "reminder_settings"
 
@@ -1252,6 +1252,9 @@ class ReminderSettings(Base):
     #: Nothing about documents the person reaches through a share alone (they are in no vault of theirs to mute).
     muted_shared: Mapped[bool] = mapped_column(Boolean, default=False)
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
+    #: The mail "X shared a vault with you" (module teilen 0.1.3, decision 8): on from the start, off only when the
+    #: person switched it off. Last in the table: schema 22 added it.
+    share_mail: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("1"))
 
 class ReminderMute(Base):
     """A vault a person hears nothing from (Mein Konto › Benachrichtigungen): its deadlines stay on the page, no

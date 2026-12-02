@@ -25,6 +25,7 @@ import { foldName } from '../lib/kinds'
 import { iso, listOf, useSay } from '../lib/say'
 import { vaultLabel } from '../lib/vaultLabel'
 import { useAuth } from '../state/auth'
+import { SearchField } from '../vendor/nexui'
 import { Feedback, TabRow, type Tab } from './settings/ui'
 
 const WHATS: OrderWhat[] = ['senders', 'kinds', 'tags']
@@ -248,15 +249,9 @@ export function OrderPage() {
       />
 
       <div className="flex flex-wrap items-center gap-2">
-        <input
-          type="search"
-          value={typed}
-          onChange={(event) => setTyped(event.target.value)}
-          placeholder={t(`order.search.${what}`)}
-          aria-label={t(`order.search.${what}`)}
-          maxLength={100}
-          className="input h-10 min-w-48 flex-1"
-        />
+        <div className="min-w-48 flex-1">
+          <SearchField value={typed} onValue={setTyped} label={t(`order.search.${what}`)} maxLength={100} />
+        </div>
         <select value={sort} onChange={(event) => setSort(event.target.value as Sort)} aria-label={t('order.sort')} className="input h-10 w-auto">
           <option value="name">{t('order.sortName')}</option>
           <option value="documents">{t('order.sortDocuments')}</option>

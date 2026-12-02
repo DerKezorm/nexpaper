@@ -8592,6 +8592,17 @@
               }
             ],
             "title": "Same Day"
+          },
+          "share_mail": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Mail"
           }
         },
         "title": "RemindersIn",
@@ -8680,6 +8691,10 @@
             "title": "Same Day",
             "type": "boolean"
           },
+          "share_mail": {
+            "title": "Share Mail",
+            "type": "boolean"
+          },
           "shared": {
             "title": "Shared",
             "type": "integer"
@@ -8709,6 +8724,7 @@
           "same_day",
           "muted",
           "muted_shared",
+          "share_mail",
           "options",
           "hour",
           "time_zone",
@@ -10247,6 +10263,21 @@
             "maxLength": 16,
             "title": "Level",
             "type": "string"
+          },
+          "options": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "boolean"
+                },
+                "maxProperties": 16,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Options"
           }
         },
         "required": [

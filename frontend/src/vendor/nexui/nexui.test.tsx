@@ -5,7 +5,7 @@
  * states, dialogs). Needs react-dom and @testing-library/dom, both in every app.
  */
 import { fireEvent, getAllByRole, getByLabelText, getByRole, getByText, queryByRole } from '@testing-library/dom'
-import { act, useState, type ReactNode } from 'react'
+import { act, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type Ref } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -38,6 +38,7 @@ import {
   NotifyWays,
   Row,
   Rows,
+  SearchField,
   Segment,
   SelectField,
   SettingsLayout,
@@ -50,6 +51,7 @@ import {
   formatDay,
   formatMoment,
   inSentence,
+  isSearchShortcut,
   WhatsNewBanner,
   WhatsNewDialog,
 } from './index'
@@ -1400,5 +1402,185 @@ describe('the umbrella brand nex: NexMark and NexWordmark (since 1.3.0, B19, B20
     const fold = root.querySelector('[data-card="fold"]')
     expect(fold?.querySelector('[data-part="card-mark"] svg[data-mark="nex"]')).not.toBeNull()
     expect(getByRole(root, 'button', { name: 'nextime' })).toBeTruthy()
+  })
+})
+
+describe('the search field with its X (since 1.5.0, nexmail issue #26)', () => {
+  let reported: string[]
+
+  function Holder({ start = '', language = 'de', size, shortcut, onKeyDown, inputRef, disabled }: {
+    start?: string
+    language?: string
+    size?: 'md' | 'sm'
+    shortcut?: boolean | readonly string[]
+    onKeyDown?: (event: ReactKeyboardEvent<HTMLInputElement>) => void
+    inputRef?: Ref<HTMLInputElement | null>
+    disabled?: boolean
+  }) {
+    const [value, setValue] = useState(start)
+    return (
+      <NexuiLanguage language={language}>
+        <SearchField
+          label="Suchen"
+          value={value}
+          onValue={(next) => {
+            reported.push(next)
+            setValue(next)
+          }}
+          size={size}
+          shortcut={shortcut}
+          onKeyDown={onKeyDown}
+          inputRef={inputRef}
+          disabled={disabled}
+          testId="search"
+        />
+      </NexuiLanguage>
+    )
+  }
+
+  function open(props: Parameters<typeof Holder>[0] = {}) {
+    reported = []
+    const root = show(<Holder {...props} />)
+    return { root, field: root.querySelector<HTMLInputElement>('[data-testid="search"]')!, cross: () => root.querySelector<HTMLButtonElement>('[data-part="search-clear"]') }
+  }
+
+  function typeInto(field: HTMLInputElement, text: string) {
+    act(() => {
+      fireEvent.input(field, { target: { value: text } })
+    })
+  }
+
+  it('is a search field named by its label, and shows the X only while there are words, in place of the shortcut', () => {
+    const { root, field, cross } = open({ shortcut: true })
+    expect([field.type, field.getAttribute('aria-label'), field.placeholder]).toEqual(['search', 'Suchen', 'Suchen'])
+    expect(getByRole(root, 'searchbox', { name: 'Suchen' })).toBe(field)
+    expect(cross()).toBeNull()
+    expect(root.querySelector('[data-part="search-shortcut"]')?.textContent).toMatch(/^(Strg|⌘) K$/)
+    typeInto(field, 'rechnung')
+    expect(reported).toEqual(['rechnung'])
+    expect([cross()?.getAttribute('aria-label'), cross()?.title]).toEqual(['Suche leeren', 'Suche leeren'])
+    expect(root.querySelector('[data-part="search-shortcut"]')).toBeNull()
+  })
+
+  it.each([
+    ['en', 'Clear search'],
+    ['fr', 'Effacer la recherche'],
+  ] as const)('names the X in its language (%s)', (language, name) => {
+    const { root } = open({ start: 'x', language })
+    expect(getByRole(root, 'button', { name })).toBeTruthy()
+  })
+
+  it('a click on the X empties the field, keeps the focus in it, and the X goes', () => {
+    const { field, cross } = open({ start: 'rechnung' })
+    act(() => field.focus())
+    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    act(() => {
+      cross()!.dispatchEvent(press)
+    })
+    expect(press.defaultPrevented).toBe(true)
+    act(() => cross()!.click())
+    expect(reported).toEqual([''])
+    expect(field.value).toBe('')
+    expect(document.activeElement).toBe(field)
+    expect(cross()).toBeNull()
+  })
+
+  it('the X reached by the keyboard brings the focus back into the field', () => {
+    const { field, cross } = open({ start: 'rechnung' })
+    act(() => cross()!.focus())
+    expect(document.activeElement).toBe(cross())
+    act(() => cross()!.click())
+    expect(document.activeElement).toBe(field)
+  })
+
+  it('Escape with words empties the field and goes no further; on an empty field it passes', () => {
+    const { field } = open({ start: 'rechnung' })
+    const behind = vi.fn()
+    document.addEventListener('keydown', behind)
+    try {
+      const first = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+      act(() => {
+        field.dispatchEvent(first)
+      })
+      expect([first.defaultPrevented, reported, field.value]).toEqual([true, [''], ''])
+      expect(behind).not.toHaveBeenCalled()
+      const second = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+      act(() => {
+        field.dispatchEvent(second)
+      })
+      expect([second.defaultPrevented, reported]).toEqual([false, ['']])
+      expect(behind).toHaveBeenCalledTimes(1)
+    } finally {
+      document.removeEventListener('keydown', behind)
+    }
+  })
+
+  it("the app's own keys come first and keep Escape when it takes it", () => {
+    const seen: string[] = []
+    const { field } = open({
+      start: 'x',
+      onKeyDown: (event) => {
+        seen.push(event.key)
+        if (event.key === 'Escape') event.preventDefault()
+      },
+    })
+    act(() => {
+      fireEvent.keyDown(field, { key: 'ArrowDown' })
+      fireEvent.keyDown(field, { key: 'Escape' })
+    })
+    expect(seen).toEqual(['ArrowDown', 'Escape'])
+    expect([reported, field.value]).toEqual([[], 'x'])
+  })
+
+  it('Ctrl+K jumps into the field and selects its words, other letters where asked, never over a dialog', () => {
+    const { field } = open({ start: 'abc', shortcut: ['k', 'f'] })
+    act(() => field.blur())
+    const jump = new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true })
+    act(() => {
+      document.dispatchEvent(jump)
+    })
+    expect([jump.defaultPrevented, document.activeElement === field, field.selectionStart, field.selectionEnd]).toEqual([true, true, 0, 3])
+    act(() => field.blur())
+    act(() => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'F', metaKey: true, bubbles: true }))
+    })
+    expect(document.activeElement).toBe(field)
+    act(() => field.blur())
+    const dialog = document.createElement('div')
+    dialog.setAttribute('aria-modal', 'true')
+    document.body.append(dialog)
+    try {
+      const held = new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true })
+      act(() => {
+        document.dispatchEvent(held)
+      })
+      expect([held.defaultPrevented, document.activeElement === field]).toEqual([false, false])
+    } finally {
+      dialog.remove()
+    }
+    expect(isSearchShortcut({ key: 'k', ctrlKey: true, metaKey: false, altKey: false, shiftKey: true })).toBe(false)
+    expect(isSearchShortcut({ key: 'f', ctrlKey: true, metaKey: false, altKey: false, shiftKey: false })).toBe(false)
+  })
+
+  it('without a shortcut the keys do nothing and no shortcut is shown', () => {
+    const { root, field } = open()
+    act(() => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }))
+    })
+    expect(document.activeElement).not.toBe(field)
+    expect(root.querySelector('[data-part="search-shortcut"]')).toBeNull()
+  })
+
+  it('the small field has the X too, hands its input to the app, and a disabled one offers no X', () => {
+    const ref = { current: null as HTMLInputElement | null }
+    const { root, field, cross } = open({ start: 'x', size: 'sm', inputRef: ref })
+    expect(root.querySelector('[data-part="search-field"]')?.getAttribute('data-size')).toBe('sm')
+    expect(cross()).not.toBeNull()
+    expect(cross()!.className).not.toMatch(/(^|\s)(hidden|sm:|md:)/)
+    expect(ref.current).toBe(field)
+    shown?.unmount()
+    shown = null
+    const off = open({ start: 'x', disabled: true })
+    expect(off.cross()).toBeNull()
   })
 })

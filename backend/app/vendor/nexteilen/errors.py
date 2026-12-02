@@ -14,6 +14,8 @@ CODES = {
     "share_not_shareable": 409,
     # A level this thing does not offer, or no level at all.
     "share_level_invalid": 422,
+    # A switch of a share the kind does not have (since 0.1.2).
+    "share_option_invalid": 422,
     # Sharing with oneself, or changing one's own level.
     "share_self": 422,
     # The owner keeps every right: nobody shares with it, changes or removes it.
@@ -39,7 +41,7 @@ CODES = {
 
 class ShareError(Exception):
     """A refusal of the module: ``code`` one of ``CODES``, ``status`` its HTTP status, ``field`` the field it is
-    about ("level", "expires_on", "address") or ""."""
+    about ("level", "options", "expires_on", "address") or ""."""
 
     def __init__(self, code: str, message: str, *, field: str = "") -> None:
         if code not in CODES:
