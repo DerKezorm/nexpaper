@@ -25,8 +25,10 @@
     ],
     "smallTitle": "Außerdem",
     "small": [
-      "Einzelne Dokumente teilst du weiter im Fenster „Teilen“ des Dokuments, zusammen mit den Links nach außen. Dort und auf den Seiten der Links heißt es jetzt „geteilt“ statt „freigegeben“, und eine Person nimmst du mit „Teilen mit … beenden?“ heraus.",
+      "Einzelne Dokumente teilst du weiter im Fenster „Teilen“ des Dokuments, zusammen mit den Links nach außen. Dort und auf den Seiten der Links heißt es jetzt „geteilt“ statt „freigegeben“, und eine Person nimmst du mit „Teilen mit … beenden?“ heraus. Wo von den Mitgliedern eines Tresors die Rede war, steht jetzt, wer Zugriff hat.",
       "Die Suchfelder in Archiv, Eingang, „Ordnung“ und bei „Gehört zu“ haben jetzt dasselbe X zum Leeren wie in allen nex-Apps; Escape leert sie auch, und der Cursor bleibt im Feld.",
+      "Mails von nexpaper kommen in der Sprache deines Kontos, auch Erinnerungen an Fristen und die Mail beim Teilen. Steht dein Profil auf „Wie der Browser“, nimmt nexpaper die Sprache deines Browsers bei der letzten Anmeldung; eine Einladung kommt in der Sprache dessen, der einlädt.",
+      "Eine Sprache, die der Betreiber als Datei hinzufügt, erreicht jetzt auch die Karten aus den gemeinsamen Modulen (Geräte, Schlüssel, Log, Sicherung …); die Vorlage unter Server › Allgemein › Sprachen enthält ihre Wörter.",
       "Die iPhone-App läuft unverändert weiter; das Teilen von Tresoren kommt mit ihrer nächsten Version. Programme finden die neuen Wege unter /api/sharing."
     ]
   },

@@ -25,8 +25,10 @@
     ],
     "smallTitle": "En outre",
     "small": [
-      "Les documents seuls se partagent toujours dans la fenêtre « Partager » du document, avec les liens vers l’extérieur. Retirer une personne y demande maintenant « Arrêter le partage avec … ? ».",
+      "Les documents seuls se partagent toujours dans la fenêtre « Partager » du document, avec les liens vers l’extérieur. Retirer une personne y demande maintenant « Arrêter le partage avec … ? ». Là où les phrases parlaient des membres d’un coffre, elles disent désormais qui y a accès.",
       "Les champs de recherche des archives, de la boîte de réception, de « Organiser » et de « Va avec » ont désormais le même X pour les vider que dans toutes les apps nex ; Échap les vide aussi, et le curseur reste dans le champ.",
+      "Les mails de nexpaper arrivent dans la langue de votre compte, y compris les rappels d’échéances et le mail lors d’un partage. Si votre profil est sur « Comme le navigateur », nexpaper prend la langue de votre navigateur lors de la dernière connexion ; une invitation arrive dans la langue de la personne qui invite.",
+      "Une langue que l’administrateur ajoute sous forme de fichier atteint désormais aussi les cartes des modules communs (appareils, clés, journal, sauvegarde …) ; le modèle sous Serveur › Général › Langues contient leurs mots.",
       "L’app iPhone continue de fonctionner telle quelle ; le partage des coffres arrivera avec sa prochaine version. Les programmes trouvent les nouvelles routes sous /api/sharing."
     ]
   },
