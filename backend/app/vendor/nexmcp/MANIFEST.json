@@ -1,6 +1,6 @@
 {
   "files": {
-    "backend/app/vendor/nexmcp/__init__.py": "sha256-NO4VXcxZrltLwAI6y2PZI4BTNpa8kzdmUQiZQz4GSdI=",
+    "backend/app/vendor/nexmcp/__init__.py": "sha256-lalST9eiMC9i7FPAbSn/TZlcldvAAP6pf0tukQ9jJP0=",
     "backend/app/vendor/nexmcp/api.py": "sha256-SmrWmDDfPilVJz4KMocGjX7X4zs6GSANGrP7fg8RzqQ=",
     "backend/app/vendor/nexmcp/arguments.py": "sha256-MAxoMzwJCQ+AOdxc4ujLuo8T9WmoyLdoYCsm4cRAey8=",
     "backend/app/vendor/nexmcp/brake.py": "sha256-VqZPmc/NHcrRkr8YCV24v/yir1khtyf5NKXVtOMROJU=",
@@ -32,7 +32,7 @@
     "frontend/src/vendor/nexmcp/mcp.de.json": "sha256-vYhWoEf/fMSO15MGK0z6yoyVmATJ5mrk8XmIFOOP4a0=",
     "frontend/src/vendor/nexmcp/mcp.en.json": "sha256-WPcewxV8mWp0Begay1u0OoFaDTJTuo4snVNuMrra96A=",
     "frontend/src/vendor/nexmcp/mcp.fr.json": "sha256-JldYT4HIKazzRPsPITW7NJO/I4DBxerFasScRrtyfuI=",
-    "frontend/src/vendor/nexmcp/mcp.ts": "sha256-nU3lfK+kVJiRysrSLgisdqSjN8+qa/zWuqfBij5CY3Q=",
+    "frontend/src/vendor/nexmcp/mcp.ts": "sha256-jZOhMFmG9PQVSkjjak0OQp0QAgrTvAGGzz1P9lT+sRk=",
     "frontend/src/vendor/nexmcp/parts.tsx": "sha256-Ah7yoPBud8VHtQh5NAIZ57cLwz0iHgPjfqbIJIDvdUc="
   },
   "module": "mcp",
@@ -40,5 +40,5 @@
     "fastapi": ">=0.121.0"
   },
   "vendor_path": "backend/app/vendor/nexmcp",
-  "version": "1.1.5"
+  "version": "1.1.6"
 }

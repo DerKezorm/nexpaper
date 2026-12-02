@@ -3,7 +3,7 @@
 // McpOperatorSettings.tsx (built from the ui kit). Copied unchanged into frontend/src/vendor/nexmcp/ by
 // bauplaene/mcp/tools/sync.py; changed only there.
 
-import { NEXUI_TEXTS, formatMoment, languageOf, useNexuiTexts } from '../nexui'
+import { formatMoment, languageOf, ownTexts, useNexuiLanguage } from '../nexui'
 
 import de from './mcp.de.json'
 import en from './mcp.en.json'
@@ -201,11 +201,8 @@ export function defaultWhen(iso: string, language: string): string {
 
 /** The module's words in the kit's language (or the one given). */
 export function useMcpTexts(language?: string): { texts: McpTexts; code: 'de' | 'en' | 'fr' } {
-  const kit = useNexuiTexts()
-  if (language) {
-    const code = languageOf(language)
-    return { texts: MCP_TEXTS[code], code }
-  }
-  const code = (Object.keys(NEXUI_TEXTS) as (keyof typeof NEXUI_TEXTS)[]).find((key) => NEXUI_TEXTS[key] === kit) ?? 'en'
-  return { texts: MCP_TEXTS[code], code }
+  // Since ui 1.4.0: the kit's language, and the operator's own words over the table (sprachen 1.1.0).
+  const kitCode = useNexuiLanguage()
+  const code = language ? languageOf(language) : kitCode
+  return { texts: ownTexts('mcp', MCP_TEXTS[code], language), code }
 }

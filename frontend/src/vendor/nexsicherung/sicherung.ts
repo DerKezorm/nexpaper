@@ -3,7 +3,7 @@
 //
 // Copied unchanged into frontend/src/vendor/nexsicherung/ by bauplaene/sicherung/tools/sync.py; changed only there.
 
-import { NEXUI_TEXTS, formatMoment, useNexuiTexts } from '../nexui'
+import { formatMoment, ownTexts, useNexuiLanguage } from '../nexui'
 
 import de from './sicherung.de.json'
 import en from './sicherung.en.json'
@@ -213,8 +213,8 @@ export const SICHERUNG_TEXTS: Record<Language, SicherungTexts> = { de: de.sicher
 
 /** The module's words in the kit's language (`NexuiLanguage`, else `<html lang>`): German, English or French. */
 export function useSicherungTexts(): SicherungTexts {
-  const kit = useNexuiTexts()
-  return kit === NEXUI_TEXTS.de ? SICHERUNG_TEXTS.de : kit === NEXUI_TEXTS.fr ? SICHERUNG_TEXTS.fr : SICHERUNG_TEXTS.en
+  // Since ui 1.4.0: the kit's language, and the operator's own words over the table (sprachen 1.1.0).
+  return ownTexts('sicherung', SICHERUNG_TEXTS[useNexuiLanguage()])
 }
 
 const LOCALES: Record<Language, string> = { de: 'de-DE', en: 'en-GB', fr: 'fr-FR' }

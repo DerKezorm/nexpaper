@@ -1,6 +1,6 @@
 {
   "files": {
-    "backend/app/vendor/nexgeraete/__init__.py": "sha256-tafduyI6QKy4XpxmMT9WLyIT1GhP7sJ9xasBMLmjKjg=",
+    "backend/app/vendor/nexgeraete/__init__.py": "sha256-qgWvWmJW1XnMbSyiJgDesqm/sbWrGEhOUZX5+80zuQY=",
     "backend/app/vendor/nexgeraete/api.py": "sha256-QtwvPWiXM254Nna4lxO0Ngp31gEiAObDpgG0SUfU2g4=",
     "backend/app/vendor/nexgeraete/config.py": "sha256-LDS45oW3sAiO2iFyXqGFfz77A5se1/8IzrMZu5YnRbQ=",
     "backend/app/vendor/nexgeraete/devices.py": "sha256-Wq+BqQguwQrecNK6LZ+KY/3mPnOBzB0I64HhRrng9nQ=",
@@ -34,7 +34,7 @@
     "frontend/src/vendor/nexgeraete/geraete.en.json": "sha256-VXbaMrynSJ1tEAzXZGai5eN/olejvf2f1KgDvszNg8Q=",
     "frontend/src/vendor/nexgeraete/geraete.fr.json": "sha256-7z+Cs6LMI0jxObwAYWLVmqPnJHmAPu0Vbi1NhCARIRM=",
     "frontend/src/vendor/nexgeraete/geraete.ts": "sha256-eRqStm2QfBpvSUARXXWSM5xhSvNWR7WCmPyWYs9xaGk=",
-    "frontend/src/vendor/nexgeraete/hooks.ts": "sha256-VF0E3JNT9mEnTufu6h6fpg7loreFkGqS3mnWxlOiE90=",
+    "frontend/src/vendor/nexgeraete/hooks.ts": "sha256-ceLNtjxNIxyTJnyZGlWBDuOkTdDd2iLYo/tRSQQrh1U=",
     "frontend/src/vendor/nexgeraete/index.ts": "sha256-hLMecfhQ0FzEsMcZRc2JmSzHu7u3kzkCFO/LX0ccCoA="
   },
   "module": "geraete",
@@ -44,5 +44,5 @@
     "segno": ">=1.6.0"
   },
   "vendor_path": "backend/app/vendor/nexgeraete",
-  "version": "0.1.7"
+  "version": "0.1.8"
 }

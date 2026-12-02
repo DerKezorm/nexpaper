@@ -15,16 +15,16 @@
  */
 import { useEffect, useState, type FormEvent } from 'react'
 
-import { Button, Buttons, Card, Field, NEXUI_TEXTS, Notice, SelectField, languageOf, useNexuiTexts } from '../nexui'
+import { Button, Buttons, Card, Field, Notice, SelectField, languageOf, ownTexts, useNexuiLanguage } from '../nexui'
 import { POST_TEXTS, errorCodeOf, errorText, fillPost, mailChange, statusLines, type MailView, type PostRequest, type PostTexts } from './mailserver'
 import { SECURITY, SECURITY_LABELS, portFor, warnUnencrypted, type Security } from './post'
 
 /** The module's words in the kit's language (or the one given), and that language. */
 function usePostTexts(language?: string): [PostTexts, string] {
-  const kit = useNexuiTexts()
-  if (language) return [POST_TEXTS[languageOf(language)], languageOf(language)]
-  const code = (Object.keys(NEXUI_TEXTS) as (keyof typeof NEXUI_TEXTS)[]).find((key) => NEXUI_TEXTS[key] === kit) ?? 'en'
-  return [POST_TEXTS[code], code]
+  // Since ui 1.4.0: the kit's language, and the operator's own words over the table (sprachen 1.1.0).
+  const kitCode = useNexuiLanguage()
+  const code = language ? languageOf(language) : kitCode
+  return [ownTexts('post', POST_TEXTS[code], language), code]
 }
 
 function defaultWhen(iso: string, language: string): string {

@@ -140,7 +140,9 @@ class Store(Protocol):
     def holder(self, account_id: AccountId) -> Holder | None: ...
 
     def areas_of(self, account_id: AccountId, kind: str) -> list[Area]:
-        """The areas the account may give a key of ``kind`` (what it may read itself), in the app's order."""
+        """The areas the account may give a key of ``kind`` (what it may read itself), in the app's order. Never by
+        the operator's powers: an operator who manages every area in the interface offers a key only the areas it
+        reaches as a member, the same for every kind (a key never sees more than its account as a member)."""
         ...
 
     def keys_wait(self, account_id: AccountId) -> bool:

@@ -5,7 +5,7 @@
 
 import { useSyncExternalStore } from 'react'
 
-import { NEXUI_TEXTS, formatDay, formatMoment, languageOf, useNexuiTexts } from '../nexui'
+import { formatDay, formatMoment, languageOf, ownTexts, useNexuiLanguage } from '../nexui'
 
 import { APP_MARKS } from './logos'
 
@@ -320,13 +320,10 @@ export function defaultDay(iso: string, language: string): string {
 
 /** The module's words in the kit's language (or the one given). */
 export function useVerbindenTexts(language?: string): { texts: VerbindenTexts; code: 'de' | 'en' | 'fr' } {
-  const kit = useNexuiTexts()
-  if (language) {
-    const code = languageOf(language)
-    return { texts: VERBINDEN_TEXTS[code], code }
-  }
-  const code = (Object.keys(NEXUI_TEXTS) as (keyof typeof NEXUI_TEXTS)[]).find((key) => NEXUI_TEXTS[key] === kit) ?? 'en'
-  return { texts: VERBINDEN_TEXTS[code], code }
+  // Since ui 1.4.0: the kit's language, and the operator's own words over the table (sprachen 1.1.0).
+  const kitCode = useNexuiLanguage()
+  const code = language ? languageOf(language) : kitCode
+  return { texts: ownTexts('verbinden', VERBINDEN_TEXTS[code], language), code }
 }
 
 /** V-11, V37 (0.1.4): what the partner does in this app's areas, from its purposes, for the question "Wo darf {partner}

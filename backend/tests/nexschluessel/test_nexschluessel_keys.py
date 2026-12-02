@@ -85,6 +85,24 @@ def test_a_key_reaches_only_areas_of_its_own_account(app: Any, config: Any) -> N
             assert _make(app, kind, areas="all").json()["key"]["areas"] is None
 
 
+def test_the_operators_keys_never_reach_an_area_by_the_operators_powers(app: Any, config: Any) -> None:
+    """An operator who manages every area in the interface offers a key only the areas it reaches as a member, the
+    same for every kind (since 1.2.1): a key never sees more than its account as a member."""
+    kinds = [kind for kind in _kinds(config) if kind.areas]
+    if not kinds:
+        pytest.skip("this app does not limit keys to areas")
+    operator = app.client("operator")
+    foreign = app.foreign_area()
+    listed = {found["id"]: found for found in operator.get(f"{app.prefix}/keys").json()["kinds"]}
+    for kind in kinds:
+        assert foreign not in [area["id"] for area in listed[kind.id]["areas"]]
+        made = operator.post(
+            f"{app.prefix}/keys",
+            json={"kind": kind.id, "name": "Probe", **app.defaults(kind), "areas": [foreign]},
+        )
+        assert made.status_code == 422, made.text
+
+
 def test_an_account_has_at_most_its_limit(app: Any, config: Any) -> None:
     kind = _kinds(config)[0]
     listed = next(

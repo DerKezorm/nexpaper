@@ -9,6 +9,7 @@ export {
   MAX_DEPTH,
   MAX_KB,
   MAX_KEY,
+  MODULE_KEY,
   SPRACHEN_TEXTS,
   SprachenError,
   builtInNames,
@@ -16,8 +17,10 @@ export {
   fill,
   hintOf,
   isTexts,
+  languageForModules,
   makeSprachenApi,
   mergeTexts,
+  moduleTextsOf,
   plainFetch,
   refusalOf,
   saveFile,
@@ -26,5 +29,6 @@ export {
   textsOnly,
   useSprachenTexts,
   validEntries,
+  withModules,
 } from './sprachen'
 export type { Fetcher, LanguageEntry, SprachenApi, SprachenTexts, Texts } from './sprachen'

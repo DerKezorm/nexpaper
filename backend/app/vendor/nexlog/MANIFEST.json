@@ -1,6 +1,6 @@
 {
   "files": {
-    "backend/app/vendor/nexlog/__init__.py": "sha256-zNS+gmXYd/j6k1HPUYI0pAdwqNPRWAxNySKJzKIDurU=",
+    "backend/app/vendor/nexlog/__init__.py": "sha256-7tRmj9v5uGGg9f6fOq5wjAvkFQ0I2Imqu4VDTN82iAg=",
     "backend/app/vendor/nexlog/api.py": "sha256-OaIG1yv/U09BKkxdG+3HN1wGCbjz4dz0XtNxJVDLaNU=",
     "backend/app/vendor/nexlog/config.py": "sha256-uTqa9pwGQUIlA8kovPbKUYNYXtmBc2JT0QPw9S+OrFQ=",
     "backend/app/vendor/nexlog/context.py": "sha256-q81xHQKMODCXQ5NKwF35+X8nB3xyP8Chek3hZ2lpUfg=",
@@ -14,7 +14,7 @@
     "backend/tests/nexlog/test_nexlog_routes.py": "sha256-LHcD9eCiw/pUIrAxN1g1tGXLF+MKPD+5cKKLWv1tGRY=",
     "backend/tests/nexlog/test_nexlog_vendored.py": "sha256-rRMWWQdYK4ouVBjor0qYaoB65MrxWiQ+bz1fl4LuwQ0=",
     "backend/tests/nexlog/test_nexlog_writing.py": "sha256-w4RvFZvSlGTkSEPy4fGGNZRnxPcd0zNwi4yQfuuBCFY=",
-    "frontend/src/vendor/nexlog/LogCard.tsx": "sha256-0K4w864N9PBouda/qqfdzmP7bsXeFj4ku5OhWbqiVpE=",
+    "frontend/src/vendor/nexlog/LogCard.tsx": "sha256-omC0HQHHNEhl4Qc+rYHPJeBlWMN9z6P75lanxANZsXg=",
     "frontend/src/vendor/nexlog/log.de.json": "sha256-TDdVyaBclTKwqu1x5CFwglaOgozYeaNp773TSmMVfE0=",
     "frontend/src/vendor/nexlog/log.en.json": "sha256-tnqz4WRHypXj+KnLH/rV8ekLQiMSmp9ss2Lg/LCq3zY=",
     "frontend/src/vendor/nexlog/log.fr.json": "sha256-ykFO4CV23hRrK2sLOvM8Oi7pITQrqMFJ4FwxBQz39yg=",
@@ -25,5 +25,5 @@
     "fastapi": ">=0.121.0"
   },
   "vendor_path": "backend/app/vendor/nexlog",
-  "version": "1.0.0"
+  "version": "1.0.1"
 }

@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { NEXUI_TEXTS, fill, languageOf, useNexuiTexts, type AboutUpdates } from '../nexui'
+import { type AboutUpdates, fill, languageOf, ownTexts, useNexuiLanguage } from '../nexui'
 
 import de from './updates.de.json'
 import en from './updates.en.json'
@@ -86,9 +86,9 @@ export const UPDATES_TEXTS: Record<'de' | 'en' | 'fr', UpdatesTexts> = { de, en,
 
 /** The module's words in the kit's language (`NexuiLanguage`, else `<html lang>`) or in the one given. */
 export function useUpdatesTexts(language?: string): UpdatesTexts {
-  const kit = useNexuiTexts()
-  if (language) return UPDATES_TEXTS[languageOf(language)]
-  return kit === NEXUI_TEXTS.de ? UPDATES_TEXTS.de : kit === NEXUI_TEXTS.fr ? UPDATES_TEXTS.fr : UPDATES_TEXTS.en
+  // Since ui 1.4.0: the kit's language, and the operator's own words over the table (sprachen 1.1.0).
+  const kitCode = useNexuiLanguage()
+  return ownTexts('updates', UPDATES_TEXTS[language ? languageOf(language) : kitCode], language)
 }
 
 /** The host of an address ("api.github.com"), for the sentences; the address itself where it is none. */

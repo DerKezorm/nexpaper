@@ -14,7 +14,7 @@
 import { Search } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
-import { Badge, Button, Buttons, Card, ConfirmDialog, Field, NEXUI_TEXTS, Notice, Segment, SelectField, Table, languageOf, useNexuiTexts } from '../nexui'
+import { Badge, Button, Buttons, Card, ConfirmDialog, Field, Notice, Segment, SelectField, Table, languageOf, ownTexts, useNexuiLanguage, useNexuiTexts } from '../nexui'
 import {
   DEEP_MODES,
   LEVEL_FILTERS,
@@ -37,10 +37,9 @@ import {
 
 /** The module's words in the kit's language (or the one given). */
 function useLogTexts(language?: string): LogTexts {
-  const kit = useNexuiTexts()
-  if (language) return LOG_TEXTS[languageOf(language)]
-  const code = (Object.keys(NEXUI_TEXTS) as (keyof typeof NEXUI_TEXTS)[]).find((key) => NEXUI_TEXTS[key] === kit) ?? 'en'
-  return LOG_TEXTS[code]
+  // Since ui 1.4.0: the kit's language, and the operator's own words over the table (sprachen 1.1.0).
+  const kitCode = useNexuiLanguage()
+  return ownTexts('log', LOG_TEXTS[language ? languageOf(language) : kitCode], language)
 }
 
 function defaultWhen(line: LogLine, language: string): string {
@@ -87,7 +86,8 @@ export function LogCard({
 }: LogCardProps) {
   const texts = useLogTexts(language)
   const kit = useNexuiTexts()
-  const shownIn = language ?? (Object.keys(LOG_TEXTS) as (keyof typeof LOG_TEXTS)[]).find((key) => LOG_TEXTS[key] === texts) ?? 'en'
+  const kitCode = useNexuiLanguage()
+  const shownIn = language ?? kitCode
   const [lines, setLines] = useState<LogLine[] | null>(null)
   const [more, setMore] = useState(false)
   const [level, setLevel] = useState<LevelFilter>('')

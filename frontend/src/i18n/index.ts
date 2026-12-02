@@ -1,6 +1,7 @@
 /**
  * Languages, as in nexlore. English, German and French ship with the app; the operator can add more as JSON files,
- * which the server offers under `/api/v1/locales` (the shared module sprachen 1.0.0, `vendor/nexsprachen`).
+ * which the server offers under `/api/v1/locales` (the shared module sprachen 1.1.0, `vendor/nexsprachen`); such a
+ * file carries the words of the modules' cards under `_module` as well (`template.ts`).
  *
  * English is always loaded and is the fallback: an added language may be incomplete, and whatever it leaves out
  * appears in English instead of as a raw key. An added file for `en` or `de` is laid over the shipped texts, so a
@@ -30,7 +31,7 @@ import ownFr from './fr.json'
 import oidcFr from './oidc.fr.json'
 import { tabFetch } from '../api/client'
 import { ownLanguages, type BuiltIn } from '../vendor/nexsprachen/languages'
-import { CODE } from '../vendor/nexsprachen/sprachen'
+import { CODE, languageForModules } from '../vendor/nexsprachen/sprachen'
 
 type Texts = Record<string, unknown>
 
@@ -64,11 +65,6 @@ export const BUILT_IN: BuiltIn = [
   { code: 'en', name: SHIPPED.en.name },
   { code: 'fr', name: SHIPPED.fr.name },
 ]
-/** The English texts the card "Sprachen" makes its template from. The module keeps only what a language file may
- * carry (sprachen 1.0.2, ``textsOnly``): nexpaper's English holds a few lists (the weekdays and months of the
- * deadlines, the search help of the archive), which a language file shows in English. */
-export const TEMPLATE = en
-
 const FALLBACK = 'en'
 const STORAGE_KEY = 'nexpaper.language'
 
@@ -119,7 +115,15 @@ i18n.use(initReactI18next).init({
 })
 document.documentElement.lang = i18n.language
 if (!(first in SHIPPED)) void changeLanguage(first, false)
-else void loadTexts(first).then(() => i18n.changeLanguage(first))
+else void loadTexts(first).then(() => speak(first))
+
+/** The page speaks `code`: first the modules get the operator's words of it (the group `_module` of an added file, over
+ * their own tables; sprachen 1.1.0, ui 1.4.0), then i18next, so whatever draws anew reads the new words. */
+async function speak(code: string): Promise<void> {
+  languageForModules(code, i18n.getResourceBundle(code, 'translation'))
+  document.documentElement.lang = code
+  await i18n.changeLanguage(code)
+}
 
 /** Switches the page to a language; false when nexpaper has none by that code. */
 export async function changeLanguage(code: string, remember = true): Promise<boolean> {
@@ -131,8 +135,7 @@ export async function changeLanguage(code: string, remember = true): Promise<boo
       // Then the choice only holds until the next reload.
     }
   }
-  document.documentElement.lang = code
-  await i18n.changeLanguage(code)
+  await speak(code)
   return true
 }
 

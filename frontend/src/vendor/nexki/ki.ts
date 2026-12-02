@@ -2,7 +2,7 @@
 // helpers. The parts themselves are ServiceFields.tsx, AiProviderArea.tsx and AiAccountArea.tsx (built from the ui
 // kit). Copied unchanged into frontend/src/vendor/nexki/ by bauplaene/ki/tools/sync.py; changed only there.
 
-import { NEXUI_TEXTS, languageOf, useNexuiTexts } from '../nexui'
+import { languageOf, ownTexts, useNexuiLanguage } from '../nexui'
 
 import de from './ki.de.json'
 import en from './ki.en.json'
@@ -118,13 +118,10 @@ export function refusalText(texts: KiTexts, error: unknown, app = ''): string {
 
 /** The module's words in the kit's language (or the one given). */
 export function useKiTexts(language?: string): { texts: KiTexts; code: 'de' | 'en' | 'fr' } {
-  const kit = useNexuiTexts()
-  if (language) {
-    const code = languageOf(language)
-    return { texts: KI_TEXTS[code], code }
-  }
-  const code = (Object.keys(NEXUI_TEXTS) as (keyof typeof NEXUI_TEXTS)[]).find((key) => NEXUI_TEXTS[key] === kit) ?? 'en'
-  return { texts: KI_TEXTS[code], code }
+  // Since ui 1.4.0: the kit's language, and the operator's own words over the table (sprachen 1.1.0).
+  const kitCode = useNexuiLanguage()
+  const code = language ? languageOf(language) : kitCode
+  return { texts: ownTexts('ki', KI_TEXTS[code], language), code }
 }
 
 /** How a moment is written; the app may give its own (nextime: the account's zone). */

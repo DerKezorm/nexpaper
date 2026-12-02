@@ -3,7 +3,7 @@
 //
 // Copied unchanged into frontend/src/vendor/nexsprachen/ by bauplaene/sprachen/tools/sync.py; changed only there.
 
-import { NEXUI_TEXTS, languageOf, useNexuiTexts } from '../nexui'
+import { languageOf, ownTexts, setOwnModuleTexts, useNexuiLanguage } from '../nexui'
 
 import de from './sprachen.de.json'
 import en from './sprachen.en.json'
@@ -102,6 +102,32 @@ export function textsOnly(tree: Record<string, unknown>, depth = 1): Texts {
 
 /** The app's texts as a file to translate, with the `_meta` entry the server reads the name from (nexnotes'
  * template); since 1.0.2 only what a file may carry (`textsOnly`), so the server takes it back. */
+/** Since 1.1.0: where a language file carries the words of the modules (the ui kit, geraete, log …), one group per
+ * module, by the name the module gives `ownTexts` (ui 1.4.0). Before, a template held only the app's own texts, and
+ * the cards of the modules stayed English in every added language (nexmail Issue #24, 30.11.2026). */
+export const MODULE_KEY = '_module'
+
+/** The template with the words of every module the app copied (`catalogs`: the module's name and its English table,
+ * the one it hands `ownTexts`). ⚠️ Every module that calls `ownTexts` belongs in it; the app's
+ * `nexsprachen.module.test.ts` finds one that is missing or lacks a key. */
+export function withModules(texts: Record<string, unknown>, catalogs: Record<string, unknown>): Record<string, unknown> {
+  return { ...texts, [MODULE_KEY]: catalogs }
+}
+
+/** The `_module` group of a language's texts (a file, or a file merged over the built-in texts), for
+ * `setOwnModuleTexts` of the ui kit; null when there is none. */
+export function moduleTextsOf(texts: unknown): Record<string, unknown> | null {
+  if (!texts || typeof texts !== 'object' || Array.isArray(texts)) return null
+  const group = (texts as Record<string, unknown>)[MODULE_KEY]
+  return group && typeof group === 'object' && !Array.isArray(group) ? (group as Record<string, unknown>) : null
+}
+
+/** Hands the modules the operator's words of the language that now counts (`code`, its texts as the app loaded them),
+ * or takes them back (`null`). Call it whenever the page's language changes. */
+export function languageForModules(code: string | null, texts: unknown): void {
+  setOwnModuleTexts(code, code ? moduleTextsOf(texts) : null)
+}
+
 export function templateFile(texts: Record<string, unknown>): Blob {
   const template = { _meta: { name: 'Name of the language in itself, for example Nederlands' }, ...textsOnly(texts) }
   return new Blob([JSON.stringify(template, null, 2) + '\n'], { type: 'application/json' })
@@ -171,9 +197,9 @@ export const SPRACHEN_TEXTS: Record<'de' | 'en' | 'fr', SprachenTexts> = { de, e
 
 /** The module's words in the kit's language (`NexuiLanguage`, else `<html lang>`) or in the one given. */
 export function useSprachenTexts(language?: string): SprachenTexts {
-  const kit = useNexuiTexts()
-  if (language) return SPRACHEN_TEXTS[languageOf(language)]
-  return kit === NEXUI_TEXTS.de ? SPRACHEN_TEXTS.de : kit === NEXUI_TEXTS.fr ? SPRACHEN_TEXTS.fr : SPRACHEN_TEXTS.en
+  // Since ui 1.4.0: the kit's language, and the operator's own words over the table (sprachen 1.1.0).
+  const kitCode = useNexuiLanguage()
+  return ownTexts('sprachen', SPRACHEN_TEXTS[language ? languageOf(language) : kitCode], language)
 }
 
 /** Fills `{builtIn}`, `{count}`, `{reason}`, `{max_kb}`. */

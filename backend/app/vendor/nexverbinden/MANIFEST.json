@@ -1,6 +1,6 @@
 {
   "files": {
-    "backend/app/vendor/nexverbinden/__init__.py": "sha256-2Mb5dt9XLMSPt4YRuqxX2RbOWu9jbvU3RilPhS++WJo=",
+    "backend/app/vendor/nexverbinden/__init__.py": "sha256-iq2S5giDWoT1JHaKSBjDq+btRaVnvzFbDY0Pvnzz0Es=",
     "backend/app/vendor/nexverbinden/api.py": "sha256-pYugFx0sAlCKBC3rrgGhP9uJdm6zDRUXRcpiPWtT4CA=",
     "backend/app/vendor/nexverbinden/catalog.py": "sha256-JMbMPcf+VF1hPI6p3902ywZO0jGcFSIK/o7EwWM7u4Q=",
     "backend/app/vendor/nexverbinden/config.py": "sha256-t/EI2xPt6gI4s475Rt76shfricgrIZGHWfSVDaM4QQ4=",
@@ -32,7 +32,7 @@
     "frontend/src/vendor/nexverbinden/verbinden.de.json": "sha256-YBNDKup6gmIxc/+ubpQot2CxqjgGfL5U+pei+NZRqPI=",
     "frontend/src/vendor/nexverbinden/verbinden.en.json": "sha256-JrwFN+evha8oeqOBeE+UuyX54fB3vZMXLY7q9MbwUII=",
     "frontend/src/vendor/nexverbinden/verbinden.fr.json": "sha256-UQcjpxEX0MAHC02Objlyhx9/esSy7VRUe+avLj232b8=",
-    "frontend/src/vendor/nexverbinden/verbinden.ts": "sha256-G+8dj89gxbnU7UU3WacN3mMJHHXUIGlcyfo7lQrajL0="
+    "frontend/src/vendor/nexverbinden/verbinden.ts": "sha256-ffPenPugSTwkIG3s2EuGBMYqiIWq8y8Th2W05zkZIkM="
   },
   "module": "verbinden",
   "modules": {
@@ -43,5 +43,5 @@
     "httpx": ">=0.28.1"
   },
   "vendor_path": "backend/app/vendor/nexverbinden",
-  "version": "0.2.1"
+  "version": "0.2.2"
 }

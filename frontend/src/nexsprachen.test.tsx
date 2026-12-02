@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NexuiLanguage } from './vendor/nexui'
 import { LanguagesCard } from './vendor/nexsprachen/LanguagesCard'
 import { ownLanguages } from './vendor/nexsprachen/languages'
-import { TEMPLATE } from './i18n'
+import { TEMPLATE } from './i18n/template'
 import { SPRACHEN_TEXTS, hintOf, isTexts, mergeTexts, templateFile, textsOnly, type Fetcher, type LanguageEntry, type Texts } from './vendor/nexsprachen/sprachen'
 
 // APP: where the app mounts the routes, its name and the languages it ships (as AppConfig.built_in, in its order;

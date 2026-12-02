@@ -59,7 +59,7 @@ from .model import (
 )
 from .pairing import Paired, Started
 
-__version__ = "0.1.7"
+__version__ = "0.1.8"
 
 __all__ = [
     "ALPHABET",
