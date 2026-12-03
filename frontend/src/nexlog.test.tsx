@@ -179,7 +179,7 @@ describe('the card Log', () => {
     expect(last(BASE).query.offset).toBe(200)
     expect(box.querySelectorAll('tr[data-testid="log-row"]')).toHaveLength(250)
     expect(box.querySelector('[data-testid="log-more"]')).toBeNull()
-  })
+  }, 30_000) // Many steps; on the shared CI machine it went over the 5 s default (nexcanvas 5083 and 5113 ms, nextasks 5184 ms, 03.12.2026).
 
   it('switches a deep level on for an hour and says when it ends; the environment locks it and is named', async () => {
     show()
