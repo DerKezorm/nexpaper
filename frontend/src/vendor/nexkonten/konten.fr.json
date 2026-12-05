@@ -333,6 +333,7 @@
     "totpPasswordHint": "Montre que c’est bien vous au clavier.",
     "totpRemoveText": "Ensuite, le mot de passe seul vous connecte. Saisissez-le pour désactiver le second facteur.",
     "factorAtProvider": "Vous vous connectez via le fournisseur ; son second facteur s’applique.",
+    "factorPasskeyHere": "L’opérateur exige ici un second facteur : ajoutez une clé d’accès.",
     "factorLast": "Le dernier second facteur reste : l’opérateur en exige un de tout le monde.",
     "recoveryCodesTitle": "Vos codes de récupération",
     "recoveryCodesLead": "Chaque code vous connecte une seule fois, quand le téléphone n’est pas à portée de main. Ils ne sont affichés que maintenant : copiez-les ou enregistrez-les dans un fichier, et gardez-les à l’écart du téléphone.",

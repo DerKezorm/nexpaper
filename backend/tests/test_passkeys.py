@@ -390,6 +390,26 @@ def test_the_operator_reset_takes_the_passkeys_too(client: TestClient, operator:
     assert passkey_sign_in(browser("203.0.113.12"), key)[0].status_code == 401
 
 
+def test_an_account_held_by_the_required_factor_adds_a_passkey_on_its_security_page_and_is_free_after(
+    client: TestClient, operator: Account
+) -> None:
+    """The page that asks for the factor (konten 1.4.0, E70) offers "Add passkey": the session that may only set up
+    its factor reaches the list, both steps of adding and ``me``; the first passkey brings the codes and frees it."""
+    anna = browser()
+    sign_in(anna, make_account("anna"))
+    require_second_factor()
+    held = anna.get("/api/v1/auth/me").json()
+    assert held["second_factor_setup_required"] is True and held["factor_state"] == "required"
+    assert anna.get("/api/v1/devices").json()["detail"]["code"] == "second_factor_setup_required"
+    assert anna.get("/api/v1/auth/passkeys").status_code == 200
+    added = add_key(anna, SoftKey())
+    assert added.status_code == 201, added.text
+    assert len(added.json()["recovery_codes"]) == 10
+    free = anna.get("/api/v1/auth/me").json()
+    assert free["second_factor_setup_required"] is False and free["factor_state"] == "passkey"
+    assert free["session_stage"] == "full" and anna.get("/api/v1/devices").status_code == 200
+
+
 # --- Challenges: nobody who is not signed in crowds out the rest --------------------------------------------------
 
 

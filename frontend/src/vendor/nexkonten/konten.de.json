@@ -333,6 +333,7 @@
     "totpPasswordHint": "Zeigt, dass du selbst an der Tastatur sitzt.",
     "totpRemoveText": "Danach meldet dich das Passwort allein an. Gib es ein, um den zweiten Faktor auszuschalten.",
     "factorAtProvider": "Du meldest dich über den Anbieter an; dort gilt sein zweiter Faktor.",
+    "factorPasskeyHere": "Der Betreiber verlangt hier einen zweiten Faktor: Füge einen Passkey hinzu.",
     "factorLast": "Der letzte zweite Faktor bleibt: Der Betreiber verlangt einen für alle.",
     "recoveryCodesTitle": "Deine Wiederherstellungscodes",
     "recoveryCodesLead": "Jeder Code meldet dich einmal an, wenn das Handy nicht zur Hand ist. Sie werden nur jetzt gezeigt: Kopiere sie oder speichere sie als Datei und bewahre sie getrennt vom Handy auf.",

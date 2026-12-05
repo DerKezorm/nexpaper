@@ -333,6 +333,7 @@
     "totpPasswordHint": "Proves it is you at the keyboard.",
     "totpRemoveText": "From then on the password alone signs you in. Enter it to turn the second factor off.",
     "factorAtProvider": "You sign in through the provider; its second factor applies.",
+    "factorPasskeyHere": "The operator requires a second factor here: add a passkey.",
     "factorLast": "The last second factor stays: the operator requires one of everybody.",
     "recoveryCodesTitle": "Your recovery codes",
     "recoveryCodesLead": "Each code signs you in once, when the phone is not at hand. They are shown only now: copy them or save them as a file, and keep them apart from the phone.",

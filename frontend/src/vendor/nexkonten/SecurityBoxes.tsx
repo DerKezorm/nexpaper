@@ -361,7 +361,11 @@ export function SecondFactorBoxes({
         }
       >
         {!withPassword && !totp ? (
-          <p className="m-0 text-sm text-[var(--nexui-text-muted)]">{t('account.factorAtProvider')}</p>
+          // Where the operator requires a factor of this account (its provider does not check one), the passkey is
+          // its way: the page that asks for the factor shows ``PasskeysBox`` beside these boxes (E70).
+          <p className="m-0 text-sm text-[var(--nexui-text-muted)]" data-testid="factor-at-provider">
+            {t(account.factorState === 'required' ? 'account.factorPasskeyHere' : 'account.factorAtProvider')}
+          </p>
         ) : enrolment ? (
           <form
             className="flex flex-col gap-3"

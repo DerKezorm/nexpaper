@@ -308,6 +308,13 @@ describe('the second factor (konten 1.4.0)', () => {
     expect(byTest('totp-setup')).toBeNull()
   })
 
+  it('points an account without a password to a passkey where the operator requires a factor of it', async () => {
+    show(<SecondFactorBoxes t={t} problem={problem} account={{ ...ACCOUNT, withPassword: false, passkeys: 0, factorState: 'required', factorRequired: true }} calls={calls()} onChanged={() => undefined} />)
+    await settle()
+    expect(byTest('factor-at-provider')?.textContent).toBe(t('account.factorPasskeyHere'))
+    expect(byTest('totp-setup')).toBeNull()
+  })
+
   it('lets an account without a password turn off an app it has from before, with a fresh sign-in', async () => {
     const own = calls()
     show(<SecondFactorBoxes t={t} problem={problem} account={{ ...ACCOUNT, withPassword: false, totp: true, recoveryLeft: 5 }} calls={own} onChanged={() => undefined} />)
@@ -373,7 +380,7 @@ describe('what still has access (konten 1.4.0)', () => {
 describe('the words of the boxes (konten 1.4.0)', () => {
   it('are there in every language of the module', () => {
     const used = [
-      'account.totpCode', 'account.totpConfirm', 'account.totpQr', 'account.totpPasswordHint', 'account.totpRemoveText', 'account.factorAtProvider', 'account.factorLast',
+      'account.totpCode', 'account.totpConfirm', 'account.totpQr', 'account.totpPasswordHint', 'account.totpRemoveText', 'account.factorAtProvider', 'account.factorPasskeyHere', 'account.factorLast',
       'account.recoveryCodesTitle', 'account.recoveryCodesLead', 'account.recoveryCodesDownload', 'account.recoveryCodesDone', 'account.recoveryCodesLow', 'account.recoveryCodesNewText',
       'account.passkeyHow', 'account.passkeyRemoveText', 'account.passkeyNever', 'account.passkeysUnavailable', 'account.passkeyOnDevice', 'account.remainingAccessSeen',
       'account.signOutEverywhereText',

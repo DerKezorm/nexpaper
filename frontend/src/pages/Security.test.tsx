@@ -12,7 +12,7 @@ import type { Me } from '../api/client'
 import '../i18n'
 import { changeLanguage } from '../i18n'
 import { LoginPage } from './AuthPages'
-import { PasskeysBox, PasswordBox, SecondFactor, SessionsBox } from './settings/SecurityBoxes'
+import { PasskeysBox, PasswordBox, SecondFactor, SecurityArea, SessionsBox } from './settings/SecurityBoxes'
 import { SignInArea } from './settings/SignInArea'
 import { idle } from '../test/wait'
 import { formatDay } from '../vendor/nexui'
@@ -351,6 +351,35 @@ describe('the own account, Security', () => {
       const add = button('Passkey hinzufügen', box)!
       expect([add.disabled, add.dataset.testid]).toEqual([false, 'passkey-add'])
     })
+  })
+
+  it('offers "Add passkey" on the page that asks for the factor, and loads the account only after "I have them" (E70)', async () => {
+    passkeysInTheBrowser(true)
+    const create = vi.fn(async () => ({
+      id: 'cred', rawId: new Uint8Array([1, 2, 3]).buffer, type: 'public-key', authenticatorAttachment: 'platform',
+      response: { clientDataJSON: new Uint8Array([4]).buffer, attestationObject: new Uint8Array([5]).buffer, getTransports: () => ['internal'] },
+      getClientExtensionResults: () => ({}),
+    }))
+    Object.defineProperty(navigator, 'credentials', { value: { create, get: vi.fn() }, configurable: true })
+    const codes = ['abcde-fghjk', 'mnpqr-stuvw']
+    const held: Me = { ...me, two_factor: false, totp: false, two_factor_recovery_left: 0, factor_state: 'required', second_factor_setup_required: true, passkeys_can_add: true }
+    answers['GET /api/v1/auth/passkeys'] = []
+    answers['POST /api/v1/auth/passkeys/begin'] = { options: JSON.stringify({ challenge: 'AQID', rp: { name: 'nexpaper', id: 'localhost' }, user: { id: 'BAUG', name: 'jule', displayName: 'Jule' }, pubKeyCredParams: [] }) }
+    answers['POST /api/v1/auth/passkeys'] = { passkey: {}, recovery_codes: codes, account: { ...held, passkeys: 1, factor_state: 'passkey', second_factor_setup_required: false } }
+    auth.refresh.mockClear()
+    await show(<SecurityArea me={held} />, '/settings/security')
+    expect([...box.querySelectorAll('h3')].map((heading) => heading.textContent)).toEqual(['Zweiter Faktor', 'Passkeys'])
+    const passkeys = box.querySelector<HTMLElement>('[data-testid="passkeys"]')!
+    await click(button('Passkey hinzufügen', passkeys))
+    const dialog = document.querySelector<HTMLElement>('[data-testid="passkey-add-dialog"]')!
+    await type(dialog.querySelector<HTMLInputElement>('input[type="password"]'), 'the own password')
+    await submit(dialog.querySelector('form'))
+    expect(calls.find((call) => call.method === 'POST' && call.url === '/api/v1/auth/passkeys')!.body).toMatchObject({ password: 'the own password' })
+    const shown = box.querySelector<HTMLElement>('[data-testid="recovery-part"]')!
+    expect([...shown.querySelectorAll('li')].map((item) => item.textContent)).toEqual(codes)
+    expect(auth.refresh).not.toHaveBeenCalled()
+    await click(box.querySelector<HTMLElement>('[data-testid="recovery-codes-done"]')!)
+    expect(auth.refresh).toHaveBeenCalledTimes(1)
   })
 
   it('cannot turn off the last factor where the operator requires one', async () => {
