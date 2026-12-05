@@ -248,16 +248,16 @@ describe("the operator sends a link instead of setting a password", () => {
 describe('what the server offers', () => {
   it('offers no passkey button where the server offers no passkeys, and says what is missing (konten, E49)', async () => {
     Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true })
+    Object.defineProperty(navigator, 'credentials', { value: { create: vi.fn(), get: vi.fn() }, configurable: true })
     vi.stubGlobal('PublicKeyCredential', function PublicKeyCredential() {})
     answers['GET /api/v1/auth/passkeys'] = []
-    answers['GET /api/v1/auth/methods'] = { password: true, providers: [], passkeys: false }
-    await show(<PasskeysBox me={me} />, '/settings/security')
+    // What the server can is `passkeys_can_add` of the account (konten 1.4.0, the module's box).
+    await show(<PasskeysBox me={{ ...me, passkeys_can_add: false }} />, '/settings/security')
     expect(button('Passkey hinzufügen', box)).toBeUndefined()
     expect(box.querySelector('[data-testid="passkey-needs-address"]')).not.toBeNull()
     act(() => root.unmount())
     box.remove()
-    answers['GET /api/v1/auth/methods'] = { password: true, providers: [], passkeys: true }
-    await show(<PasskeysBox me={me} />, '/settings/security')
+    await show(<PasskeysBox me={{ ...me, passkeys_can_add: true }} />, '/settings/security')
     expect(button('Passkey hinzufügen', box)!.disabled).toBe(false)
   })
 

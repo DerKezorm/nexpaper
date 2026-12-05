@@ -12,9 +12,10 @@ import type { Me } from '../api/client'
 import '../i18n'
 import { changeLanguage } from '../i18n'
 import { LoginPage } from './AuthPages'
-import { PasskeysBox, PasswordBox, SecondFactorBox, SessionsBox } from './settings/SecurityBoxes'
+import { PasskeysBox, PasswordBox, SecondFactor, SessionsBox } from './settings/SecurityBoxes'
 import { SignInArea } from './settings/SignInArea'
 import { idle } from '../test/wait'
+import { formatDay } from '../vendor/nexui'
 
 const NOW = Date.now()
 const me: Me = {
@@ -97,6 +98,8 @@ async function submit(form: HTMLFormElement | null): Promise<void> {
 
 function passkeysInTheBrowser(on: boolean): void {
   Object.defineProperty(window, 'isSecureContext', { value: on, configurable: true })
+  // The module's `passkeysSupported` (konten 1.4.0) also asks for `navigator.credentials`, which jsdom has not.
+  Object.defineProperty(navigator, 'credentials', { value: on ? { create: vi.fn(), get: vi.fn() } : undefined, configurable: true })
   if (on) vi.stubGlobal('PublicKeyCredential', function PublicKeyCredential() {})
 }
 
@@ -212,7 +215,7 @@ describe('the own account, Security', () => {
     expect(field('Neues Passwort', dialog)!.autocomplete).toBe('new-password')
   })
 
-  it('lists the signed-in devices and signs out one', async () => {
+  it('lists the signed-in devices and signs out one (the module\'s box, konten 1.4.0)', async () => {
     answers['GET /api/v1/auth/sessions'] = [
       { id: 'a'.repeat(32), device: 'Firefox unter Windows', phone: false, network: 'Netz 203.0.113.0/24', created_at: new Date(NOW).toISOString(), last_seen_at: new Date(NOW).toISOString(), remember: true, here: true },
       { id: 'b'.repeat(32), device: 'Safari unter iPhone', phone: true, network: 'eigenes Netz 192.168.1.0/24', created_at: new Date(NOW).toISOString(), last_seen_at: new Date(NOW - 2 * 3600_000).toISOString(), remember: true, here: false },
@@ -221,26 +224,28 @@ describe('the own account, Security', () => {
     answers['POST /api/v1/auth/logout-all'] = 204
     await show(<SessionsBox />, '/settings/security')
     const rows = [...box.querySelectorAll('[data-testid="sessions"] li')]
-    expect(rows[0].textContent).toContain('dieses Gerät')
-    expect(rows[1].textContent).toContain('eigenes Netz 192.168.1.0/24 · zuletzt vor 2 Stunden')
+    expect(rows[0].textContent).toContain('Dieser Browser')
+    expect(rows[1].textContent).toContain('Safari unter iPhone')
     expect(button('Abmelden', rows[0])).toBeUndefined()
     // The module's button in a row: small, red, with its symbol (konten 1.1.0, ui 1.1.0).
     const end = button('Abmelden', rows[1])!
     expect([end.dataset.kind, end.dataset.size, end.dataset.icon]).toEqual(['danger', 'sm', 'LogOut'])
+    // One click, one request: the module's box asks nothing first.
     await click(end)
-    // Asked first: Abbrechen sends nothing, the red button sends the one request.
-    const sessionCall = (call: { method: string; url: string }) => call.method === 'DELETE' && call.url === `/api/v1/auth/sessions/${'b'.repeat(32)}`
-    expect(calls.some(sessionCall)).toBe(false)
-    await click(button('Abbrechen', document.body.querySelector<HTMLElement>('[role="dialog"]')!))
-    expect(calls.some(sessionCall)).toBe(false)
-    await click(button('Abmelden', rows[1]))
-    await click(button('Sitzung beenden', document.body.querySelector<HTMLElement>('[role="dialog"]')!))
-    expect(calls.some(sessionCall)).toBe(true)
-    expect(box.textContent).toContain('Safari unter iPhone ist abgemeldet.')
-    // The module's part "sessions": its title and hint; "Überall sonst abmelden" comes with the page (Account.test.tsx),
-    // the mail of a new sign-in is a part of its own.
+    expect(calls.some((call) => call.method === 'DELETE' && call.url === `/api/v1/auth/sessions/${'b'.repeat(32)}`)).toBe(true)
+    // The module's part "sessions": its title and hint; the mail of a new sign-in is a part of its own.
     expect(box.textContent).toContain('Angemeldete Geräte')
     expect(box.textContent).not.toContain('Bei einer neuen Anmeldung Bescheid geben')
+  })
+
+  it('asks before signing out everywhere else, then says it', async () => {
+    answers['GET /api/v1/auth/sessions'] = []
+    answers['POST /api/v1/auth/logout-all'] = 204
+    await show(<SessionsBox />, '/settings/security')
+    await click(box.querySelector<HTMLElement>('[data-testid="sign-out-everywhere"]')!)
+    expect(calls.some((call) => call.url === '/api/v1/auth/logout-all')).toBe(false)
+    await click(button('Überall sonst abmelden', document.body.querySelector<HTMLElement>('[role="dialog"]')!))
+    expect(calls.some((call) => call.url === '/api/v1/auth/logout-all')).toBe(true)
   })
 
   it('lists the passkeys and removes one with the password', async () => {
@@ -249,7 +254,7 @@ describe('the own account, Security', () => {
     answers['GET /api/v1/auth/passkeys'] = [{ id, name: 'Windows Hello', created_at: new Date(NOW).toISOString(), last_used_at: null, credential: 'abcdefgh' }]
     answers[`POST /api/v1/auth/passkeys/${id}/remove`] = me
     await show(<PasskeysBox me={me} />, '/settings/security')
-    expect(box.querySelector('[data-testid="passkeys"]')!.textContent).toContain('angelegt heute · zuletzt noch nie')
+    expect(box.querySelector('[data-testid="passkeys"]')!.textContent).toContain(`angelegt ${formatDay(new Date(NOW), 'de')} · zuletzt noch nie`)
     const remove = button('Passkey Windows Hello entfernen', box)!
     expect([remove.dataset.kind, remove.dataset.size]).toEqual(['danger', 'sm'])
     await click(remove)
@@ -267,8 +272,7 @@ describe('the own account, Security', () => {
 
     it('tells the operator where to enter the public address, with a link there and no button, when the server has none', async () => {
       passkeysInTheBrowser(true)
-      answers['GET /api/v1/auth/methods'] = { password: true, providers: [], passkeys: false }
-      await show(<PasskeysBox me={me} />, '/settings/security')
+      await show(<PasskeysBox me={{ ...me, passkeys_can_add: false }} />, '/settings/security')
       expect(hint()!.textContent).toBe('Passkeys brauchen die öffentliche Adresse mit https. Trag sie zuerst ein: Server › Anmeldung')
       expect(hint()!.querySelector('a')!.getAttribute('href')).toBe('/settings/sign-in')
       expect(button('Passkey hinzufügen', box)).toBeUndefined()
@@ -285,8 +289,7 @@ describe('the own account, Security', () => {
 
     it('tells a member that the operator has to enter it, and links nowhere', async () => {
       passkeysInTheBrowser(true)
-      answers['GET /api/v1/auth/methods'] = { password: true, providers: [], passkeys: false }
-      await show(<PasskeysBox me={{ ...me, role: 'member' }} />, '/settings/security')
+      await show(<PasskeysBox me={{ ...me, role: 'member', passkeys_can_add: false }} />, '/settings/security')
       expect(hint()!.textContent).toBe('Passkeys brauchen die öffentliche Adresse mit https. Der Betreiber muss sie zuerst eintragen.')
       expect(hint()!.querySelector('a')).toBeNull()
       expect(button('Passkey hinzufügen', box)).toBeUndefined()
@@ -295,23 +298,21 @@ describe('the own account, Security', () => {
     it('says it in English as well, for both', async () => {
       await changeLanguage('en', false)
       passkeysInTheBrowser(true)
-      answers['GET /api/v1/auth/methods'] = { password: true, providers: [], passkeys: false }
-      await show(<PasskeysBox me={me} />, '/settings/security')
+      await show(<PasskeysBox me={{ ...me, passkeys_can_add: false }} />, '/settings/security')
       expect(hint()!.textContent).toBe('Passkeys need the public address with https. Enter it first: Server › Sign-in')
       expect(hint()!.querySelector('a')!.getAttribute('href')).toBe('/settings/sign-in')
       act(() => root.unmount())
       box.remove()
-      await show(<PasskeysBox me={{ ...me, role: 'member' }} />, '/settings/security')
+      await show(<PasskeysBox me={{ ...me, role: 'member', passkeys_can_add: false }} />, '/settings/security')
       expect(hint()!.textContent).toBe('Passkeys need the public address with https. The operator has to enter it first.')
     })
 
-    it('keeps the old sentence for a browser that cannot (no https, no API), whatever the server says', async () => {
+    it('says so for a browser that cannot (no https, no API), whatever the server says, and offers no button', async () => {
       passkeysInTheBrowser(false)
-      answers['GET /api/v1/auth/methods'] = { password: true, providers: [], passkeys: true }
-      await show(<PasskeysBox me={me} />, '/settings/security')
+      await show(<PasskeysBox me={{ ...me, passkeys_can_add: true }} />, '/settings/security')
       expect(browserHint()!.textContent).toBe('Passkeys gibt es nur über https (oder localhost) und in Browsern, die sie kennen.')
       expect(browserHint()!.querySelector('a')).toBeNull()
-      expect(button('Passkey hinzufügen', box)!.disabled).toBe(true)
+      expect(button('Passkey hinzufügen', box)).toBeUndefined()
     })
 
     it('says nothing when passkeys can be made', async () => {
@@ -325,11 +326,11 @@ describe('the own account, Security', () => {
   })
 
   it('cannot turn off the last factor where the operator requires one', async () => {
-    await show(<SecondFactorBox me={me} part="factor" />, '/settings/security')
-    expect(box.textContent).toContain('Ausschalten geht nicht: Der Betreiber verlangt ihn für alle.')
+    await show(<SecondFactor me={me} />, '/settings/security')
+    expect(box.textContent).toContain('Der letzte zweite Faktor bleibt: Der Betreiber verlangt einen für alle.')
     expect(button('Authenticator-App entfernen', box)).toBeUndefined()
     act(() => root.unmount())
-    await show(<SecondFactorBox me={{ ...me, passkeys: 1 }} part="factor" />, '/settings/security')
+    await show(<SecondFactor me={{ ...me, passkeys: 1 }} />, '/settings/security')
     expect(button('Authenticator-App entfernen', box)).toBeTruthy()
   })
 })

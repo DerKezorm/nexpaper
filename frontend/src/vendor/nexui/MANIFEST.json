@@ -6,6 +6,7 @@
     "frontend/src/vendor/nexui/Card.tsx": "sha256-bvrKSaiwtrApbblPZXqeiHKExmlXgeTjpyPtajgnw/k=",
     "frontend/src/vendor/nexui/Chip.tsx": "sha256-ZEetk95QZfDbyRd5oR0BVpCWzenIYMm4sQe4yfEDHvI=",
     "frontend/src/vendor/nexui/Collapsible.tsx": "sha256-ux93oQAlamrTE6Z511s4qeUJ9c4yove3gxsBlHQQSQs=",
+    "frontend/src/vendor/nexui/ColorField.tsx": "sha256-pPEv60MYvScqJXv2HqC0QqJJOBYEPfwAPXBKyeSJ0JM=",
     "frontend/src/vendor/nexui/CopyRow.tsx": "sha256-nl3P5y2EiXz6Pwg9UvUhasRp3M64S7WDtjuN5qsQ6w4=",
     "frontend/src/vendor/nexui/Dialog.tsx": "sha256-ySNtbY2ipLq3c+G9UABOpV33AoJ8E7CYQjo8W7Y5ecU=",
     "frontend/src/vendor/nexui/Facts.tsx": "sha256-IAzTIrYxh9UULDaMUWOuazZ6DQ+EhA/EHJdq1PE547o=",
@@ -16,15 +17,22 @@
     "frontend/src/vendor/nexui/SearchField.tsx": "sha256-Wm4yuQQoi3mzHKLSEESTR8ODc5vTUtQpGiZvjHGjdmA=",
     "frontend/src/vendor/nexui/Segment.tsx": "sha256-Y+Rozyhmqgq5ZlmLxvnXkuYGAo+T4Tg3c57OXlK5Gfs=",
     "frontend/src/vendor/nexui/Settings.tsx": "sha256-Y1Q5VZWdMs0sNYVe3L5fSbwz/3n3hgRN9W49/fKrb8Y=",
+    "frontend/src/vendor/nexui/SymbolColorDialog.tsx": "sha256-oXDIxTSk4DADnBaGqCiLPsQXPPRZ9ME18IEbho5vhEo=",
+    "frontend/src/vendor/nexui/SymbolPicker.tsx": "sha256-CIs2qKdpmWBcKJ98UNurOFqhxhsl5YBlRaJ+R20JKXo=",
     "frontend/src/vendor/nexui/Table.tsx": "sha256-m/lrXp5LOja0A2dg9KrXXhUGR+RtVybh2EQVYejXUbg=",
     "frontend/src/vendor/nexui/appLinks.ts": "sha256-sIi7m3qEIZVspYmBpzhFvuQy5U66dzXEDlm+8JJ4xbo=",
+    "frontend/src/vendor/nexui/colors.ts": "sha256-2dkHdYkdBhXTrqDft2Qvmp7ljdLiRgVJ/aECUUA3EfY=",
     "frontend/src/vendor/nexui/icons.ts": "sha256-Pp+2gPW4lbFbX35apMrJ4iA+sKuQnqSgVIr3PmnxjP4=",
-    "frontend/src/vendor/nexui/index.ts": "sha256-p/hjDbzaPxSMkJYnvn0ev9oN/LVZ/dMnRYj7KM+twQo=",
+    "frontend/src/vendor/nexui/index.ts": "sha256-nzT/DtZZeKeQsNi6qAzKxlc+IgD51E/P1QIyXbTD5AM=",
     "frontend/src/vendor/nexui/nexBrand.ts": "sha256-g1kZkxm1ObzgpK+MQBVLRl+gFi2/n69wRR+IWmkAzUE=",
+    "frontend/src/vendor/nexui/nexui.symbols.test.tsx": "sha256-0GD8KK91eiroPi5+39BCeG9PUbCqmCynXPpS+b0VLVk=",
     "frontend/src/vendor/nexui/nexui.test.tsx": "sha256-xZh2H4luZWArnmzklkvNEZtdN5AI3tB9FPTuypKPLiE=",
     "frontend/src/vendor/nexui/searchKeys.ts": "sha256-oGs1VERARUjt3RyABTeAj7g6ryKjo4of3gTW45LYJbk=",
     "frontend/src/vendor/nexui/styles.ts": "sha256-8JqU6nYkFqI8KGmP77RpKR/eA0RbxATHHFRDAYPUKss=",
-    "frontend/src/vendor/nexui/texts.ts": "sha256-LD/yXCYi70LNTglcOlnzBRgB1wFeIt5Aek9jL+0SVpM=",
+    "frontend/src/vendor/nexui/symbolCatalogue.ts": "sha256-k9V+pCgpruxrJOWJPRxe9euKpUuGOR9c37I8/otG1rY=",
+    "frontend/src/vendor/nexui/symbolWords.ts": "sha256-uScR/yMriHDGM8R51btr3UOXcTy1tAEcfQOu6lnLpfs=",
+    "frontend/src/vendor/nexui/symbols.ts": "sha256-SazACk5l/Lq0gS5EED1a45ngupYQeVfh3br6ij6nGls=",
+    "frontend/src/vendor/nexui/texts.ts": "sha256-biQ7yoIwo/NKcWbPiXDbB6UW6c9KX04c/ptoplxjpOY=",
     "frontend/src/vendor/nexui/when.ts": "sha256-b4oL+Jtc+T8e0l4FCw2sPAxnTx+c+20mvW+6bsnALvY="
   },
   "module": "ui",
@@ -35,5 +43,5 @@
     "tailwindcss": ">=4.1.0"
   },
   "vendor_path": "frontend/src/vendor/nexui",
-  "version": "1.5.0"
+  "version": "1.7.0"
 }

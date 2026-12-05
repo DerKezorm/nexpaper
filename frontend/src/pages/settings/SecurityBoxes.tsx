@@ -1,34 +1,36 @@
 /**
  * My account › Security (plan "Einstellungen", Sicherheit): one card "Sicherheit" as the shared account module lays it
- * out (`PAGES.security`, konten 1.1.0), each part a `Box` in its order (password with when it was changed last, second
- * factor, recovery codes, passkeys, signed-in devices with "sign out everywhere else", the mail of a new sign-in), then
- * nexpaper's own part: the sign-in providers. Titles, hints, buttons and password fields are the module's. Built only
- * from the ui kit, as nexnotes' Security is. Until the second factor is set up the server answers nothing else: only its
- * part and the passkeys are shown.
+ * out (`PAGES.security`), each part a `Box` in its order (password with when it was changed last, second factor,
+ * recovery codes, passkeys, signed-in devices with "sign out everywhere else", the mail of a new sign-in), then
+ * nexpaper's own part: the sign-in providers. Since konten 1.4.0 the boxes of the second factor, the recovery codes,
+ * the passkeys, the signed-in devices and "These devices still have access" are the module's (`SecurityBoxes`, E70);
+ * here only what nexpaper hands in: its calls (`securityCalls`), its account, its error words, loading the account
+ * again after a change. The password, the mail of a new sign-in and the providers stay nexpaper's. Until the second
+ * factor is set up the server answers nothing else: only its part and the passkeys are shown.
  */
-import { Fingerprint, Laptop, Smartphone } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
-import { api, ApiError, authApi, oidcApi, passkeyApi, type Me, type MyProvider, type Passkey, type RemainingAccess, type SignedSession } from '../../api/client'
+import { ApiError, authApi, oidcApi, securityCalls, type Me, type MyProvider } from '../../api/client'
 import { AccountButton } from '../../components/AccountButton'
-import { KeepCodes, RecoveryCodes } from '../../components/RecoveryCodes'
 import { confirmOf } from '../../lib/accountButton'
-import { ago, daysAgo } from '../../lib/ago'
 import { errorText } from '../../lib/errors'
 import { iso } from '../../lib/say'
-import { createPasskey, passkeysAvailable } from '../../lib/webauthn'
 import { useAuth } from '../../state/auth'
-import { PasskeyAddition } from '../../vendor/nexkonten/AccountCards'
-import { fieldLabel, FIELDS, newSignInMailHint, PAGES, pageOrder, passwordChanged, SECOND_FACTOR_STATE } from '../../vendor/nexkonten/konten'
-import { Badge, Box, Button, Card, CheckboxRow, ConfirmDialog, Field, Notice, Row, Rows } from '../../vendor/nexui'
+import { fieldLabel, FIELDS, newSignInMailHint, PAGES, pageOrder, passwordChanged } from '../../vendor/nexkonten/konten'
+import {
+  PasskeysBox as ModulePasskeysBox,
+  RemainingAccess,
+  SecondFactorBoxes,
+  SecondFactorOffNotice,
+  SessionsBox as ModuleSessionsBox,
+  type SecurityAccount,
+} from '../../vendor/nexkonten/SecurityBoxes'
+import { Badge, Box, Button, Card, CheckboxRow, ConfirmDialog, Field, Notice, Rows, Row } from '../../vendor/nexui'
 import { useAction } from './actions'
 import { Outcome } from './Outcome'
 import { useAsk } from './useAsk'
-
-/** Below this many recovery codes the account is told to make new ones. */
-const LOW_CODES = 3
 
 /** The parts of Security, top to bottom: the module's in its order, then nexpaper's own (the sign-in providers). */
 // eslint-disable-next-line react-refresh/only-export-components
@@ -37,27 +39,50 @@ export const SECURITY_PARTS = pageOrder('security', ['providers'])
 /** One part of the module's page by its name: its title, hint and buttons. */
 const part = (name: string) => PAGES.security.parts.find((entry) => entry.part === name)!
 
-/** Said after "Überall sonst abmelden": the list of devices asks again. */
-export const SESSIONS_CHANGED = 'nexpaper:sessions-changed'
+/** What the module's boxes need to know of the own account. */
+// eslint-disable-next-line react-refresh/only-export-components
+export function securityAccount(me: Me): SecurityAccount {
+  return {
+    app: 'nexpaper',
+    name: me.name,
+    withPassword: me.sign_in === 'password',
+    totp: me.totp,
+    factorState: me.factor_state,
+    recoveryLeft: me.two_factor_recovery_left,
+    factorRequired: Boolean(me.second_factor_required),
+    passkeys: me.passkeys,
+    passkeysAllowed: me.passkeys_allowed,
+    passkeysCanAdd: me.passkeys_can_add !== false,
+    operator: me.role === 'operator',
+  }
+}
+
+/** nexpaper's sentence for an error of a call of the boxes. */
+// eslint-disable-next-line react-refresh/only-export-components
+export function problemText(error: unknown): string {
+  return error instanceof ApiError ? errorText(error.code, error.values) : errorText('internal_error')
+}
 
 export function SecurityArea({ me }: { me: Me }) {
   const { t } = useTranslation()
+  const { refresh } = useAuth()
+  // The codes a first passkey brings are shown once in the box of the recovery codes (an account with a password; one
+  // without sees them in the box of the passkeys).
+  const [codes, setCodes] = useState<string[] | null>(null)
+  const onCodes = me.sign_in === 'password' ? setCodes : undefined
   const restricted = Boolean(me.second_factor_setup_required)
   const shown = (name: string): boolean => {
     if (name === 'secondFactor' || name === 'passkeys') return true
     if (restricted) return false
     if (name === 'password') return me.sign_in === 'password'
-    if (name === 'recoveryCodes') return Boolean(me.two_factor)
+    // The module's box of the second factor brings the one of the recovery codes right after it.
+    if (name === 'recoveryCodes') return false
     return true
   }
   return (
     <>
-      {me.second_factor_off && (
-        <Notice tone="warn" title={t('account.secondFactorOff')} testId="second-factor-off">
-          {t('account.secondFactorOffHint')}
-        </Notice>
-      )}
-      {!restricted && me.new_password_origin && <RemainingAccessNotice />}
+      <SecondFactorOffNotice t={t} on={me.second_factor_off} />
+      {!restricted && me.new_password_origin && <RemainingAccess t={t} problem={problemText} calls={securityCalls} onDone={() => void refresh()} />}
       <Card id="security" icon="ShieldCheck" title={t(PAGES.security.title)}>
         {restricted && <Notice tone="warn">{t('me.setupFirst')}</Notice>}
         {SECURITY_PARTS.filter(shown).map((name) => {
@@ -65,11 +90,9 @@ export function SecurityArea({ me }: { me: Me }) {
             case 'password':
               return <PasswordBox key={name} changedAt={me.password_changed_at ?? null} />
             case 'secondFactor':
-              return <SecondFactorBox key={name} me={me} part="factor" />
-            case 'recoveryCodes':
-              return <SecondFactorBox key={name} me={me} part="codes" />
+              return <SecondFactor key={name} me={me} codes={onCodes ? codes : undefined} onCodes={onCodes} />
             case 'passkeys':
-              return <PasskeysBox key={name} me={me} />
+              return <PasskeysBox key={name} me={me} onCodes={onCodes} />
             case 'sessions':
               return <SessionsBox key={name} />
             case 'newSignInMail':
@@ -82,46 +105,6 @@ export function SecurityArea({ me }: { me: Me }) {
         })}
       </Card>
     </>
-  )
-}
-
-/**
- * "These devices still have access" (the shared account module): after a password set through a link, the paired
- * devices, API keys and passkeys that stayed, with "Disconnect all" and putting the list away. After the operator's or
- * the server's link it says so first.
- */
-function RemainingAccessNotice() {
-  const { t } = useTranslation()
-  const { setMe } = useAuth()
-  const [list, setList] = useState<RemainingAccess | null>(null)
-  const action = useAction()
-  useEffect(() => {
-    authApi.access().then(setList, () => undefined)
-  }, [])
-  if (!list) return null
-  return (
-    <Notice tone="warn" title={list.access.length > 0 ? t('account.remainingAccess') : t('account.resetByOperator')} testId="remaining-access">
-      {list.origin !== 'self' && list.access.length > 0 && <span className="mb-1 block">{t('account.resetByOperator')}</span>}
-      {list.access.length > 0 && <span className="mb-2 block">{list.access.map((item) => item.label).join(', ')}</span>}
-      <span className="mt-2 flex flex-wrap gap-2">
-        {list.access.length > 0 && (
-          <AccountButton
-            name="account.disconnectAll"
-            busy={action.busy}
-            onClick={() =>
-              void action.run(async () => {
-                await authApi.disconnectAll()
-                setMe(await authApi.me())
-              })
-            }
-          />
-        )}
-        <AccountButton name="done" busy={action.busy} onClick={() => void action.run(async () => setMe(await authApi.accessSeen()))}>
-          {t('common.done')}
-        </AccountButton>
-      </span>
-      <Outcome problem={action.problem} values={action.values} />
-    </Notice>
   )
 }
 
@@ -178,350 +161,29 @@ export function PasswordBox({ changedAt }: { changedAt: string | null }) {
   )
 }
 
-/** The codes, shown once right after they were made, to copy or keep as a file, and "I have them". */
-function FreshCodes({ codes, me, onDone }: { codes: string[]; me: Me; onDone: () => void }) {
-  const { t } = useTranslation()
-  return (
-    <div className="flex flex-col gap-3">
-      <Notice tone="warn" title={t('twofactor.codesTitle')}>
-        {t('twofactor.codesLead')}
-      </Notice>
-      <RecoveryCodes codes={codes} />
-      <div className="flex flex-wrap gap-2">
-        <KeepCodes codes={codes} account={me.name} />
-        <AccountButton name="done" onClick={onDone}>
-          {t('twofactor.codesDone')}
-        </AccountButton>
-      </div>
-    </div>
-  )
-}
-
-type Enrolment = { secret: string; uri: string; qr_svg: string }
-
-/**
- * The module's part "secondFactor" (`part="factor"`: its state beside the title, set up and remove the authenticator)
- * or "recoveryCodes" (`part="codes"`: how many are left, new ones). Where the operator asks for a second factor, the
- * last one cannot be turned off. An account from a provider gives no password; the server takes a sign-in of the last
- * few minutes instead.
- */
-export function SecondFactorBox({ me, part: which }: { me: Me; part: 'factor' | 'codes' }) {
-  const { t } = useTranslation()
-  const { refresh } = useAuth()
-  const [enrolment, setEnrolment] = useState<Enrolment | null>(null)
-  const [asking, setAsking] = useState<'disable' | 'renew' | null>(null)
-  const [digits, setDigits] = useState('')
-  const [password, setPassword] = useState('')
-  const [codes, setCodes] = useState<string[] | null>(null)
-  const action = useAction()
-  const withPassword = me.sign_in === 'password'
-  const last = Boolean(me.second_factor_required) && me.passkeys === 0
-
-  const close = () => {
-    setEnrolment(null)
-    setAsking(null)
-    setDigits('')
-    setPassword('')
-    action.clear()
-  }
-
-  const passwordField = withPassword && (
-    <Field label={t(FIELDS.password.label)} value={password} onChange={(event) => setPassword(event.target.value)} type="password" autoComplete="current-password" hints={enrolment ? [t('twofactor.passwordHint')] : undefined} />
-  )
-  const dialog = asking && (
-    <ConfirmDialog
-      title={asking === 'disable' ? t('account.totpRemove') : t('account.recoveryCodesNew')}
-      text={asking === 'disable' ? t('twofactor.disableText') : t('twofactor.renewText')}
-      confirm={asking === 'disable' ? confirmOf('account.totpRemove', t('twofactor.disable')) : confirmOf('account.recoveryCodesNew', t('twofactor.renew'))}
-      cancel={t('common.cancel')}
-      closeLabel={t('common.close')}
-      busy={action.busy}
-      error={action.problem ? errorText(action.problem, action.values) : undefined}
-      confirmDisabled={withPassword && !password}
-      onCancel={close}
-      onConfirm={() =>
-        void action.run(async () => {
-          if (asking === 'disable') {
-            await api('/api/v1/auth/totp/disable', { method: 'POST', body: { password } })
-            close()
-            await refresh()
-          } else {
-            const result = await api<{ recovery_codes: string[] }>('/api/v1/auth/totp/recovery', { method: 'POST', body: { password } })
-            close()
-            setCodes(result.recovery_codes)
-          }
-        })
-      }
-    >
-      {passwordField}
-    </ConfirmDialog>
-  )
-
-  if (which === 'codes') {
-    const left = me.two_factor_recovery_left
-    return (
-      <Box
-        title={t(part('recoveryCodes').title)}
-        hint={t(part('recoveryCodes').hint)}
-        badge={!codes && <Badge tone={left < LOW_CODES ? 'warn' : 'off'}>{t('twofactor.codesLeft', { count: left })}</Badge>}
-        testId="recovery-codes-part"
-        actions={!codes && <AccountButton name="account.recoveryCodesNew" onClick={() => setAsking('renew')} />}
-      >
-        {codes ? (
-          <FreshCodes
-            codes={codes}
-            me={me}
-            onDone={() => {
-              setCodes(null)
-              void refresh()
-            }}
-          />
-        ) : (
-          left < LOW_CODES && <Notice tone="warn">{t('twofactor.lowCodes')}</Notice>
-        )}
-        {dialog}
-      </Box>
-    )
-  }
-
-  return (
-    <Box
-      title={t(part('secondFactor').title)}
-      hint={t(part('secondFactor').hint)}
-      badge={
-        <Badge tone={me.totp ? 'on' : 'off'} testId="second-factor-state">
-          {t(me.totp ? SECOND_FACTOR_STATE.active : SECOND_FACTOR_STATE.none)}
-        </Badge>
-      }
-      testId="second-factor"
-      actions={
-        !enrolment && !codes ? (
-          me.totp ? (
-            !last && <AccountButton name="account.totpRemove" onClick={() => setAsking('disable')} />
-          ) : (
-            <AccountButton
-              name="account.totpSetup"
-              busy={action.busy}
-              onClick={() => void action.run(async () => setEnrolment(await api<Enrolment>('/api/v1/auth/totp/begin', { method: 'POST' })))}
-            />
-          )
-        ) : undefined
-      }
-    >
-      {codes ? (
-        <FreshCodes
-          codes={codes}
-          me={me}
-          onDone={() => {
-            setCodes(null)
-            void refresh()
-          }}
-        />
-      ) : enrolment ? (
-        <form
-          className="flex flex-col gap-3"
-          onSubmit={(event) => {
-            event.preventDefault()
-            void action.run(async () => {
-              const result = await api<{ recovery_codes: string[] | null }>('/api/v1/auth/totp/confirm', { method: 'POST', body: { code: digits.trim(), password } })
-              close()
-              if (result.recovery_codes) setCodes(result.recovery_codes)
-              else await refresh()
-            })
-          }}
-        >
-          <p className="m-0 text-sm">{withPassword ? t('twofactor.scan') : t('twofactor.scanNoPassword')}</p>
-          <div className="flex justify-center">
-            <img src={'data:image/svg+xml;utf8,' + encodeURIComponent(enrolment.qr_svg)} alt={t('twofactor.qr')} width={160} height={160} className="rounded-[9px] bg-white p-1" />
-          </div>
-          <code className="block rounded-[9px] bg-[var(--nexui-field)] px-3 py-2 font-mono text-xs break-all" data-testid="totp-secret">
-            {enrolment.secret.replace(/(.{4})/g, '$1 ').trim()}
-          </code>
-          <Field label={t('twofactor.code')} value={digits} onChange={(event) => setDigits(event.target.value)} autoComplete="one-time-code" autoFocus mono />
-          {passwordField}
-          <Outcome problem={action.problem} values={action.values} />
-          <div className="flex flex-wrap justify-end gap-2">
-            <AccountButton name="cancel" onClick={close}>
-              {t('common.cancel')}
-            </AccountButton>
-            <AccountButton name="confirm" type="submit" busy={action.busy} disabled={digits.trim().length !== 6 || (withPassword && !password)}>
-              {t('twofactor.confirm')}
-            </AccountButton>
-          </div>
-        </form>
-      ) : (
-        <>
-          {me.totp && last && <p className="m-0 text-xs text-[var(--nexui-text-muted)]">{t('twofactor.required')}</p>}
-          {!asking && <Outcome problem={action.problem} values={action.values} />}
-        </>
-      )}
-      {dialog}
-    </Box>
-  )
-}
-
-/** A name for a new passkey from what the browser says about the device; the person may change it. */
-function guessName(agent: string): string {
-  if (/iPhone/.test(agent)) return 'iPhone'
-  if (/iPad/.test(agent)) return 'iPad'
-  if (/Android/.test(agent)) return 'Android'
-  if (/Windows/.test(agent)) return 'Windows Hello'
-  if (/Macintosh|Mac OS X/.test(agent)) return 'Touch ID'
-  return 'Passkey'
-}
-
-/** "Passkeys": the own ones with when they were made and last used, add one, remove one with the password. A first
- * passkey of an account without codes brings its recovery codes, shown once. */
-export function PasskeysBox({ me }: { me: Me }) {
+/** The module's parts "secondFactor" and "recoveryCodes": the authenticator app (a setup that waits comes back), then
+ * the recovery codes. `codes`/`onCodes`: held by the page, where a first passkey brings codes too. */
+export function SecondFactor({ me, codes, onCodes }: { me: Me; codes?: string[] | null; onCodes?: (codes: string[] | null) => void }) {
   const { t, i18n } = useTranslation()
   const { refresh } = useAuth()
-  const [list, setList] = useState<Passkey[]>([])
-  const [adding, setAdding] = useState(false)
-  const [name, setName] = useState('')
-  const [password, setPassword] = useState('')
-  const [codes, setCodes] = useState<string[] | null>(null)
-  const action = useAction()
-  const { ask, dialog } = useAsk()
-  const withPassword = me.sign_in === 'password'
-  const load = useCallback(() => {
-    passkeyApi.list().then(setList, () => undefined)
-  }, [])
-  useEffect(load, [load])
-  // The browser has the API, and the server offers passkeys here (under its public https address, or on localhost).
-  const [offered, setOffered] = useState(true)
-  useEffect(() => {
-    authApi.methods().then((found) => setOffered(found.passkeys !== false), () => undefined)
-  }, [])
-  const inBrowser = passkeysAvailable()
-  const startAdding = () => {
-    setName(guessName(navigator.userAgent))
-    setPassword('')
-    action.clear()
-    setAdding(true)
-  }
-  const add = () =>
-    void action
-      .run(async () => {
-        const { options } = await passkeyApi.begin()
-        let credential
-        try {
-          credential = await createPasskey(options)
-        } catch {
-          throw new ApiError(0, 'passkey_cancelled')
-        }
-        const added = await passkeyApi.add(credential, name.trim(), password)
-        setAdding(false)
-        setPassword('')
-        load()
-        if (added.recovery_codes) setCodes(added.recovery_codes)
-        else await refresh()
-      }, t('me.passkeys.added'))
-  return (
-    <Box
-      title={t(part('passkeys').title)}
-      hint={t(part('passkeys').hint)}
-      testId="passkeys-part"
-      actions={
-        !codes &&
-        (inBrowser ? (
-          // Since E49 the module's box part: the button where the server can add a passkey (a public https address,
-          // or the page on localhost), else what is missing (an operator gets the way to Server › Anmeldung).
-          <PasskeyAddition
-            t={t}
-            canAdd={(me.passkeys_can_add ?? true) && offered}
-            operator={me.role === 'operator'}
-            onAdd={startAdding}
-            signInHref="/settings/sign-in"
-          />
-        ) : (
-          // This browser has no passkeys at all: the button stays, greyed, as before.
-          <AccountButton name="account.passkeyAdd" disabled onClick={() => undefined} />
-        ))
-      }
-    >
-      {list.length > 0 && (
-        <Rows label={t(part('passkeys').title)} testId="passkeys">
-          {list.map((key) => (
-            <Row
-              key={key.id}
-              icon={Fingerprint}
-              name={key.name}
-              detail={t('me.passkeys.meta', {
-                since: daysAgo(key.created_at, i18n.language),
-                used: key.last_used_at ? ago(key.last_used_at, i18n.language, t('me.justNow')) : t('me.passkeys.never'),
-              })}
-              action={
-                <AccountButton
-                  name="account.passkeyRemove"
-                  aria-label={t('me.passkeys.remove', { name: key.name })}
-                  onClick={() =>
-                    ask({
-                      title: t('me.passkeys.removeTitle', { name: iso(key.name) }),
-                      text: t('me.passkeys.removeText'),
-                      confirm: t('me.passkeys.removeButton'),
-                      password: withPassword,
-                      run: async (own) => {
-                        await passkeyApi.remove(key.id, own)
-                        load()
-                        await refresh()
-                        void action.run(async () => undefined, t('me.passkeys.removed'))
-                      },
-                    })
-                  }
-                />
-              }
-            />
-          ))}
-        </Rows>
-      )}
-      {codes && (
-        <FreshCodes
-          codes={codes}
-          me={me}
-          onDone={() => {
-            setCodes(null)
-            void refresh()
-          }}
-        />
-      )}
-      {!inBrowser && (
-        // The browser cannot (no https, no API). A missing public address says the module's box part above.
-        <p className="m-0 text-xs text-[var(--nexui-text-muted)]" data-testid="passkeys-unavailable">
-          {t('me.passkeys.unavailable')}
-        </p>
-      )}
-      {!adding && <Outcome problem={action.problem} done={action.done} values={action.values} />}
-      {adding && (
-        <ConfirmDialog
-          title={t('me.passkeys.add')}
-          text={t('me.passkeys.how')}
-          confirm={{ label: t('me.passkeys.create'), kind: 'primary', icon: 'Fingerprint' }}
-          cancel={t('common.cancel')}
-          closeLabel={t('common.close')}
-          busy={action.busy}
-          error={action.problem && action.problem !== 'passkey_cancelled' ? errorText(action.problem, action.values) : action.problem ? errorText(action.problem) : undefined}
-          confirmDisabled={withPassword && !password}
-          onCancel={() => setAdding(false)}
-          onConfirm={add}
-        >
-          <Field label={t('me.passkeys.name')} value={name} onChange={(event) => setName(event.target.value)} maxLength={64} />
-          {withPassword && <Field label={t(FIELDS.password.label)} type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" />}
-        </ConfirmDialog>
-      )}
-      {dialog}
-    </Box>
-  )
+  return <SecondFactorBoxes t={t} problem={problemText} language={i18n.language} account={securityAccount(me)} calls={securityCalls} onChanged={refresh} codes={codes} onCodes={onCodes} />
+}
+
+/** The module's part "passkeys": the own ones, "Add a passkey" in one window (name and password, then the browser),
+ * removing one with the password. A first passkey of an account without codes brings them (`onCodes`, else here). */
+export function PasskeysBox({ me, onCodes }: { me: Me; onCodes?: (codes: string[]) => void }) {
+  const { t, i18n } = useTranslation()
+  const { refresh } = useAuth()
+  return <ModulePasskeysBox t={t} problem={problemText} language={i18n.language} account={securityAccount(me)} calls={securityCalls} onChanged={refresh} onCodes={onCodes} signInHref="/settings/sign-in" />
 }
 
 /** The module's part "sessions": the browsers where the account is signed in (this one marked), sign out one, and
- * "sign out everywhere else" (the module's button). The paired devices and apps stand under Connections, "Geräte". How
- * long a sign-in lasts without use comes last, once the server said it. */
+ * "sign out everywhere else" after a question. The paired devices and apps stand under Connections, "Geräte". How long
+ * a sign-in lasts without use (NEXPAPER_SESSION_DAYS) comes under it, once the server said it. */
 export function SessionsBox() {
   const { t, i18n } = useTranslation()
-  const [list, setList] = useState<SignedSession[] | null>(null)
   const action = useAction()
   const { ask, dialog } = useAsk()
-  // How long a sign-in lasts without use (NEXPAPER_SESSION_DAYS); the sentence waits until the server said it.
   const [days, setDays] = useState<number | null>(null)
   useEffect(() => {
     let alive = true
@@ -530,77 +192,23 @@ export function SessionsBox() {
       alive = false
     }
   }, [])
-  const load = useCallback(() => {
-    authApi.sessions().then(setList, () => undefined)
-  }, [])
-  useEffect(load, [load])
-  useEffect(() => {
-    window.addEventListener(SESSIONS_CHANGED, load)
-    return () => window.removeEventListener(SESSIONS_CHANGED, load)
-  }, [load])
+  const everywhere = () =>
+    new Promise<void>((resolve) =>
+      ask({
+        title: t('confirm.logoutOthers.title'),
+        text: t('confirm.logoutOthers.text'),
+        confirm: t('confirm.logoutOthers.confirm'),
+        icon: 'LogOut',
+        run: async () => {
+          await authApi.logoutOthers()
+          resolve()
+          void action.run(async () => undefined, t('me.devices.endedAll'))
+        },
+      }),
+    )
   return (
-    <Box
-      title={t(part('sessions').title)}
-      hint={t('account.signOutEverywhereHint')}
-      testId="sessions-part"
-      actions={
-        <AccountButton
-          name="account.signOutEverywhere"
-          busy={action.busy}
-          testId="sign-out-everywhere"
-          onClick={() =>
-            ask({
-              title: t('confirm.logoutOthers.title'),
-              text: t('confirm.logoutOthers.text'),
-              confirm: t('confirm.logoutOthers.confirm'),
-              icon: 'LogOut',
-              run: async () => {
-                await authApi.logoutOthers()
-                load()
-                window.dispatchEvent(new Event(SESSIONS_CHANGED))
-                void action.run(async () => undefined, t('me.devices.endedAll'))
-              },
-            })
-          }
-        />
-      }
-    >
-      {list && (
-        <Rows label={t(part('sessions').title)} testId="sessions">
-          {list.map((row) => (
-            <Row
-              key={row.id}
-              icon={row.phone || row.kind === 'device' ? Smartphone : Laptop}
-              name={row.device}
-              badge={row.here ? <Badge tone="on">{t('me.devices.here')}</Badge> : undefined}
-              detail={t('me.devices.meta', { where: row.network ?? '', when: ago(row.last_seen_at ?? row.created_at, i18n.language, t('me.justNow')) })}
-              action={
-                !row.here && (
-                  <AccountButton
-                    name="account.sessionSignOut"
-                    busy={action.busy}
-                    onClick={() =>
-                      ask({
-                        title: t('confirm.session.title'),
-                        text: t('confirm.session.text'),
-                        confirm: t('confirm.session.confirm'),
-                        icon: 'LogOut',
-                        run: async () => {
-                          await authApi.endSession(row.id)
-                          load()
-                          void action.run(async () => undefined, t('me.devices.ended', { name: row.device }))
-                        },
-                      })
-                    }
-                  >
-                    {t('me.devices.signOut')}
-                  </AccountButton>
-                )
-              }
-            />
-          ))}
-        </Rows>
-      )}
+    <>
+      <ModuleSessionsBox t={t} problem={problemText} language={i18n.language} calls={securityCalls} onEverywhere={everywhere} busy={action.busy} />
       {days !== null && days > 0 && (
         <p className="m-0 text-xs text-[var(--nexui-text-muted)]" data-testid="session-days">
           {t('me.devices.ends', { count: days })}
@@ -608,7 +216,7 @@ export function SessionsBox() {
       )}
       <Outcome problem={action.problem} done={action.done} values={action.values} />
       {dialog}
-    </Box>
+    </>
   )
 }
 

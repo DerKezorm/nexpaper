@@ -26,14 +26,15 @@ _ON = frozenset({"1", "true", "yes", "on"})
 #: delete with 30 days to bring back), by feature, the apps that have it (plan "Einstellungen", decided 25.11.2026):
 #: a storage limit per account only where accounts keep files, "AI allowed" where the app has AI built in, "Immich
 #: allowed" where Immich is connected. Changed only here, after the owner of the apps decided; the contract tests hold
-#: every app to its row.
+#: every app to its row. Since 1.3.0 "Immich allowed" also in nexnotes, nexlore, nexfolk, nextasks and nexmail (plan
+#: "Immich – Modul", decision 1, 02.12.2026: the module immich in every app with attachments; nexpaper gets none).
 FEATURE_STORAGE_LIMIT = "storage_limit"
 FEATURE_AI = "ai"
 FEATURE_IMMICH = "immich"
 FEATURES: Mapping[str, frozenset[str]] = {
     FEATURE_STORAGE_LIMIT: frozenset({"nexnotes", "nexpaper", "nexdiary", "nexlore"}),
     FEATURE_AI: frozenset({"nexmail", "nexpaper", "nexdiary", "nexlore"}),
-    FEATURE_IMMICH: frozenset({"nexdiary"}),
+    FEATURE_IMMICH: frozenset({"nexdiary", "nexnotes", "nexlore", "nexfolk", "nextasks", "nexmail", "nexcanvas"}),
 }
 #: The features that are rights of an account (a box to tick in the dialog "Manage"), in their order.
 RIGHTS = (FEATURE_AI, FEATURE_IMMICH)

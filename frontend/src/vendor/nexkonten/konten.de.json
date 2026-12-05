@@ -325,6 +325,27 @@
         "bad": "Als vertrauenswürdig eingetragen sind öffentliche Netze ({{networks}}). Setze {{variable}} auf die Adresse deines Proxys, nicht auf das ganze Internet."
       }
     },
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "totpCode": "Code aus der App",
+    "totpConfirm": "Einschalten",
+    "totpQr": "QR-Code für die Authenticator-App",
+    "totpPasswordHint": "Zeigt, dass du selbst an der Tastatur sitzt.",
+    "totpRemoveText": "Danach meldet dich das Passwort allein an. Gib es ein, um den zweiten Faktor auszuschalten.",
+    "factorAtProvider": "Du meldest dich über den Anbieter an; dort gilt sein zweiter Faktor.",
+    "factorLast": "Der letzte zweite Faktor bleibt: Der Betreiber verlangt einen für alle.",
+    "recoveryCodesTitle": "Deine Wiederherstellungscodes",
+    "recoveryCodesLead": "Jeder Code meldet dich einmal an, wenn das Handy nicht zur Hand ist. Sie werden nur jetzt gezeigt: Kopiere sie oder speichere sie als Datei und bewahre sie getrennt vom Handy auf.",
+    "recoveryCodesDownload": "Als Datei speichern",
+    "recoveryCodesDone": "Ich habe sie",
+    "recoveryCodesLow": "Nur noch wenige Wiederherstellungscodes. Erzeuge neue, solange du dich noch anmelden kannst.",
+    "recoveryCodesNewText": "Die alten Wiederherstellungscodes gelten dann nicht mehr. Gib dein Passwort ein, um neue zu erzeugen.",
+    "passkeyHow": "Gleich fragt der Browser nach Fingerabdruck, Gesicht oder PIN. Der Passkey bleibt auf dem Gerät oder in deinem Schlüsselbund.",
+    "passkeyRemoveText": "Mit diesem Passkey kommt danach niemand mehr herein. Lösche ihn auch auf dem Gerät, wenn du ihn nicht mehr brauchst.",
+    "passkeyMeta": "angelegt {{since}} · zuletzt {{used}}",
+    "passkeyNever": "noch nie",
+    "passkeyRemoveNamed": "Passkey {{name}} entfernen",
+    "passkeysUnavailable": "Passkeys gibt es nur über https (oder localhost) und in Browsern, die sie kennen.",
+    "passkeyOnDevice": "Auf diesem Gerät gibt es schon einen Passkey für dein Konto.",
+    "remainingAccessSeen": "Erledigt"
   }
 }

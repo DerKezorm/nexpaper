@@ -12,7 +12,8 @@
   ``DELETE_DAYS`` days; the operator brings it back in that time (``restore``), after it ``purge_due`` removes it for
   good (the app calls it in its housekeeping, nexnotes every six hours).
 - **Per app, from the table ``config.FEATURES``:** a storage limit per account (nexnotes, nexpaper, nexdiary,
-  nexlore), the rights "AI allowed" (nexmail, nexpaper, nexdiary, nexlore) and "Immich allowed" (nexdiary).
+  nexlore), the rights "AI allowed" (nexmail, nexpaper, nexdiary, nexlore) and "Immich allowed" (nexdiary, since 1.3.0
+  also nexnotes, nexlore, nexfolk, nextasks, nexmail: the module immich).
 
 None of this on the operator's own account (``cannot_*_self``); what changes or ends an account asks for the
 operator's own password (an operator without one: a fresh sign-in at the provider, ``actor_confirmed``), the boxes of

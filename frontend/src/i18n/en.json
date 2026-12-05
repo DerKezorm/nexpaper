@@ -230,29 +230,9 @@
     "devices": {
       "ends_one": "A sign-in ends by itself after {{count}} day without use.",
       "ends_other": "A sign-in ends by itself after {{count}} days without use.",
-      "here": "this device",
-      "meta": "{{where}} · last {{when}}",
-      "signOut": "Sign out",
-      "ended": "{{name}} is signed out.",
-      "endedAll": "Every other device is signed out.",
-      "everywhereElse": "Sign out everywhere else"
+      "endedAll": "Every other device is signed out."
     },
     "justNow": "just now",
-    "passkeys": {
-      "add": "Add a passkey",
-      "create": "Add",
-      "how": "The browser will ask for your fingerprint, face or PIN. The passkey stays on the device or in your keychain.",
-      "name": "Name",
-      "meta": "added {{since}} · last used {{used}}",
-      "never": "never",
-      "remove": "Remove passkey {{name}}",
-      "removeTitle": "Remove passkey {{name}}?",
-      "removeText": "Nobody gets in with this passkey afterwards. Delete it on the device too when you no longer need it.",
-      "removeButton": "Remove",
-      "removed": "Passkey removed.",
-      "added": "Passkey added.",
-      "unavailable": "Passkeys work only over https (or localhost) and in browsers that know them."
-    },
     "oidc": {
       "linkedTo": "Your account is linked to {{name}}.",
       "unlinkedFrom": "Unlinked from {{name}}.",
@@ -265,23 +245,9 @@
     "newSignInMailPush": "Also as a notice on your devices."
   },
   "twofactor": {
-    "scan": "Scan this code with the app, or type the key below into it. Then give the code the app shows, and your password.",
     "qr": "QR code for the authenticator app",
-    "code": "Code from the app",
-    "passwordHint": "Proves it is you at the keyboard.",
     "confirm": "Turn on",
-    "codesLead": "Each code signs you in once, when the phone is not at hand. They are shown only now.",
-    "codesDownload": "Save as file",
-    "codesDone": "I have them",
-    "renew": "New recovery codes",
-    "renewText": "The old recovery codes stop working. Give your password to make new ones.",
-    "disable": "Turn off",
-    "disableText": "From then on the password alone signs you in. Give it to turn the second factor off.",
-    "lowCodes": "Few recovery codes left. Make new ones while you can still sign in.",
-    "scanNoPassword": "Scan this code with the app, or type the key below into it. Then give the code the app shows.",
-    "required": "It cannot be turned off: the operator requires it for everybody.",
-    "codesLeft_one": "{{count}} recovery code left.",
-    "codesLeft_other": "{{count}} recovery codes left."
+    "codesDownload": "Save as file"
   },
   "invite": {
     "valid": "Valid for",
@@ -2050,11 +2016,6 @@
       "title": "Lock out the device?",
       "text": "\"{{name}}\" can no longer reach nexpaper afterwards. To use it again, pair it anew.",
       "confirm": "Lock out device"
-    },
-    "session": {
-      "title": "End the session?",
-      "text": "The browser of this session is signed out afterwards and has to sign in again.",
-      "confirm": "End session"
     },
     "pushDevice": {
       "title": "Remove the device?",

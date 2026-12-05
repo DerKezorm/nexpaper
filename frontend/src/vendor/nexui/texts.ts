@@ -12,6 +12,8 @@
  */
 import { createContext, createElement, useContext, type ReactNode } from 'react'
 
+import { SYMBOL_WORDS_DE, SYMBOL_WORDS_EN, SYMBOL_WORDS_FR } from './symbolWords'
+
 export type NexuiLanguageCode = 'de' | 'en' | 'fr'
 
 const DE = {
@@ -72,6 +74,24 @@ const DE = {
   searchClear: 'Suche leeren',
   searchCtrl: 'Strg',
   searchShortcut: '{key} {letter}',
+  // Since 1.6.0: the symbol and the colour of a thing (SymbolPicker, ColorField, SymbolColorDialog), as nexnotes and
+  // nextasks said it; `symbols` holds the names of the symbols and their groups (symbolWords.ts).
+  symbolLabel: 'Symbol',
+  symbolSearch: 'Symbol suchen, etwa Einkauf oder Hund',
+  symbolNone: 'Kein Symbol gefunden.',
+  // Since 1.7.0: the choice of no symbol of its own (`SymbolPicker none`), the app's own mark stands in.
+  symbolWithout: 'Ohne Symbol',
+  colorLabel: 'Farbe',
+  colorNone: 'Ohne Farbe',
+  colorOwn: 'Eigene Farbe {hex}',
+  colorPick: 'Farbe wählen',
+  colorCustom: 'Eigene Farbe',
+  colorHex: 'Farbe als #rrggbb',
+  colorHexWrong: 'Gib die Farbe als #rrggbb an: # und sechs Zeichen aus 0–9 und a–f.',
+  symbolColorTitle: 'Symbol und Farbe',
+  cancel: 'Abbrechen',
+  save: 'Speichern',
+  symbols: SYMBOL_WORDS_DE,
   // Since 1.1.2 (E65): a moment of today or yesterday (`formatMoment`).
   today: 'heute',
   yesterday: 'gestern',
@@ -182,6 +202,21 @@ const EN: NexuiTexts = {
   searchClear: 'Clear search',
   searchCtrl: 'Ctrl',
   searchShortcut: '{key} {letter}',
+  symbolLabel: 'Symbol',
+  symbolSearch: 'Search symbols, such as shopping or dog',
+  symbolNone: 'No symbol found.',
+  symbolWithout: 'No symbol',
+  colorLabel: 'Colour',
+  colorNone: 'No colour',
+  colorOwn: 'Own colour {hex}',
+  colorPick: 'Pick a colour',
+  colorCustom: 'Own colour',
+  colorHex: 'Colour as #rrggbb',
+  colorHexWrong: 'Enter the colour as #rrggbb: # and six characters from 0–9 and a–f.',
+  symbolColorTitle: 'Symbol and colour',
+  cancel: 'Cancel',
+  save: 'Save',
+  symbols: SYMBOL_WORDS_EN,
   // Since 1.1.2 (E65): a moment of today or yesterday (`formatMoment`).
   today: 'today',
   yesterday: 'yesterday',
@@ -288,6 +323,21 @@ const FR: NexuiTexts = {
   searchClear: 'Effacer la recherche',
   searchCtrl: 'Ctrl',
   searchShortcut: '{key} {letter}',
+  symbolLabel: 'Symbole',
+  symbolSearch: 'Chercher un symbole, par exemple courses ou chien',
+  symbolNone: 'Aucun symbole trouvé.',
+  symbolWithout: 'Sans symbole',
+  colorLabel: 'Couleur',
+  colorNone: 'Sans couleur',
+  colorOwn: 'Couleur personnelle {hex}',
+  colorPick: 'Choisir une couleur',
+  colorCustom: 'Couleur personnelle',
+  colorHex: 'Couleur au format #rrggbb',
+  colorHexWrong: 'Indique la couleur au format #rrggbb : # et six caractères parmi 0–9 et a–f.',
+  symbolColorTitle: 'Symbole et couleur',
+  cancel: 'Annuler',
+  save: 'Enregistrer',
+  symbols: SYMBOL_WORDS_FR,
   // Since 1.1.2 (E65): a moment of today or yesterday (`formatMoment`).
   today: 'aujourd’hui',
   yesterday: 'hier',

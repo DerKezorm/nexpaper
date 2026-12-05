@@ -230,29 +230,9 @@
     "devices": {
       "ends_one": "Une connexion se termine d'elle-même après {{count}} jour sans utilisation.",
       "ends_other": "Une connexion se termine d'elle-même après {{count}} jours sans utilisation.",
-      "here": "cet appareil",
-      "meta": "{{where}} · dernière fois {{when}}",
-      "signOut": "Déconnecter",
-      "ended": "{{name}} est déconnecté.",
-      "endedAll": "Tous les autres appareils sont déconnectés.",
-      "everywhereElse": "Se déconnecter partout ailleurs"
+      "endedAll": "Tous les autres appareils sont déconnectés."
     },
     "justNow": "à l'instant",
-    "passkeys": {
-      "add": "Ajouter une clé d'accès",
-      "create": "Ajouter",
-      "how": "Le navigateur demandera votre empreinte, votre visage ou votre NIP. La clé d'accès reste sur l'appareil ou dans votre trousseau.",
-      "name": "Nom",
-      "meta": "ajoutée {{since}} · dernière utilisation {{used}}",
-      "never": "jamais",
-      "remove": "Retirer la clé d'accès {{name}}",
-      "removeTitle": "Retirer la clé d'accès {{name}} ?",
-      "removeText": "Personne n'entrera plus avec cette clé d'accès. Supprimez-la aussi sur l'appareil quand vous n'en avez plus besoin.",
-      "removeButton": "Retirer",
-      "removed": "Clé d'accès retirée.",
-      "added": "Clé d'accès ajoutée.",
-      "unavailable": "Les clés d'accès ne fonctionnent qu'en https (ou localhost) et dans les navigateurs qui les prennent en charge."
-    },
     "oidc": {
       "linkedTo": "Votre compte est lié à {{name}}.",
       "unlinkedFrom": "Délié de {{name}}.",
@@ -265,23 +245,9 @@
     "newSignInMailPush": "Aussi comme notification sur vos appareils."
   },
   "twofactor": {
-    "scan": "Scannez ce code avec l'application, ou saisissez-y la clé ci-dessous. Puis indiquez le code affiché par l'application, et votre mot de passe.",
     "qr": "Code QR pour l'application d'authentification",
-    "code": "Code de l'application",
-    "passwordHint": "Prouve que c'est bien vous au clavier.",
     "confirm": "Activer",
-    "codesLead": "Chaque code vous connecte une fois, quand le téléphone n'est pas à portée de main. Ils ne sont affichés que maintenant.",
-    "codesDownload": "Enregistrer dans un fichier",
-    "codesDone": "Je les ai",
-    "renew": "Nouveaux codes de récupération",
-    "renewText": "Les anciens codes de récupération cessent de fonctionner. Indiquez votre mot de passe pour en créer de nouveaux.",
-    "disable": "Désactiver",
-    "disableText": "Dès lors, le mot de passe seul vous connecte. Indiquez-le pour désactiver le second facteur.",
-    "lowCodes": "Il reste peu de codes de récupération. Créez-en de nouveaux tant que vous pouvez encore vous connecter.",
-    "scanNoPassword": "Scannez ce code avec l'application, ou saisissez-y la clé ci-dessous. Puis indiquez le code affiché par l'application.",
-    "required": "Il ne peut pas être désactivé : l'administrateur l'exige pour tout le monde.",
-    "codesLeft_one": "{{count}} code de récupération restant.",
-    "codesLeft_other": "{{count}} codes de récupération restants."
+    "codesDownload": "Enregistrer dans un fichier"
   },
   "invite": {
     "valid": "Valide pendant",
@@ -2050,11 +2016,6 @@
       "title": "Exclure l'appareil ?",
       "text": "« {{name}} » ne pourra plus accéder à nexpaper. Pour l'utiliser de nouveau, jumelez-le à nouveau.",
       "confirm": "Exclure l'appareil"
-    },
-    "session": {
-      "title": "Terminer la session ?",
-      "text": "Le navigateur de cette session est déconnecté et devra se reconnecter.",
-      "confirm": "Terminer la session"
     },
     "pushDevice": {
       "title": "Retirer l'appareil ?",

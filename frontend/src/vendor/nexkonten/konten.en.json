@@ -325,6 +325,27 @@
         "bad": "Public networks are entered as trusted ({{networks}}). Set {{variable}} to the address of your proxy, not to the whole internet."
       }
     },
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "totpCode": "Code from the app",
+    "totpConfirm": "Turn on",
+    "totpQr": "QR code for the authenticator app",
+    "totpPasswordHint": "Proves it is you at the keyboard.",
+    "totpRemoveText": "From then on the password alone signs you in. Enter it to turn the second factor off.",
+    "factorAtProvider": "You sign in through the provider; its second factor applies.",
+    "factorLast": "The last second factor stays: the operator requires one of everybody.",
+    "recoveryCodesTitle": "Your recovery codes",
+    "recoveryCodesLead": "Each code signs you in once, when the phone is not at hand. They are shown only now: copy them or save them as a file, and keep them apart from the phone.",
+    "recoveryCodesDownload": "Save as file",
+    "recoveryCodesDone": "I have them",
+    "recoveryCodesLow": "Few recovery codes left. Create new ones while you can still sign in.",
+    "recoveryCodesNewText": "The old recovery codes stop working. Enter your password to create new ones.",
+    "passkeyHow": "The browser will ask for your fingerprint, face or PIN. The passkey stays on the device or in your keychain.",
+    "passkeyRemoveText": "Nobody gets in with this passkey afterwards. Delete it on the device too when you no longer need it.",
+    "passkeyMeta": "added {{since}} · last used {{used}}",
+    "passkeyNever": "never",
+    "passkeyRemoveNamed": "Remove passkey {{name}}",
+    "passkeysUnavailable": "Passkeys work only over https (or localhost) and in browsers that know them.",
+    "passkeyOnDevice": "This device already holds a passkey for your account.",
+    "remainingAccessSeen": "Done"
   }
 }

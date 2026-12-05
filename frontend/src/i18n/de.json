@@ -230,29 +230,9 @@
     "devices": {
       "ends_one": "Eine Anmeldung läuft nach {{count}} Tag ohne Nutzung von selbst ab.",
       "ends_other": "Eine Anmeldung läuft nach {{count}} Tagen ohne Nutzung von selbst ab.",
-      "here": "dieses Gerät",
-      "meta": "{{where}} · zuletzt {{when}}",
-      "signOut": "Abmelden",
-      "ended": "{{name}} ist abgemeldet.",
-      "endedAll": "Alle anderen Geräte sind abgemeldet.",
-      "everywhereElse": "Überall sonst abmelden"
+      "endedAll": "Alle anderen Geräte sind abgemeldet."
     },
     "justNow": "gerade eben",
-    "passkeys": {
-      "add": "Passkey anlegen",
-      "create": "Anlegen",
-      "how": "Gleich fragt der Browser nach Fingerabdruck, Gesicht oder PIN. Der Passkey bleibt auf dem Gerät oder in deinem Schlüsselbund.",
-      "name": "Name",
-      "meta": "angelegt {{since}} · zuletzt {{used}}",
-      "never": "noch nie",
-      "remove": "Passkey {{name}} entfernen",
-      "removeTitle": "Passkey {{name}} entfernen?",
-      "removeText": "Mit diesem Passkey kommt danach niemand mehr herein. Lösche ihn auch auf dem Gerät, wenn du ihn nicht mehr brauchst.",
-      "removeButton": "Entfernen",
-      "removed": "Passkey entfernt.",
-      "added": "Passkey angelegt.",
-      "unavailable": "Passkeys gibt es nur über https (oder localhost) und in Browsern, die sie kennen."
-    },
     "oidc": {
       "linkedTo": "Dein Konto ist mit {{name}} verknüpft.",
       "unlinkedFrom": "Die Verknüpfung mit {{name}} ist gelöst.",
@@ -265,23 +245,9 @@
     "newSignInMailPush": "Auch als Mitteilung auf deinen Geräten."
   },
   "twofactor": {
-    "scan": "Scanne diesen Code mit der App oder tippe den Schlüssel darunter ein. Dann gib den Code ein, den die App zeigt, und dein Passwort.",
     "qr": "QR-Code für die Authenticator-App",
-    "code": "Code aus der App",
-    "passwordHint": "Zeigt, dass du selbst an der Tastatur sitzt.",
     "confirm": "Einschalten",
-    "codesLead": "Jeder Code meldet dich einmal an, wenn das Handy nicht zur Hand ist. Sie werden nur jetzt gezeigt.",
-    "codesDownload": "Als Datei speichern",
-    "codesDone": "Ich habe sie",
-    "renew": "Neue Wiederherstellungscodes",
-    "renewText": "Die alten Wiederherstellungscodes gelten dann nicht mehr. Gib dein Passwort ein, um neue zu erzeugen.",
-    "disable": "Ausschalten",
-    "disableText": "Danach meldet dich das Passwort allein an. Gib es ein, um den zweiten Faktor auszuschalten.",
-    "lowCodes": "Nur noch wenige Wiederherstellungscodes. Erzeuge neue, solange du dich noch anmelden kannst.",
-    "scanNoPassword": "Scanne diesen Code mit der App oder tippe den Schlüssel darunter ein. Dann gib den Code ein, den die App zeigt.",
-    "required": "Ausschalten geht nicht: Der Betreiber verlangt ihn für alle.",
-    "codesLeft_one": "Noch {{count}} Wiederherstellungscode.",
-    "codesLeft_other": "Noch {{count}} Wiederherstellungscodes."
+    "codesDownload": "Als Datei speichern"
   },
   "invite": {
     "valid": "Gültig für",
@@ -2050,11 +2016,6 @@
       "title": "Gerät sperren?",
       "text": "„{{name}}“ kommt danach nicht mehr in nexpaper. Wer es wieder nutzen will, koppelt es neu.",
       "confirm": "Gerät sperren"
-    },
-    "session": {
-      "title": "Sitzung beenden?",
-      "text": "Der Browser dieser Sitzung ist danach abgemeldet und muss sich neu anmelden.",
-      "confirm": "Sitzung beenden"
     },
     "pushDevice": {
       "title": "Gerät entfernen?",

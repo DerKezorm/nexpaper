@@ -36,3 +36,12 @@ export type { GeneralPart, NexuiLanguageCode, NexuiTexts, SharedAreaSlug } from 
 export { ICONS, iconOf } from './icons'
 export type { IconLike, IconName } from './icons'
 export type { BadgeTone, ButtonKind, ButtonSize, NoticeTone } from './styles'
+// Since 1.6.0: the symbol and the colour of a thing, the same in every app (from nexnotes and nextasks).
+export { SymbolMark, SymbolPicker } from './SymbolPicker'
+export { ColorField } from './ColorField'
+export type { ColorChoice } from './ColorField'
+export { SymbolColorDialog } from './SymbolColorDialog'
+export type { SymbolColor } from './SymbolColorDialog'
+export { DEFAULT_SYMBOL, SYMBOL_GROUPS, SYMBOLS, findSymbols, isSymbol, plainWords, symbolFromAppName, symbolIcon, symbolOf, symbolOrDefault } from './symbols'
+export type { SymbolEntry, SymbolGroup } from './symbols'
+export { RECENT_COLORS, RECENT_COLORS_KEY, contrast, forgetRecentColors, hexOf, inkOn, luminance, readRecentColors, readableColor, rememberColor, symbolColor, useRecentColors } from './colors'

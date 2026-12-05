@@ -192,10 +192,11 @@ describe('the areas of my account', () => {
     const security = box.querySelector<HTMLElement>('[data-card="security"]')!
     expect(security.querySelector('h2')!.textContent).toBe('Sicherheit')
     const parts = [...security.querySelectorAll('[data-testid]')].map((part) => part.getAttribute('data-testid'))
-    const order = ['password-row', 'second-factor', 'recovery-codes-part', 'passkeys-part', 'sessions-part', 'security-newSignInMail']
+    // Since konten 1.4.0 the boxes of the second factor, the codes, the passkeys and the devices are the module's.
+    const order = ['password-row', 'second-factor', 'recovery-part', 'passkeys', 'sessions', 'security-newSignInMail']
     expect(parts.filter((id) => order.includes(id!))).toEqual(order)
     expect(box.querySelector('[data-testid="password-row"]')!.textContent).toContain('Zuletzt geändert am 20.11.2026')
-    const card = box.querySelector<HTMLElement>('[data-testid="sessions-part"]')!
+    const card = box.querySelector<HTMLElement>('[data-testid="sessions"]')!
     expect(card.textContent).toContain('Angemeldete Geräte')
     const everywhere = button('Überall sonst abmelden', card)!
     expect([everywhere.dataset.kind, everywhere.dataset.icon]).toEqual(['danger', 'LogOut'])

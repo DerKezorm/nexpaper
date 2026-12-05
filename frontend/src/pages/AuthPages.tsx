@@ -21,9 +21,9 @@ import { KeepCodes, RecoveryCodes } from '../components/RecoveryCodes'
 import { ThemeSwitcher } from '../components/ThemeSwitcher'
 import i18n from '../i18n'
 import { errorText } from '../lib/errors'
-import { answerWithPasskey, passkeysAvailable } from '../lib/webauthn'
 import { safeNext, useAuth } from '../state/auth'
 import { fieldLabel, followUsername, newPasswordProblem, screenFields, SETUP_PAGE, setupNotes, type AccountField, type AccountScreen, type ButtonName } from '../vendor/nexkonten/konten'
+import { getPasskey, PasskeyStop, passkeysSupported } from '../vendor/nexkonten/webauthn'
 import { Field } from '../vendor/nexui'
 import { UpdateSetupRow } from '../vendor/nexupdates/UpdateSetupRow'
 import { Input } from './settings/ui'
@@ -187,8 +187,8 @@ function Remember({ on, onChange, days }: { on: boolean; onChange: (value: boole
 /** The browser said no to a passkey: cancelled, or none there. Anything else is the server's word. */
 function passkeyProblem(error: unknown): string {
   if (error instanceof ApiError) return error.code
-  if (error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'AbortError')) return 'passkey_cancelled'
-  if (error instanceof Error && error.message === 'cancelled') return 'passkey_cancelled'
+  // The browser's dialog closed (or ran out), as the module's `getPasskey` says (konten 1.4.0).
+  if (error instanceof PasskeyStop) return 'passkey_cancelled'
   return 'passkey_unsupported'
 }
 
@@ -220,7 +220,7 @@ export function LoginPage() {
   if (status === 'signedIn' && me && (me.session_stage === 'setup' || me.session_stage === 'codes')) return <SecondFactorSetup me={me} next={next} />
   if (status === 'signedIn') return <Navigate to={next} replace />
 
-  const passkeys = Boolean(methods?.passkeys) && passkeysAvailable()
+  const passkeys = Boolean(methods?.passkeys) && passkeysSupported()
 
   const signedIn = async () => {
     const account = await authApi.me()
@@ -263,7 +263,7 @@ export function LoginPage() {
     setProblem(null)
     try {
       const { options } = await passkeyApi.signInBegin()
-      const credential = await answerWithPasskey(options)
+      const credential = await getPasskey(options)
       await passkeyApi.signIn(credential, remember)
       await signedIn()
     } catch (error) {
