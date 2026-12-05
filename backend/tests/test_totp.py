@@ -397,19 +397,31 @@ def test_required_mode_lets_an_account_without_a_second_factor_only_enrol(
     assert anna.get("/api/v1/api-keys").status_code == 200
 
 
-def test_an_account_through_a_provider_only_is_not_sent_to_set_one_up_but_may_enrol_its_own(
-    client: TestClient, operator: Account, clock: Clock
-) -> None:
-    """With "Require a second factor" on, only password accounts are sent to set one up. An account
-    through a provider only (no password here) is not forced; its own second factor, if it makes one, is asked after a
-    provider whose entry does not check it (``tests/test_oidc_app.py``)."""
+def _provider_account(seed: str = "") -> TestClient:
+    """An account through a provider only (no password here), signed in a moment ago; with ``seed`` an authenticator
+    app it set up before konten 1.4.0."""
     with SessionLocal() as db:
         row = Account(name="idp-user", role="member", sign_in=SIGN_IN_OIDC, oidc_subject="sub-1", email="u@example.com")
         db.add(row)
         db.commit()
+        if seed:
+            from app.services.konten_store import KontenStore
+
+            KontenStore(db).set_totp(row.id, seed)
+            db.commit()
         token = start_session(db, row, "127.0.0.1", "tests")
     other = TestClient(app, base_url="http://testserver", headers={"X-Nexpaper-Client": "tab-idpuser0"})
     other.cookies.set(SESSION_COOKIE, token)
+    return other
+
+
+def test_an_account_through_a_provider_only_is_not_sent_to_set_one_up_and_sets_up_no_app(
+    client: TestClient, operator: Account, clock: Clock
+) -> None:
+    """With "Require a second factor" on, only password accounts are sent to set one up. An account through a provider
+    only (no password here) is not forced, and sets up no authenticator app at all: its provider keeps the second
+    factor (konten 1.4.0, the same in every app); neither begin nor confirm takes it, even with a setup waiting."""
+    other = _provider_account()
     enrol(client)
     assert client.put("/api/v1/settings", json={"two_factor_required": True}).status_code == 200
     assert other.get("/api/v1/api-keys").status_code == 200
@@ -417,34 +429,40 @@ def test_an_account_through_a_provider_only_is_not_sent_to_set_one_up_but_may_en
     assert me["second_factor_setup_required"] is False and me["second_factor_required"] is False
     # The switch of 1.0.1 is no setting any more: the entry of each provider says it (``oidc_store``).
     assert "oidc_second_factor_by_provider" not in client.get("/api/v1/settings").json()
-    # Such an account may still enrol one of its own, without a password: right after signing in through the provider.
     begun = other.post("/api/v1/auth/totp/begin")
-    assert begun.status_code == 200
-    confirmed = other.post("/api/v1/auth/totp/confirm", json={"code": current_code(begun.json()["secret"])})
-    assert confirmed.status_code == 200 and len(confirmed.json()["recovery_codes"]) == totp.RECOVERY_CODES
+    assert begun.status_code == 409 and begun.json()["detail"]["code"] == "oidc_account"
+    # A setup that waits from before (made around the route) is not finished either.
+    from app.services.konten_store import KontenStore
+    from app.vendor.nexkonten import factor
+
     with SessionLocal() as db:
-        assert db.scalar(select(Account.totp_secret_enc).where(Account.name == "idp-user")) != ""
+        row = db.scalar(select(Account).where(Account.name == "idp-user"))
+        held = factor.begin_totp(KontenStore(db), row.id, issuer=totp.ISSUER)
+        db.commit()
+    confirmed = other.post("/api/v1/auth/totp/confirm", json={"code": current_code(held.seed)})
+    assert confirmed.status_code == 409 and confirmed.json()["detail"]["code"] == "oidc_account"
+    with SessionLocal() as db:
+        assert not db.scalar(select(Account.totp_secret_enc).where(Account.name == "idp-user"))
 
 
-def test_an_account_from_a_provider_changes_its_factor_only_soon_after_signing_in(
+def test_an_account_from_a_provider_turns_off_an_app_from_before_only_soon_after_signing_in(
     client: TestClient, operator: Account, clock: Clock, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from datetime import timedelta
 
     from app import clock as app_clock
 
-    with SessionLocal() as db:
-        row = Account(name="idp-user", role="member", sign_in=SIGN_IN_OIDC, oidc_subject="sub-1", email="u@example.com")
-        db.add(row)
-        db.commit()
-        token = start_session(db, row, "127.0.0.1", "tests")
-    other = TestClient(app, base_url="http://testserver", headers={"X-Nexpaper-Client": "tab-idpuser0"})
-    other.cookies.set(SESSION_COOKIE, token)
-    later = app_clock.now() + timedelta(minutes=11)
+    other = _provider_account(RFC_SEED)
+    assert other.get("/api/v1/auth/me").json()["totp"] is True
+    real_now = app_clock.now
+    later = real_now() + timedelta(minutes=11)
     monkeypatch.setattr(app_clock, "now", lambda: later)
-    begun = other.post("/api/v1/auth/totp/begin")
-    stale = other.post("/api/v1/auth/totp/confirm", json={"code": current_code(begun.json()["secret"])})
+    stale = other.post("/api/v1/auth/totp/disable", json={"password": ""})
     assert stale.status_code == 403 and stale.json()["detail"]["code"] == "sign_in_again"
+    monkeypatch.setattr(app_clock, "now", real_now)
+    off = other.post("/api/v1/auth/totp/disable", json={"password": ""})
+    assert off.status_code == 200, off.text
+    assert off.json()["totp"] is False and off.json()["two_factor"] is False
 
 
 # --- Recovery codes are kept as keyed hashes ------------------------------------------------------------------

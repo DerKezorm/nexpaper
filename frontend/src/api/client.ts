@@ -265,7 +265,9 @@ export type ProfileChange = { display_name?: string; name?: string; email?: stri
 
 export type SessionStage = 'full' | 'setup' | 'codes'
 /** The first step went through and the account has a second factor: which kinds it may give. */
-export type SecondFactorWaiting = { second_factor: true; totp: boolean; passkey: boolean }
+/** After the password: which second step the account has. ``code: false`` only where the passkey is the second step and no
+ * recovery code is left (konten 1.4.0): then there is no field for a code. */
+export type SecondFactorWaiting = { second_factor: true; totp: boolean; passkey: boolean; code?: false }
 
 export type SetupState = { needs_setup: boolean; code_required: boolean; signed_in: boolean; version: string; min_password: number; factor_required?: boolean }
 /** A button on the sign-in and invitation page: one per active provider, in the order of the operator's list. */

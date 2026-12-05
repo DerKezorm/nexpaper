@@ -275,16 +275,15 @@ describe('the second factor (konten 1.4.0)', () => {
     expect(changed).toHaveBeenCalledTimes(1)
   })
 
-  // APP: where the server makes codes for a passkey alone (codesWithoutApp); else the box stays away without codes.
-  it('shows the codes of an account with a passkey only, and makes new ones where the server can', async () => {
-    show(<SecondFactorBoxes t={t} problem={problem} account={{ ...ACCOUNT, passkeys: 1, recoveryLeft: 0 }} calls={calls()} onChanged={() => undefined} />)
+  it('gives an account with a passkey only its codes too, and new ones', async () => {
+    show(<SecondFactorBoxes t={t} problem={problem} account={{ ...ACCOUNT, passkeys: 0, recoveryLeft: 0 }} calls={calls()} onChanged={() => undefined} />)
     await settle()
     expect(byTest('recovery-part')).toBeNull()
     act(() => root.unmount())
     root = createRoot(box)
 
     const own = calls()
-    show(<SecondFactorBoxes t={t} problem={problem} account={{ ...ACCOUNT, passkeys: 1, recoveryLeft: 9, codesWithoutApp: true }} calls={own} onChanged={() => undefined} />)
+    show(<SecondFactorBoxes t={t} problem={problem} account={{ ...ACCOUNT, passkeys: 1, recoveryLeft: 9 }} calls={own} onChanged={() => undefined} />)
     await settle()
     expect(byTest('recovery-part')?.textContent).toContain(t('account.recoveryLeft', { count: 9 }))
     await click(byTest('recovery-codes-new'))
@@ -309,19 +308,17 @@ describe('the second factor (konten 1.4.0)', () => {
     expect(byTest('totp-setup')).toBeNull()
   })
 
-  // APP: where the server sets up the app for an account without a password (totpWithoutPassword).
-  it('sets up the app for an account without a password where the server can, confirmed by a fresh sign-in', async () => {
+  it('lets an account without a password turn off an app it has from before, with a fresh sign-in', async () => {
     const own = calls()
-    show(<SecondFactorBoxes t={t} problem={problem} account={{ ...ACCOUNT, withPassword: false, totpWithoutPassword: true, passkeys: 0 }} calls={own} onChanged={() => undefined} />)
+    show(<SecondFactorBoxes t={t} problem={problem} account={{ ...ACCOUNT, withPassword: false, totp: true, recoveryLeft: 5 }} calls={own} onChanged={() => undefined} />)
     await settle()
-    await click(byTest('totp-setup'))
-    expect(byTest('own-password')).toBeNull()
-    expect(byTest('totp-enrolment')?.textContent).toContain(t('account.confirmFresh'))
-    await type('totp-code', '123456')
-    expect((byTest('totp-confirm') as HTMLButtonElement).disabled).toBe(false)
-    await click(byTest('totp-confirm'))
+    expect(byTest('second-factor')?.textContent).not.toContain(t('account.factorAtProvider'))
+    await click(byTest('totp-remove'))
+    const dialog = byTest('totp-remove-dialog') as HTMLElement
+    expect(dialog.textContent).toContain(t('account.confirmFresh'))
+    await click([...dialog.querySelectorAll('button')].find((entry) => entry.textContent?.trim() === t('account.totpRemove')))
     await settle()
-    expect(own.totpConfirm).toHaveBeenCalledWith('123456', '')
+    expect(own.totpDisable).toHaveBeenCalledWith('')
   })
 })
 

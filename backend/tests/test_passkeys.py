@@ -17,6 +17,7 @@ import pytest
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
+from sqlalchemy import select, update
 
 from app.db import SessionLocal
 from app.main import app
@@ -170,6 +171,67 @@ def test_a_passkey_of_an_account_with_required_second_factor_is_enough(client: T
     assert other.post("/api/v1/auth/login/totp", json={"code": "000000"}).json()["detail"]["code"] == "second_factor_expired"
 
 
+def _recovery_of(name: str) -> str:
+    with SessionLocal() as db:
+        return db.scalar(select(Account.totp_recovery).where(Account.name == name)) or ""
+
+
+def _drop_recovery(name: str) -> None:
+    with SessionLocal() as db:
+        db.execute(update(Account).where(Account.name == name).values(totp_recovery=""))
+        db.commit()
+
+
+def test_the_first_passkey_brings_codes_and_a_second_keeps_them(client: TestClient, operator: Account) -> None:
+    """Every second factor has recovery codes (konten 1.4.0): the first passkey brings them where the account has none,
+    a further one leaves the codes the account has."""
+    first = add_key(client, SoftKey(), "Laptop")
+    assert first.status_code == 201 and len(first.json()["recovery_codes"]) == 10
+    kept = _recovery_of("tester")
+    second = add_key(client, SoftKey(), "Phone")
+    assert second.status_code == 201 and second.json()["recovery_codes"] is None
+    assert _recovery_of("tester") == kept and second.json()["account"]["two_factor_recovery_left"] == 10
+    # Without codes left (all used), the next passkey brings new ones.
+    _drop_recovery("tester")
+    third = add_key(client, SoftKey(), "Tablet")
+    assert third.status_code == 201 and len(third.json()["recovery_codes"]) == 10
+
+
+def test_new_recovery_codes_with_a_passkey_alone_and_none_without_a_second_factor(
+    client: TestClient, operator: Account
+) -> None:
+    refused = client.post("/api/v1/auth/totp/recovery", json={"password": PASSWORD})
+    assert refused.status_code == 409 and refused.json()["detail"]["code"] == "totp_not_enabled"
+    old = add_key(client, SoftKey()).json()["recovery_codes"]
+    assert client.post("/api/v1/auth/totp/recovery", json={"password": WRONG}).status_code == 401
+    renewed = client.post("/api/v1/auth/totp/recovery", json={"password": PASSWORD})
+    assert renewed.status_code == 200, renewed.text
+    new = renewed.json()["recovery_codes"]
+    assert len(new) == 10 and not set(new) & set(old)
+    assert renewed.json()["account"]["two_factor_recovery_left"] == 10 and renewed.json()["account"]["totp"] is False
+
+
+def test_a_passkey_account_gives_a_recovery_code_at_sign_in_while_it_has_one(
+    client: TestClient, operator: Account
+) -> None:
+    """After the password, an account whose second step is a passkey gets the code field while recovery codes are left
+    (no ``code`` in the answer) and the code step takes one; without any left the answer says ``code: false``."""
+    codes = add_key(client, SoftKey()).json()["recovery_codes"]
+    require_second_factor()
+    other = browser()
+    first = other.post("/api/v1/auth/login", json={"name": "tester", "password": PASSWORD})
+    assert first.json()["second_factor"] is True and first.json()["passkey"] is True and "code" not in first.json()
+    signed = other.post("/api/v1/auth/login/totp", json={"code": codes[0]})
+    assert signed.status_code == 200, signed.text
+    assert signed.json()["session_stage"] == "full" and signed.json()["two_factor_recovery_left"] == 9
+    _drop_recovery("tester")
+    late = browser("203.0.113.6")
+    none_left = late.post("/api/v1/auth/login", json={"name": "tester", "password": PASSWORD})
+    assert none_left.json()["second_factor"] is True and none_left.json()["code"] is False
+    refused = late.post("/api/v1/auth/login/totp", json={"code": codes[1]})
+    assert refused.status_code == 401 and refused.json()["detail"]["code"] == "second_factor_expired"
+
+
 @pytest.mark.parametrize(
     ("origin", "rp_id"),
     [("https://evil.example.net", RP_ID), (ORIGIN, "evil.example.net"), ("http://paper.example.com", RP_ID)],
@@ -288,6 +350,8 @@ def test_removing_needs_the_password_and_the_last_factor_stays_where_one_is_requ
     gone = client.post(f"/api/v1/auth/passkeys/{uid}/remove", json={"password": PASSWORD})
     assert gone.status_code == 200 and gone.json()["two_factor"] is False
     assert gone.json()["two_factor_recovery_left"] == 0
+    # The module's ``passkeys.remove``: with the last second factor the recovery codes go too (konten 1.4.0).
+    assert _recovery_of("tester") == ""
     assert passkey_sign_in(browser(), key)[0].status_code == 401
 
 

@@ -90,6 +90,7 @@
       "hint": "Six digits. Or one of your recovery codes.",
       "back": "Start over with the password",
       "textPasskey": "Sign in with your passkey, or give a recovery code.",
+      "textPasskeyOnly": "Sign in with your passkey.",
       "recoveryLabel": "Recovery code"
     },
     "invite": {

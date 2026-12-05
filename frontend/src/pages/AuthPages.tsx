@@ -202,7 +202,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   // Back from the provider with a second factor to give: the code step at once.
   const [step, setStep] = useState<'password' | 'code'>(params.get('step') === 'code' ? 'code' : 'password')
-  const [waiting, setWaiting] = useState<{ totp: boolean; passkey: boolean }>({ totp: true, passkey: false })
+  const [waiting, setWaiting] = useState<{ totp: boolean; passkey: boolean; code: boolean }>({ totp: true, passkey: false, code: true })
   const [code, setCode] = useState('')
   const [remember, setRemember] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -240,7 +240,7 @@ export function LoginPage() {
         if ('second_factor' in answer) {
           setPassword('')
           setCode('')
-          setWaiting({ totp: answer.totp, passkey: answer.passkey })
+          setWaiting({ totp: answer.totp, passkey: answer.passkey, code: answer.code !== false })
           setStep('code')
           return
         }
@@ -282,7 +282,7 @@ export function LoginPage() {
   if (step === 'code') {
     const onlyPasskey = !waiting.totp && waiting.passkey
     return (
-      <AuthFrame title={t('auth.code.title')} text={onlyPasskey ? t('auth.code.textPasskey') : t('auth.code.text')}>
+      <AuthFrame title={t('auth.code.title')} text={!waiting.code ? t('auth.code.textPasskeyOnly') : onlyPasskey ? t('auth.code.textPasskey') : t('auth.code.text')}>
         <form
           className="space-y-4"
           onSubmit={(event) => {
@@ -291,16 +291,19 @@ export function LoginPage() {
           }}
         >
           <Problem code={problem} />
-          <Input
-            label={onlyPasskey ? t('auth.code.recoveryLabel') : t('auth.code.label')}
-            value={code}
-            onChange={setCode}
-            autoComplete="one-time-code"
-            autoFocus
-            hint={onlyPasskey ? undefined : t('auth.code.hint')}
-          />
+          {/* A passkey account with recovery codes left may give one; without any the passkey is the only way on. */}
+          {waiting.code && (
+            <Input
+              label={onlyPasskey ? t('auth.code.recoveryLabel') : t('auth.code.label')}
+              value={code}
+              onChange={setCode}
+              autoComplete="one-time-code"
+              autoFocus
+              hint={onlyPasskey ? undefined : t('auth.code.hint')}
+            />
+          )}
           <Remember on={remember} onChange={setRemember} days={methods?.session_days} />
-          <Primary name="signIn" busy={busy}>{t('auth.login.submit')}</Primary>
+          {waiting.code && <Primary name="signIn" busy={busy}>{t('auth.login.submit')}</Primary>}
           {waiting.passkey && passkeys && passkeyButton}
           <button
             type="button"

@@ -101,14 +101,10 @@ export interface SecurityAccount {
   app: string
   /** The username, for that file too. */
   name: string
-  /** Signed in with a password; an account without one confirms a step with a fresh sign-in at the provider
-   * (``confirmLine(false)``). */
+  /** Signed in with a password. An account without one (only at its provider) sets up no authenticator app here: its
+   * provider keeps the second factor (``account.factorAtProvider``, E70); other steps it confirms with a fresh sign-in
+   * at the provider (``confirmLine(false)``): new codes, a passkey, turning off an app it has from before. */
   withPassword: boolean
-  /** The server sets up the authenticator app for an account without a password too, confirmed by a fresh sign-in
-   * (nexdiary, nexpaper, nexmail). Without, such an account reads that its provider keeps the second factor. */
-  totpWithoutPassword?: boolean
-  /** The server makes new recovery codes without the authenticator app too (a passkey is a second factor). */
-  codesWithoutApp?: boolean
   /** The authenticator app is set up. */
   totp: boolean
   /** ``factor.state``: none, required, active, passkey. */
@@ -116,8 +112,8 @@ export interface SecurityAccount {
   recoveryLeft: number
   /** The operator requires a second factor of everybody: the last one stays. */
   factorRequired?: boolean
-  /** How many passkeys the account has (a second factor too). */
-  passkeys?: number
+  /** How many passkeys the account has (a second factor too: it has recovery codes, new ones whenever asked). */
+  passkeys: number
   /** The operator allows passkeys (``passkeys_allowed``). */
   passkeysAllowed?: boolean
   /** ``passkeys.can_add``: the server can add one here (a public https address, or the page on localhost). */
@@ -263,8 +259,8 @@ export function RecoveryCodesShown({ t, account, codes, onDone }: { t: Translate
  * The second factor (authenticator app) and the recovery codes, the two parts ``secondFactor`` and ``recoveryCodes``
  * of ``PAGES.security``. ``codes``/``onCodes``: where the page shows codes made elsewhere too (a first passkey), it
  * holds them and hands them in; else the box keeps its own. Where a step made codes, ``onChanged`` runs only after
- * "I have them" (loading the account again may build the page anew and lose them). An account without a password
- * sets up the app where the server can (``totpWithoutPassword``), confirmed by a fresh sign-in at the provider.
+ * "I have them" (loading the account again may build the page anew and lose them). An account without a password sets
+ * up no app (its provider keeps the second factor); one it has from before it may turn off with a fresh sign-in.
  */
 export function SecondFactorBoxes({
   t,
@@ -298,7 +294,7 @@ export function SecondFactorBoxes({
   const waiting = calls.totpWaiting
 
   useEffect(() => {
-    if (totp || !waiting || !(withPassword || account.totpWithoutPassword)) return
+    if (totp || !waiting || !withPassword) return
     let live = true
     waiting().then(
       (held) => {
@@ -309,19 +305,18 @@ export function SecondFactorBoxes({
     return () => {
       live = false
     }
-  }, [totp, waiting, withPassword, account.totpWithoutPassword])
+  }, [totp, waiting, withPassword])
 
   const factor = pagePart('secondFactor')
   const recovery = pagePart('recoveryCodes')
   const stateKey = (turnedOn && !account.totp ? 'active' : (account.factorState ?? (totp ? 'active' : 'none'))) as keyof typeof SECOND_FACTOR_STATE
   const state = SECOND_FACTOR_STATE[stateKey] ?? SECOND_FACTOR_STATE.none
   // The last factor stays while the operator requires one.
-  const last = Boolean(account.factorRequired) && (account.passkeys ?? 0) === 0
+  const last = Boolean(account.factorRequired) && account.passkeys === 0
   const left = account.recoveryLeft
   const needsPassword = withPassword && !password
-  const canTotp = withPassword || Boolean(account.totpWithoutPassword)
-  // New codes with the app, or where the server makes them for a passkey too (nexdiary, nexpaper).
-  const canRenew = totp || (Boolean(account.codesWithoutApp) && (account.passkeys ?? 0) > 0)
+  // Every second factor has recovery codes: the app, a passkey (E70).
+  const canRenew = totp || account.passkeys > 0
   const withCodes = canRenew || left > 0 || Boolean(codes)
 
   const close = () => {
@@ -356,16 +351,16 @@ export function SecondFactorBoxes({
         hint={t(factor.hint)}
         testId="second-factor"
         actions={
-          canTotp && !enrolment && !codes ? (
+          !enrolment && !codes ? (
             totp ? (
               !last && <AccountButton t={t} name="account.totpRemove" testId="totp-remove" onClick={() => setAsking('disable')} />
             ) : (
-              <AccountButton t={t} name="account.totpSetup" testId="totp-setup" disabled={busy} onClick={() => void act(async () => setEnrolment(await calls.totpBegin()))} />
+              withPassword && <AccountButton t={t} name="account.totpSetup" testId="totp-setup" disabled={busy} onClick={() => void act(async () => setEnrolment(await calls.totpBegin()))} />
             )
           ) : undefined
         }
       >
-        {!canTotp ? (
+        {!withPassword && !totp ? (
           <p className="m-0 text-sm text-[var(--nexui-text-muted)]">{t('account.factorAtProvider')}</p>
         ) : enrolment ? (
           <form

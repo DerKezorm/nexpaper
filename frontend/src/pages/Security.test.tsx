@@ -166,6 +166,19 @@ describe('signing in', () => {
     expect(field('Wiederherstellungscode')).toBeTruthy()
     expect(button('Mit Passkey anmelden')).toBeTruthy()
   })
+
+  it('asks a passkey account without recovery codes left for the passkey only (code: false)', async () => {
+    passkeysInTheBrowser(true)
+    answers['POST /api/v1/auth/login'] = { second_factor: true, totp: false, passkey: true, code: false }
+    await show(<LoginPage />)
+    await type(field('Benutzername oder E-Mail'), 'jule')
+    await type(field('Passwort'), 'a long enough password')
+    await submit(box.querySelector('form'))
+    expect(box.textContent).toContain('Melde dich mit deinem Passkey an.')
+    expect(box.textContent).not.toContain('Wiederherstellungscode')
+    expect(box.querySelector('input:not([type="checkbox"])')).toBeNull()
+    expect(button('Mit Passkey anmelden')).toBeTruthy()
+  })
 })
 
 describe('the second factor right after the password', () => {

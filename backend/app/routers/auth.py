@@ -495,8 +495,13 @@ def park(request: Request, response: Response, db: DbSession, account: AccountRo
         path="/api/v1/auth",
     )
     logger.info("First step passed, second factor waiting name=%s", account.name)
-    return {"second_factor": True, "totp": bool(account.totp_secret_enc),
-            "passkey": totp.passkey_count(db, account.id) > 0}
+    answer: dict[str, Any] = {"second_factor": True, "totp": bool(account.totp_secret_enc),
+                              "passkey": totp.passkey_count(db, account.id) > 0}
+    if not account.totp_secret_enc and not totp.load_recovery(account.totp_recovery):
+        # No app and no recovery code left: the passkey is the second step, there is no code to ask (``code: false``,
+        # konten 1.4.0, the same in every app). With codes left the code step takes one.
+        answer["code"] = False
+    return answer
 
 
 @router.post("/auth/login", summary="Sign in with username or email and password")

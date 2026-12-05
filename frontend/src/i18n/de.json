@@ -90,6 +90,7 @@
       "hint": "Sechs Ziffern. Oder einer deiner Wiederherstellungscodes.",
       "back": "Mit dem Passwort neu anfangen",
       "textPasskey": "Melde dich mit deinem Passkey an oder gib einen Wiederherstellungscode ein.",
+      "textPasskeyOnly": "Melde dich mit deinem Passkey an.",
       "recoveryLabel": "Wiederherstellungscode"
     },
     "invite": {

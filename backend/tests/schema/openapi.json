@@ -16522,7 +16522,7 @@
     },
     "/api/v1/auth/totp/disable": {
       "post": {
-        "description": "Through the shared module only (``factor.disable_totp``): the password counts at its brake, a required factor\nstays (``second_factor_required``), a setup that waits ends too.",
+        "description": "Through the shared module only (``factor.disable_totp``): the password counts at its brake, a required factor\nstays (``second_factor_required``), a setup that waits ends too. An account without a password that has an app from\nbefore turns it off after a fresh sign-in at its provider (it sets none up, konten 1.4.0).",
         "operationId": "disable_api_v1_auth_totp_disable_post",
         "requestBody": {
           "content": {
@@ -16571,6 +16571,7 @@
     },
     "/api/v1/auth/totp/recovery": {
       "post": {
+        "description": "With any second factor, a passkey alone too (``factor.new_codes``, konten 1.4.0): confirmed with the password,\nan account without one by a fresh sign-in at its provider.",
         "operationId": "new_recovery_codes_api_v1_auth_totp_recovery_post",
         "requestBody": {
           "content": {

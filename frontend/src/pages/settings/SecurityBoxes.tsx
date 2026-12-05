@@ -45,11 +45,8 @@ export function securityAccount(me: Me): SecurityAccount {
   return {
     app: 'nexpaper',
     name: me.name,
+    // An account without a password sets up no authenticator app (its provider keeps the second factor, konten 1.4.0).
     withPassword: me.sign_in === 'password',
-    // An account without a password sets up the app too, confirmed by a fresh sign-in at its provider
-    // (`routers/totp.py`, `actor_confirmed`); new codes go with a passkey alone (`totp.has_second_factor`).
-    totpWithoutPassword: true,
-    codesWithoutApp: true,
     totp: me.totp,
     factorState: me.factor_state,
     recoveryLeft: me.two_factor_recovery_left,

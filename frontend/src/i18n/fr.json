@@ -90,6 +90,7 @@
       "hint": "Six chiffres. Ou l'un de vos codes de récupération.",
       "back": "Recommencer avec le mot de passe",
       "textPasskey": "Connectez-vous avec votre clé d'accès, ou saisissez un code de récupération.",
+      "textPasskeyOnly": "Connectez-vous avec votre clé d'accès.",
       "recoveryLabel": "Code de récupération"
     },
     "invite": {

@@ -36,8 +36,10 @@ from ..models import Account as AccountRow
 from ..security import SESSION_COOKIE, brake, hash_token
 from ..services import accounts, passkeys, settings_service, totp
 from ..services.konten_store import KontenStore
+from ..vendor import nexkonten
 from ..vendor.nexkonten import factor
-from .auth import PENDING_COOKIE, account_view, browser_mark, secure_cookie, sign_in
+from ..vendor.nexkonten import passkeys as konten_passkeys
+from .auth import PENDING_COOKIE, account_view, browser_mark, fail, secure_cookie, sign_in
 
 logger = logging.getLogger("nexpaper.auth")
 
@@ -155,13 +157,20 @@ def remove(uid: Uid, payload: PasswordIn, request: Request, account: BrowserAcco
         raise error("not_found", "No such passkey.", 404)
     if len(keys) == 1 and not row.totp_secret_enc:
         _last_factor_guard(db, row)
-    gone = passkeys.remove(db, row.id, uid)
-    if gone is None:
+    name = next(key.name for key in keys if key.uid == uid)
+    try:
+        # The module's: with the last second factor the recovery codes go too (konten 1.4.0).
+        gone = konten_passkeys.remove(KontenStore(db), row.id, uid, actor_confirmed=True)
+    except nexkonten.AccountError as exc:
+        db.rollback()
+        if exc.code == "factor_required":
+            raise error("second_factor_required", "The operator requires a second factor; it cannot be turned "
+                        "off.", 409) from exc
+        raise fail(exc) from exc
+    if not gone:
         raise error("not_found", "No such passkey.", 404)
-    if not totp.has_second_factor(db, row):
-        row.totp_recovery = ""
-        db.commit()
-    logger.info("Passkey removed name=%s passkey=%s", row.name, gone.name)
+    db.refresh(row)
+    logger.info("Passkey removed name=%s passkey=%s", row.name, name)
     return account_view(row)
 
 

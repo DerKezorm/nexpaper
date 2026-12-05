@@ -387,15 +387,6 @@ def finish_sign_in(db: Session, token: str | None, credential: dict[str, Any]) -
 # --- Keeping ---------------------------------------------------------------------------------------------------------
 
 
-def remove(db: Session, account_id: int, uid: str) -> Passkey | None:
-    row = db.scalar(select(Passkey).where(Passkey.uid == uid, Passkey.user_id == account_id))
-    if row is None:
-        return None
-    db.delete(row)
-    db.commit()
-    return row
-
-
 def remove_all(db: Session, account_id: int) -> int:
     rows = listing(db, account_id)
     for row in rows:

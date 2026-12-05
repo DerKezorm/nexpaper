@@ -334,13 +334,16 @@ def finish_sign_in(store: AppStore, token: str, credential: dict[str, Any], wher
 def remove(
     store: AppStore, account_id: AccountId, uid: str, *, password: str = "", actor_confirmed: bool = False
 ) -> bool:
-    """The owner removes one of their passkeys (not the last factor where one is required)."""
+    """The owner removes one of their passkeys (not the last factor where one is required). Since 1.4.0: with the last
+    second factor the recovery codes go too, as ``factor.disable_totp`` does; the next first factor brings new ones."""
     account = common.account_or_404(store, account_id)
     factor.confirmed(store, account, password, actor_confirmed, without_password=True)
     required = store.factor_required() and not factor.switched_off()
     if required and not store.totp_seed(account.id) and len(store.passkeys_of(account.id)) <= 1:
         raise AccountError("factor_required", "A second factor is required here; set up another one first.", 409)
     removed = store.remove_passkey(account.id, uid)
+    if removed and not store.totp_seed(account.id) and not store.passkeys_of(account.id):
+        store.set_recovery(account.id, [])
     store.commit()
     return removed
 
