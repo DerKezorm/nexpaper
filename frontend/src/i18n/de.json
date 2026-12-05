@@ -229,8 +229,7 @@
     },
     "devices": {
       "ends_one": "Eine Anmeldung läuft nach {{count}} Tag ohne Nutzung von selbst ab.",
-      "ends_other": "Eine Anmeldung läuft nach {{count}} Tagen ohne Nutzung von selbst ab.",
-      "endedAll": "Alle anderen Geräte sind abgemeldet."
+      "ends_other": "Eine Anmeldung läuft nach {{count}} Tagen ohne Nutzung von selbst ab."
     },
     "justNow": "gerade eben",
     "oidc": {
@@ -2041,11 +2040,6 @@
       "title": "Verbindung zu Paperless vergessen?",
       "text": "Adresse und Zugangsschlüssel werden gelöscht. Schon übernommene Dokumente bleiben. Für einen weiteren Import trägst du beides neu ein.",
       "confirm": "Verbindung vergessen"
-    },
-    "logoutOthers": {
-      "title": "Überall sonst abmelden?",
-      "text": "Alle anderen Browser sind danach abgemeldet und müssen sich neu anmelden. Gekoppelte Geräte bleiben.",
-      "confirm": "Überall sonst abmelden"
     },
     "mailAddress": {
       "title": "Mailadresse entfernen?",

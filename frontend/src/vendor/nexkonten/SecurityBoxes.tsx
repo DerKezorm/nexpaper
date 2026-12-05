@@ -8,16 +8,18 @@
  *   new ones. Codes are shown once, to copy or save as a file. While the operator requires a second factor, the last
  *   one cannot be turned off (``factorRequired``, ``passkeys``).
  * - ``PasskeysBox``: the own passkeys with when they were added and last used; "Add a passkey" in ONE window (name,
- *   prefilled from the device, and the current password, or the line that a fresh sign-in at the provider confirms),
+ *   prefilled from the device, and the password, or the line that a fresh sign-in at the provider confirms),
  *   then the browser asks; removing with the password. Where the server cannot add one, ``PasskeyAddition`` says what
  *   is missing; where the browser cannot, a line says so. A first passkey that brings recovery codes shows them.
- * - ``SessionsBox``: "Signed-in devices", this browser marked, each signed out alone, "Sign out everywhere else".
+ * - ``SessionsBox``: "Signed-in devices" with symbol, time and address, this browser marked, each signed out alone,
+ *   "Sign out everywhere else" asked once more; room for rows of the app's own.
  * - ``RemainingAccess``: after a password set through a link, what still has access, "Disconnect all".
  * - ``SecondFactorOffNotice``: the emergency switch ``<APP>_SECOND_FACTOR_OFF`` is down.
  *
- * The app hands in its calls (``SecurityCalls``: its routes stay its own), its error words (``problem``) and what to do
- * after a change (``onChanged``: load the account again). Copied unchanged into frontend/src/vendor/nexkonten/ by
- * bauplaene/konten/tools/sync.py; changed only there.
+ * The app hands in its calls (``SecurityCalls``: its routes stay its own), its error words (``problem``), where it
+ * wants them its own dates (``when``, ``day``) and what to do after a change (``onChanged``: load the account again;
+ * after codes only once they are put away). Needs the ui kit 1.6.0 or later (``useNexuiTexts().cancel``).
+ * Copied unchanged into frontend/src/vendor/nexkonten/ by bauplaene/konten/tools/sync.py; changed only there.
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
@@ -53,9 +55,13 @@ export interface SessionRow {
   label: string
   /** A paired app (iPhone, iPad, Mac) rather than a browser. */
   device?: boolean
+  /** A browser on a phone (``device_kind``/the user agent): the phone symbol too. */
+  phone?: boolean
   current?: boolean
   created_at: string
   last_seen_at?: string | null
+  /** Where it signed in from (the network address), shown after the time. */
+  address?: string | null
 }
 
 export interface AccessRow {
@@ -79,7 +85,8 @@ export interface SecurityCalls {
   passkeys: () => Promise<PasskeyRow[]>
   /** ``passkeys.begin_register``: the options for the browser and, where the app keeps one, the token of the step. */
   passkeyBegin: (password: string) => Promise<{ options: unknown; token?: string }>
-  passkeyFinish: (step: { token?: string }, credential: Record<string, unknown>, name: string) => Promise<MadeCodes | unknown>
+  /** ``password``: the same as for ``passkeyBegin``, for an app that checks it only when the passkey is made (nexpaper). */
+  passkeyFinish: (step: { token?: string }, credential: Record<string, unknown>, name: string, password: string) => Promise<MadeCodes | unknown>
   passkeyRemove: (uid: string, password: string) => Promise<unknown>
   sessions: () => Promise<SessionRow[]>
   endSession: (uid: string) => Promise<unknown>
@@ -94,8 +101,14 @@ export interface SecurityAccount {
   app: string
   /** The username, for that file too. */
   name: string
-  /** Signed in with a password; an account without one confirms with a fresh sign-in at the provider. */
+  /** Signed in with a password; an account without one confirms a step with a fresh sign-in at the provider
+   * (``confirmLine(false)``). */
   withPassword: boolean
+  /** The server sets up the authenticator app for an account without a password too, confirmed by a fresh sign-in
+   * (nexdiary, nexpaper, nexmail). Without, such an account reads that its provider keeps the second factor. */
+  totpWithoutPassword?: boolean
+  /** The server makes new recovery codes without the authenticator app too (a passkey is a second factor). */
+  codesWithoutApp?: boolean
   /** The authenticator app is set up. */
   totp: boolean
   /** ``factor.state``: none, required, active, passkey. */
@@ -118,6 +131,20 @@ interface Common {
   problem: (error: unknown) => string
   /** Dates in this language; without, the kit's. */
   language?: string
+  /** The app's own way to write a moment and a day (nextasks counts in the account's time zone, E14/E65); without,
+   * the kit's ``formatMoment``/``formatDay`` in ``language``. */
+  when?: (iso: string) => string
+  day?: (iso: string) => string
+}
+
+/** ``when``/``day`` of the app, else the kit's in the language. */
+function useDates({ language, when, day }: Pick<Common, 'language' | 'when' | 'day'>) {
+  const kitLanguage = useNexuiLanguage()
+  const lang = language ?? kitLanguage
+  return {
+    moment: when ?? ((iso: string) => formatMoment(iso, lang)),
+    date: day ?? ((iso: string) => formatDay(iso, lang)),
+  }
 }
 
 /** A part of the page Security (``PAGES.security``): its title and hint. */
@@ -156,6 +183,34 @@ export function OwnPassword({ t, withPassword, value, onChange, hint }: { t: Tra
   )
 }
 
+/** Copies text; over http (no ``navigator.clipboard`` outside a secure context) through a hidden field and
+ * ``execCommand('copy')``, as browsers still allow it there. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard && window.isSecureContext !== false) {
+      await navigator.clipboard.writeText(text)
+      return true
+    }
+  } catch {
+    // fall through to the old way
+  }
+  const field = document.createElement('textarea')
+  field.value = text
+  field.setAttribute('readonly', '')
+  field.style.position = 'fixed'
+  field.style.opacity = '0'
+  document.body.appendChild(field)
+  field.select()
+  let done: boolean
+  try {
+    done = document.execCommand('copy')
+  } catch {
+    done = false
+  }
+  field.remove()
+  return done
+}
+
 function saveText(fileName: string, text: string) {
   const url = URL.createObjectURL(new Blob([text + '\n'], { type: 'text/plain' }))
   const link = document.createElement('a')
@@ -188,10 +243,7 @@ export function RecoveryCodesShown({ t, account, codes, onDone }: { t: Translate
           name="copy"
           testId="recovery-codes-copy"
           onClick={() => {
-            void navigator.clipboard?.writeText(text).then(
-              () => setCopied(true),
-              () => undefined,
-            )
+            void copyText(text).then(setCopied)
           }}
         >
           {copied ? kit.copied : kit.copy}
@@ -210,7 +262,9 @@ export function RecoveryCodesShown({ t, account, codes, onDone }: { t: Translate
 /**
  * The second factor (authenticator app) and the recovery codes, the two parts ``secondFactor`` and ``recoveryCodes``
  * of ``PAGES.security``. ``codes``/``onCodes``: where the page shows codes made elsewhere too (a first passkey), it
- * holds them and hands them in; else the box keeps its own.
+ * holds them and hands them in; else the box keeps its own. Where a step made codes, ``onChanged`` runs only after
+ * "I have them" (loading the account again may build the page anew and lose them). An account without a password
+ * sets up the app where the server can (``totpWithoutPassword``), confirmed by a fresh sign-in at the provider.
  */
 export function SecondFactorBoxes({
   t,
@@ -237,11 +291,14 @@ export function SecondFactorBoxes({
   const [trouble, setTrouble] = useState<string | null>(null)
   const codes = onCodes ? (heldCodes ?? null) : ownCodes
   const showCodes = (made: string[] | null) => (onCodes ? onCodes(made) : setOwnCodes(made))
-  const { withPassword, totp } = account
+  const [turnedOn, setTurnedOn] = useState(false)
+  const { withPassword } = account
+  // On from the first code on, also while the codes wait for "I have them" and the account is not loaded again.
+  const totp = account.totp || turnedOn
   const waiting = calls.totpWaiting
 
   useEffect(() => {
-    if (!withPassword || totp || !waiting) return
+    if (totp || !waiting || !(withPassword || account.totpWithoutPassword)) return
     let live = true
     waiting().then(
       (held) => {
@@ -252,15 +309,20 @@ export function SecondFactorBoxes({
     return () => {
       live = false
     }
-  }, [withPassword, totp, waiting])
+  }, [totp, waiting, withPassword, account.totpWithoutPassword])
 
   const factor = pagePart('secondFactor')
   const recovery = pagePart('recoveryCodes')
-  const stateKey = (account.factorState ?? (totp ? 'active' : 'none')) as keyof typeof SECOND_FACTOR_STATE
+  const stateKey = (turnedOn && !account.totp ? 'active' : (account.factorState ?? (totp ? 'active' : 'none'))) as keyof typeof SECOND_FACTOR_STATE
   const state = SECOND_FACTOR_STATE[stateKey] ?? SECOND_FACTOR_STATE.none
   // The last factor stays while the operator requires one.
   const last = Boolean(account.factorRequired) && (account.passkeys ?? 0) === 0
   const left = account.recoveryLeft
+  const needsPassword = withPassword && !password
+  const canTotp = withPassword || Boolean(account.totpWithoutPassword)
+  // New codes with the app, or where the server makes them for a passkey too (nexdiary, nexpaper).
+  const canRenew = totp || (Boolean(account.codesWithoutApp) && (account.passkeys ?? 0) > 0)
+  const withCodes = canRenew || left > 0 || Boolean(codes)
 
   const close = () => {
     setEnrolment(null)
@@ -294,7 +356,7 @@ export function SecondFactorBoxes({
         hint={t(factor.hint)}
         testId="second-factor"
         actions={
-          withPassword && !enrolment && !codes ? (
+          canTotp && !enrolment && !codes ? (
             totp ? (
               !last && <AccountButton t={t} name="account.totpRemove" testId="totp-remove" onClick={() => setAsking('disable')} />
             ) : (
@@ -303,7 +365,7 @@ export function SecondFactorBoxes({
           ) : undefined
         }
       >
-        {!withPassword ? (
+        {!canTotp ? (
           <p className="m-0 text-sm text-[var(--nexui-text-muted)]">{t('account.factorAtProvider')}</p>
         ) : enrolment ? (
           <form
@@ -314,8 +376,9 @@ export function SecondFactorBoxes({
               void act(async () => {
                 const made = await calls.totpConfirm(digits.trim(), password)
                 close()
+                setTurnedOn(true)
                 if (made.recovery_codes && made.recovery_codes.length > 0) showCodes(made.recovery_codes)
-                await onChanged()
+                else await onChanged()
               })
             }}
           >
@@ -328,13 +391,13 @@ export function SecondFactorBoxes({
               {enrolment.secret.replace(/(.{4})/g, '$1 ').trim()}
             </code>
             <Field label={t('account.totpCode')} value={digits} onChange={(event) => setDigits(event.target.value)} autoComplete="one-time-code" inputMode="numeric" autoFocus mono data-testid="totp-code" />
-            <OwnPassword t={t} withPassword value={password} onChange={setPassword} hint={t('account.totpPasswordHint')} />
+            <OwnPassword t={t} withPassword={withPassword} value={password} onChange={setPassword} hint={t('account.totpPasswordHint')} />
             {trouble && <Notice tone="danger">{trouble}</Notice>}
             <div className="flex flex-wrap gap-2">
               <AccountButton t={t} name="cancel" onClick={close}>
                 {kit.cancel}
               </AccountButton>
-              <AccountButton t={t} name="confirm" type="submit" testId="totp-confirm" disabled={busy || digits.trim().length !== CODE_DIGITS || !password}>
+              <AccountButton t={t} name="confirm" type="submit" testId="totp-confirm" disabled={busy || digits.trim().length !== CODE_DIGITS || needsPassword}>
                 {t('account.totpConfirm')}
               </AccountButton>
             </div>
@@ -355,28 +418,29 @@ export function SecondFactorBoxes({
           closeLabel={kit.close}
           busy={busy}
           error={trouble}
-          confirmDisabled={!password}
+          confirmDisabled={needsPassword}
           onCancel={close}
           onConfirm={() =>
             void act(async () => {
               await calls.totpDisable(password)
               close()
+              setTurnedOn(false)
               await onChanged()
             })
           }
           testId="totp-remove-dialog"
         >
-          <OwnPassword t={t} withPassword value={password} onChange={setPassword} />
+          <OwnPassword t={t} withPassword={withPassword} value={password} onChange={setPassword} />
         </ConfirmDialog>
       )}
 
-      {withPassword && (totp || codes) && (
+      {withCodes && (
         <Box
           title={t(recovery.title)}
           badge={!codes && <Badge tone={left < LOW_RECOVERY_CODES ? 'warn' : 'off'}>{t('account.recoveryLeft', { count: left })}</Badge>}
           hint={t(recovery.hint)}
           testId="recovery-part"
-          actions={!codes && <AccountButton t={t} name="account.recoveryCodesNew" testId="recovery-codes-new" onClick={() => setAsking('renew')} />}
+          actions={!codes && canRenew && <AccountButton t={t} name="account.recoveryCodesNew" testId="recovery-codes-new" onClick={() => setAsking('renew')} />}
         >
           {codes ? (
             <RecoveryCodesShown
@@ -389,7 +453,7 @@ export function SecondFactorBoxes({
               }}
             />
           ) : (
-            totp && left < LOW_RECOVERY_CODES && <Notice tone="warn">{t('account.recoveryCodesLow')}</Notice>
+            canRenew && left < LOW_RECOVERY_CODES && <Notice tone="warn">{t('account.recoveryCodesLow')}</Notice>
           )}
         </Box>
       )}
@@ -402,7 +466,7 @@ export function SecondFactorBoxes({
           closeLabel={kit.close}
           busy={busy}
           error={trouble}
-          confirmDisabled={!password}
+          confirmDisabled={needsPassword}
           onCancel={close}
           onConfirm={() =>
             void act(async () => {
@@ -413,7 +477,7 @@ export function SecondFactorBoxes({
           }
           testId="recovery-codes-dialog"
         >
-          <OwnPassword t={t} withPassword value={password} onChange={setPassword} />
+          <OwnPassword t={t} withPassword={withPassword} value={password} onChange={setPassword} />
         </ConfirmDialog>
       )}
     </>
@@ -429,6 +493,8 @@ export function PasskeysBox({
   t,
   problem,
   language,
+  when,
+  day,
   account,
   calls,
   onChanged,
@@ -443,8 +509,7 @@ export function PasskeysBox({
   signInHref?: string
 }) {
   const kit = useNexuiTexts()
-  const kitLanguage = useNexuiLanguage()
-  const lang = language ?? kitLanguage
+  const dates = useDates({ language, when, day })
   const [keys, setKeys] = useState<PasskeyRow[] | null>(null)
   const [asking, setAsking] = useState<{ kind: 'add' } | { kind: 'remove'; key: PasskeyRow } | null>(null)
   const [password, setPassword] = useState('')
@@ -492,11 +557,15 @@ export function PasskeysBox({
           }
           throw error
         }
-        const made = (await calls.passkeyFinish(step, credential, label.trim())) as MadeCodes | null
+        const made = (await calls.passkeyFinish(step, credential, label.trim(), password)) as MadeCodes | null
         const fresh = made && Array.isArray(made.recovery_codes) && made.recovery_codes.length > 0 ? made.recovery_codes : null
         if (fresh) {
+          // The account is loaded again after "I have them" (where the page holds the codes: by SecondFactorBoxes).
           if (onCodes) onCodes(fresh)
           else setCodes(fresh)
+          close()
+          load()
+          return
         }
       } else {
         await calls.passkeyRemove(asking.key.uid, password)
@@ -534,8 +603,8 @@ export function PasskeysBox({
               icon="Fingerprint"
               name={key.name || t(part.title)}
               detail={t('account.passkeyMeta', {
-                since: formatDay(key.created_at, lang),
-                used: key.last_used_at ? formatMoment(key.last_used_at, lang) : t('account.passkeyNever'),
+                since: dates.date(key.created_at),
+                used: key.last_used_at ? dates.moment(key.last_used_at) : t('account.passkeyNever'),
               })}
               action={
                 !lastKey && (
@@ -553,7 +622,17 @@ export function PasskeysBox({
         </p>
       )}
       {!serverCan && addition}
-      {codes && <RecoveryCodesShown t={t} account={account} codes={codes} onDone={() => setCodes(null)} />}
+      {codes && (
+        <RecoveryCodesShown
+          t={t}
+          account={account}
+          codes={codes}
+          onDone={() => {
+            setCodes(null)
+            void onChanged()
+          }}
+        />
+      )}
       {asking && (
         <ConfirmDialog
           title={adding ? t('account.passkeyAdd') : t('account.passkeyRemove')}
@@ -577,56 +656,107 @@ export function PasskeysBox({
 }
 
 /** "Signed-in devices" (``PAGES.security`` part ``sessions``): browsers and paired devices, this browser marked, each
- * signed out alone; under them what "Sign out everywhere else" ends and what stays, and the button. */
-export function SessionsBox({ t, problem, language, calls, onEverywhere, busy = false }: Common & { calls: SecurityCalls; onEverywhere: () => Promise<unknown>; busy?: boolean }) {
-  const kitLanguage = useNexuiLanguage()
-  const lang = language ?? kitLanguage
+ * signed out alone with when it was last seen and from where; under them what "Sign out everywhere else" ends and what
+ * stays, and the button, asked once more and grey while this browser is the only one. ``children``: rows or lines of
+ * the app's own below the list (nexdiary's devices of the family). */
+export function SessionsBox({
+  t,
+  problem,
+  language,
+  when,
+  day,
+  calls,
+  onEverywhere,
+  busy = false,
+  children,
+}: Common & { calls: SecurityCalls; onEverywhere: () => Promise<unknown>; busy?: boolean; children?: ReactNode }) {
+  const kit = useNexuiTexts()
+  const dates = useDates({ language, when, day })
   const [rows, setRows] = useState<SessionRow[] | null>(null)
   const [trouble, setTrouble] = useState<string | null>(null)
+  const [asking, setAsking] = useState(false)
+  const [ending, setEnding] = useState(false)
   const list = calls.sessions
   const load = useCallback(() => {
     list().then(setRows, () => setRows([]))
   }, [list])
   useEffect(load, [load])
   if (rows === null) return null
+  const others = rows.some((row) => !row.current)
+  const everywhere = async () => {
+    setEnding(true)
+    setTrouble(null)
+    try {
+      await onEverywhere()
+      setAsking(false)
+      load()
+    } catch (error) {
+      setTrouble(problem(error))
+    } finally {
+      setEnding(false)
+    }
+  }
   return (
     <Box
       title={t('account.sessions')}
       hint={t('account.signOutEverywhereHint')}
       testId="sessions"
-      actions={<AccountButton t={t} name="account.signOutEverywhere" disabled={busy} testId="sign-out-everywhere" onClick={() => void onEverywhere().then(load)} />}
+      actions={<AccountButton t={t} name="account.signOutEverywhere" disabled={busy || ending || !others} testId="sign-out-everywhere" onClick={() => setAsking(true)} />}
     >
       <Rows label={t('account.sessions')}>
-        {rows.map((row) => (
-          <Row
-            key={row.uid}
-            icon={row.device ? 'Smartphone' : 'Monitor'}
-            name={<span title={row.label}>{row.device ? `${t('account.sessionDevice')}: ${row.label}` : row.label || t('account.sessions')}</span>}
-            badge={row.current ? <Badge tone="on">{t('account.sessionThis')}</Badge> : undefined}
-            detail={row.current ? undefined : formatMoment(row.last_seen_at ?? row.created_at, lang)}
-            action={
-              !row.current && (
-                <AccountButton
-                  t={t}
-                  name="account.sessionSignOut"
-                  testId="session-sign-out"
-                  onClick={() => {
-                    setTrouble(null)
-                    calls.endSession(row.uid).then(load, (error: unknown) => setTrouble(problem(error)))
-                  }}
-                />
-              )
-            }
-          />
-        ))}
+        {rows.map((row) => {
+          const seen = row.current ? null : dates.moment(row.last_seen_at ?? row.created_at)
+          const detail = [seen, row.address].filter(Boolean).join(' · ')
+          return (
+            <Row
+              key={row.uid}
+              icon={row.device || row.phone ? 'Smartphone' : 'Monitor'}
+              name={<span title={row.label}>{row.device ? `${t('account.sessionDevice')}: ${row.label}` : row.label || t('account.sessions')}</span>}
+              badge={row.current ? <Badge tone="on">{t('account.sessionThis')}</Badge> : undefined}
+              detail={detail || undefined}
+              action={
+                !row.current && (
+                  <AccountButton
+                    t={t}
+                    name="account.sessionSignOut"
+                    testId="session-sign-out"
+                    onClick={() => {
+                      setTrouble(null)
+                      calls.endSession(row.uid).then(load, (error: unknown) => setTrouble(problem(error)))
+                    }}
+                  />
+                )
+              }
+            />
+          )
+        })}
       </Rows>
-      {trouble && <Notice tone="danger">{trouble}</Notice>}
+      {children}
+      {trouble && !asking && <Notice tone="danger">{trouble}</Notice>}
+      {asking && (
+        <ConfirmDialog
+          title={t('account.signOutEverywhere')}
+          text={t('account.signOutEverywhereText')}
+          confirm={confirmOf(t, 'account.signOutEverywhere')}
+          cancel={kit.cancel}
+          closeLabel={kit.close}
+          busy={ending}
+          error={trouble}
+          onCancel={() => {
+            setAsking(false)
+            setTrouble(null)
+          }}
+          onConfirm={() => void everywhere()}
+          testId="sign-out-everywhere-dialog"
+        />
+      )}
     </Box>
   )
 }
 
-/** After a password set through a link: what still has access, "Disconnect all", or put the list away. */
-export function RemainingAccess({ t, problem, calls, onDone }: Common & { calls: SecurityCalls; onDone: () => void }) {
+/** After a password set through a link: what still has access, "Disconnect all", or put the list away. With nothing
+ * left that has access, the line that the operator made the link, where it is so (``byOperator``); else nothing. */
+export function RemainingAccess({ t, problem, calls, onDone, byOperator = false }: Common & { calls: SecurityCalls; onDone: () => void; byOperator?: boolean }) {
   const [entries, setEntries] = useState<AccessRow[] | null>(null)
   const [trouble, setTrouble] = useState<string | null>(null)
   const list = calls.access
@@ -634,6 +764,7 @@ export function RemainingAccess({ t, problem, calls, onDone }: Common & { calls:
     list().then(setEntries, () => setEntries([]))
   }, [list])
   if (entries === null) return null
+  if (entries.length === 0 && !byOperator) return null
   const finish = (call: () => Promise<unknown>) => {
     setTrouble(null)
     call().then(onDone, (error: unknown) => setTrouble(problem(error)))

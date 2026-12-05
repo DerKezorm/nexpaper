@@ -187,6 +187,11 @@ describe('the areas of my account', () => {
 
   it("lay out Security as the shared account module's parts in its order, and sign out everywhere else after a question", async () => {
     auth.me = { ...baseMe, password_changed_at: '2026-11-20T08:00:00Z' }
+    // Another browser: with this one alone the button stays grey (konten 1.4.0).
+    answers['GET /api/v1/auth/sessions'] = [
+      { id: 'a'.repeat(32), device: 'Firefox unter Windows', created_at: '2026-12-05T08:00:00Z', last_seen_at: null, here: true },
+      { id: 'b'.repeat(32), device: 'Safari unter iPhone', created_at: '2026-12-04T08:00:00Z', last_seen_at: null, here: false },
+    ]
     await show('/settings/security')
     // One card "Sicherheit" (konten 1.1.0, as nexnotes), the module's parts (PAGES.security) as its boxes in its order.
     const security = box.querySelector<HTMLElement>('[data-card="security"]')!

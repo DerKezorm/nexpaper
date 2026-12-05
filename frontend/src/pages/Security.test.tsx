@@ -238,8 +238,23 @@ describe('the own account, Security', () => {
     expect(box.textContent).not.toContain('Bei einer neuen Anmeldung Bescheid geben')
   })
 
-  it('asks before signing out everywhere else, then says it', async () => {
-    answers['GET /api/v1/auth/sessions'] = []
+  it('shows a phone with its symbol and the network after the time', async () => {
+    answers['GET /api/v1/auth/sessions'] = [
+      { id: 'a'.repeat(32), device: 'Firefox unter Windows', phone: false, network: 'Netz 203.0.113.0/24', created_at: new Date(NOW).toISOString(), last_seen_at: new Date(NOW).toISOString(), here: true },
+      { id: 'b'.repeat(32), device: 'Safari unter iPhone', phone: true, network: 'eigenes Netz 192.168.1.0/24', created_at: new Date(NOW).toISOString(), last_seen_at: new Date(NOW - 2 * 3600_000).toISOString(), here: false },
+    ]
+    await show(<SessionsBox />, '/settings/security')
+    const rows = [...box.querySelectorAll('[data-testid="sessions"] li')]
+    expect(rows[1].textContent).toContain('eigenes Netz 192.168.1.0/24')
+    expect(rows[1].innerHTML).toContain('smartphone')
+    expect(rows[0].innerHTML).not.toContain('smartphone')
+  })
+
+  it('asks before signing out everywhere else (the module\'s question)', async () => {
+    answers['GET /api/v1/auth/sessions'] = [
+      { id: 'a'.repeat(32), device: 'Firefox unter Windows', created_at: new Date(NOW).toISOString(), last_seen_at: null, here: true },
+      { id: 'b'.repeat(32), device: 'Safari unter iPhone', created_at: new Date(NOW).toISOString(), last_seen_at: null, here: false },
+    ]
     answers['POST /api/v1/auth/logout-all'] = 204
     await show(<SessionsBox />, '/settings/security')
     await click(box.querySelector<HTMLElement>('[data-testid="sign-out-everywhere"]')!)

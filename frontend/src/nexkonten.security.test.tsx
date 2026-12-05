@@ -2,7 +2,8 @@
 // @vitest-environment jsdom
 /**
  * Since 1.4.0: the module's boxes of "Sign-in and security" (``SecurityBoxes.tsx``) in the app: the second factor with
- * its codes, the passkeys (one window: name and current password, then the browser), the signed-in devices. Copied
+ * its codes, the passkeys (one window: name and password, then the browser), the signed-in devices, what still has
+ * access. Copied
  * once by bauplaene/konten/tools/sync.py to ``frontend/src/nexkonten.security.test.tsx``; then the app's file. Fill in
  * the places marked APP. The calls are stand-ins; the app's own calls are its business (its API tests).
  */
@@ -11,7 +12,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { NexuiLanguage } from './vendor/nexui'
-import { PasskeysBox, SecondFactorBoxes, SessionsBox, type SecurityAccount, type SecurityCalls } from './vendor/nexkonten/SecurityBoxes'
+import { PasskeysBox, RemainingAccess, SecondFactorBoxes, SessionsBox, type SecurityAccount, type SecurityCalls } from './vendor/nexkonten/SecurityBoxes'
 import type { Translate } from './vendor/nexkonten/SignInPage'
 import { kontenVariables } from './vendor/nexkonten/konten'
 import french from './vendor/nexkonten/konten.fr.json'
@@ -132,7 +133,7 @@ function calls(change: Partial<SecurityCalls> = {}): SecurityCalls {
     passkeyRemove: vi.fn(async () => undefined),
     sessions: vi.fn(async () => [
       { uid: 's1', label: 'Firefox auf Linux', current: true, created_at: '2026-12-05T08:00:00Z' },
-      { uid: 's2', label: 'iPhone', device: true, created_at: '2026-12-04T08:00:00Z', last_seen_at: '2026-12-05T07:00:00Z' },
+      { uid: 's2', label: 'Safari auf dem iPhone', phone: true, created_at: '2026-12-04T08:00:00Z', last_seen_at: '2026-12-05T07:00:00Z', address: '192.0.2.7' },
     ]),
     endSession: vi.fn(async () => undefined),
     access: vi.fn(async () => []),
@@ -178,7 +179,7 @@ describe('the passkeys (konten 1.4.0)', () => {
     await settle()
     expect(own.passkeyBegin).toHaveBeenCalledWith('geheim-und-lang')
     expect(create).toHaveBeenCalledTimes(1)
-    expect(own.passkeyFinish).toHaveBeenCalledWith({ options: OPTIONS, token: 'step' }, expect.objectContaining({ id: 'cred', type: 'public-key' }), 'Laptop')
+    expect(own.passkeyFinish).toHaveBeenCalledWith({ options: OPTIONS, token: 'step' }, expect.objectContaining({ id: 'cred', type: 'public-key' }), 'Laptop', 'geheim-und-lang')
     expect(byTest('passkey-add-dialog')).toBeNull()
     expect(changed).toHaveBeenCalled()
   })
@@ -211,15 +212,26 @@ describe('the passkeys (konten 1.4.0)', () => {
     expect(byTest('passkey-add-dialog')?.textContent).toContain(t('account.confirmFresh'))
   })
 
-  it('shows the codes a first passkey brings', async () => {
+  it('shows the codes a first passkey brings, and loads the account again only after "I have them"', async () => {
     const own = calls({ passkeys: vi.fn(async () => []), passkeyFinish: vi.fn(async () => ({ recovery_codes: ['ggggg-hhhhh'] })) })
-    show(<PasskeysBox t={t} problem={problem} account={{ ...ACCOUNT, passkeys: 0 }} calls={own} onChanged={() => undefined} />)
+    const changed = vi.fn()
+    show(<PasskeysBox t={t} problem={problem} account={{ ...ACCOUNT, passkeys: 0 }} calls={own} onChanged={changed} />)
     await settle()
     await click(button(t('account.passkeyAdd')))
     await type('own-password', 'geheim-und-lang')
     await click([...(byTest('passkey-add-dialog') as HTMLElement).querySelectorAll('button')].find((entry) => entry.textContent?.trim() === t('account.passkeyAdd')))
     await settle()
     expect(byTest('recovery-codes')?.textContent).toContain('ggggg-hhhhh')
+    expect(changed).not.toHaveBeenCalled()
+    await click(byTest('recovery-codes-done'))
+    expect(byTest('recovery-codes')).toBeNull()
+    expect(changed).toHaveBeenCalledTimes(1)
+  })
+
+  it("writes the dates the app's way where it hands one in", async () => {
+    show(<PasskeysBox t={t} problem={problem} account={ACCOUNT} calls={calls()} onChanged={() => undefined} day={() => 'am Tag X'} when={() => 'um Zeit Y'} />)
+    await settle()
+    expect(byTest('passkeys')?.textContent).toContain('am Tag X')
   })
 
   it('keeps the only passkey while the operator requires a second factor and there is no app', async () => {
@@ -243,9 +255,10 @@ describe('the passkeys (konten 1.4.0)', () => {
 })
 
 describe('the second factor (konten 1.4.0)', () => {
-  it('sets up the app: code and password, then the codes once', async () => {
+  it('sets up the app: code and password, then the codes once, and loads the account again only after "I have them"', async () => {
     const own = calls()
-    show(<SecondFactorBoxes t={t} problem={problem} account={ACCOUNT} calls={own} onChanged={() => undefined} />)
+    const changed = vi.fn()
+    show(<SecondFactorBoxes t={t} problem={problem} account={ACCOUNT} calls={own} onChanged={changed} />)
     await settle()
     expect(byTest('second-factor-state')?.textContent).toBe(t('account.stateOff'))
     await click(byTest('totp-setup'))
@@ -256,6 +269,30 @@ describe('the second factor (konten 1.4.0)', () => {
     await settle()
     expect(own.totpConfirm).toHaveBeenCalledWith('123456', 'geheim-und-lang')
     expect(byTest('recovery-codes')?.textContent).toContain('aaaaa-bbbbb')
+    expect(byTest('second-factor-state')?.textContent).toBe(t('account.stateOn'))
+    expect(changed).not.toHaveBeenCalled()
+    await click(byTest('recovery-codes-done'))
+    expect(changed).toHaveBeenCalledTimes(1)
+  })
+
+  // APP: where the server makes codes for a passkey alone (codesWithoutApp); else the box stays away without codes.
+  it('shows the codes of an account with a passkey only, and makes new ones where the server can', async () => {
+    show(<SecondFactorBoxes t={t} problem={problem} account={{ ...ACCOUNT, passkeys: 1, recoveryLeft: 0 }} calls={calls()} onChanged={() => undefined} />)
+    await settle()
+    expect(byTest('recovery-part')).toBeNull()
+    act(() => root.unmount())
+    root = createRoot(box)
+
+    const own = calls()
+    show(<SecondFactorBoxes t={t} problem={problem} account={{ ...ACCOUNT, passkeys: 1, recoveryLeft: 9, codesWithoutApp: true }} calls={own} onChanged={() => undefined} />)
+    await settle()
+    expect(byTest('recovery-part')?.textContent).toContain(t('account.recoveryLeft', { count: 9 }))
+    await click(byTest('recovery-codes-new'))
+    await type('own-password', 'geheim-und-lang')
+    await click([...(byTest('recovery-codes-dialog') as HTMLElement).querySelectorAll('button')].find((entry) => entry.textContent?.trim() === t('account.recoveryCodesNew')))
+    await settle()
+    expect(own.recoveryCodes).toHaveBeenCalledWith('geheim-und-lang')
+    expect(byTest('recovery-codes')?.textContent).toContain('eeeee-fffff')
   })
 
   it('keeps the last factor while the operator requires one', async () => {
@@ -271,6 +308,21 @@ describe('the second factor (konten 1.4.0)', () => {
     expect(byTest('second-factor')?.textContent).toContain(t('account.factorAtProvider'))
     expect(byTest('totp-setup')).toBeNull()
   })
+
+  // APP: where the server sets up the app for an account without a password (totpWithoutPassword).
+  it('sets up the app for an account without a password where the server can, confirmed by a fresh sign-in', async () => {
+    const own = calls()
+    show(<SecondFactorBoxes t={t} problem={problem} account={{ ...ACCOUNT, withPassword: false, totpWithoutPassword: true, passkeys: 0 }} calls={own} onChanged={() => undefined} />)
+    await settle()
+    await click(byTest('totp-setup'))
+    expect(byTest('own-password')).toBeNull()
+    expect(byTest('totp-enrolment')?.textContent).toContain(t('account.confirmFresh'))
+    await type('totp-code', '123456')
+    expect((byTest('totp-confirm') as HTMLButtonElement).disabled).toBe(false)
+    await click(byTest('totp-confirm'))
+    await settle()
+    expect(own.totpConfirm).toHaveBeenCalledWith('123456', '')
+  })
 })
 
 describe('the signed-in devices (konten 1.4.0)', () => {
@@ -280,8 +332,44 @@ describe('the signed-in devices (konten 1.4.0)', () => {
     await settle()
     expect(byTest('sessions')?.textContent).toContain(t('account.sessionThis'))
     expect(document.querySelectorAll('[data-testid="session-sign-out"]').length).toBe(1)
+    expect(byTest('sessions')?.textContent).toContain('192.0.2.7')
     await click(byTest('session-sign-out'))
     expect(own.endSession).toHaveBeenCalledWith('s2')
+  })
+
+  it('asks before "Sign out everywhere else", and keeps the button grey while this browser is the only one', async () => {
+    const everywhere = vi.fn(async () => undefined)
+    show(<SessionsBox t={t} problem={problem} calls={calls()} onEverywhere={everywhere} when={() => 'um Zeit Y'} />)
+    await settle()
+    expect(byTest('sessions')?.textContent).toContain('um Zeit Y')
+    await click(byTest('sign-out-everywhere'))
+    expect(everywhere).not.toHaveBeenCalled()
+    const dialog = byTest('sign-out-everywhere-dialog') as HTMLElement
+    expect(dialog.textContent).toContain(t('account.signOutEverywhereText'))
+    await click([...dialog.querySelectorAll('button')].find((entry) => entry.textContent?.trim() === t('account.signOutEverywhere')))
+    await settle()
+    expect(everywhere).toHaveBeenCalledTimes(1)
+    expect(byTest('sign-out-everywhere-dialog')).toBeNull()
+
+    act(() => root.unmount())
+    root = createRoot(box)
+    show(<SessionsBox t={t} problem={problem} calls={calls({ sessions: vi.fn(async () => [{ uid: 's1', label: 'Firefox', current: true, created_at: '2026-12-05T08:00:00Z' }]) })} onEverywhere={everywhere} />)
+    await settle()
+    expect((byTest('sign-out-everywhere') as HTMLButtonElement).disabled).toBe(true)
+  })
+})
+
+describe('what still has access (konten 1.4.0)', () => {
+  it('says nothing with nothing left, and the operator\'s link only where it is so', async () => {
+    show(<RemainingAccess t={t} problem={problem} calls={calls()} onDone={() => undefined} />)
+    await settle()
+    expect(byTest('remaining-access')).toBeNull()
+
+    act(() => root.unmount())
+    root = createRoot(box)
+    show(<RemainingAccess t={t} problem={problem} calls={calls()} onDone={() => undefined} byOperator />)
+    await settle()
+    expect(byTest('remaining-access')?.textContent).toContain(t('account.resetByOperator'))
   })
 })
 
@@ -291,6 +379,7 @@ describe('the words of the boxes (konten 1.4.0)', () => {
       'account.totpCode', 'account.totpConfirm', 'account.totpQr', 'account.totpPasswordHint', 'account.totpRemoveText', 'account.factorAtProvider', 'account.factorLast',
       'account.recoveryCodesTitle', 'account.recoveryCodesLead', 'account.recoveryCodesDownload', 'account.recoveryCodesDone', 'account.recoveryCodesLow', 'account.recoveryCodesNewText',
       'account.passkeyHow', 'account.passkeyRemoveText', 'account.passkeyNever', 'account.passkeysUnavailable', 'account.passkeyOnDevice', 'account.remainingAccessSeen',
+      'account.signOutEverywhereText',
     ]
     for (const words of [german, english, french]) {
       const say = translator(words)

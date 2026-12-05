@@ -98,6 +98,7 @@
     "sessionSignOut": "Abmelden",
     "signOutEverywhere": "Überall sonst abmelden",
     "signOutEverywhereHint": "Meldet alle anderen Browser und gekoppelten Geräte ab. API-Schlüssel, Passkeys und Zugänge anderer Programme bleiben.",
+    "signOutEverywhereText": "Alle anderen Browser und gekoppelten Geräte werden abgemeldet und müssen sich neu anmelden. Dieser Browser bleibt angemeldet.",
     "newSignInMail": "Mail bei neuer Anmeldung",
     "newSignInMailHint": "Wenn sich jemand aus einem Browser anmeldet, den {{app}} noch nicht kennt.",
     "picture": "Profilbild",

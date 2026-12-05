@@ -98,6 +98,7 @@
     "sessionSignOut": "Sign out",
     "signOutEverywhere": "Sign out everywhere else",
     "signOutEverywhereHint": "Signs out every other browser and paired device. API keys, passkeys and access of other programs stay.",
+    "signOutEverywhereText": "All other browsers and paired devices are signed out and have to sign in again. This browser stays signed in.",
     "newSignInMail": "Mail me about a new sign-in",
     "newSignInMailHint": "When somebody signs in from a browser {{app}} does not know yet.",
     "picture": "Profile picture",

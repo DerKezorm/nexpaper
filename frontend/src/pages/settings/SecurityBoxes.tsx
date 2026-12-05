@@ -46,6 +46,10 @@ export function securityAccount(me: Me): SecurityAccount {
     app: 'nexpaper',
     name: me.name,
     withPassword: me.sign_in === 'password',
+    // An account without a password sets up the app too, confirmed by a fresh sign-in at its provider
+    // (`routers/totp.py`, `actor_confirmed`); new codes go with a passkey alone (`totp.has_second_factor`).
+    totpWithoutPassword: true,
+    codesWithoutApp: true,
     totp: me.totp,
     factorState: me.factor_state,
     recoveryLeft: me.two_factor_recovery_left,
@@ -66,10 +70,8 @@ export function problemText(error: unknown): string {
 export function SecurityArea({ me }: { me: Me }) {
   const { t } = useTranslation()
   const { refresh } = useAuth()
-  // The codes a first passkey brings are shown once in the box of the recovery codes (an account with a password; one
-  // without sees them in the box of the passkeys).
+  // The codes a first passkey brings are shown once in the box of the recovery codes.
   const [codes, setCodes] = useState<string[] | null>(null)
-  const onCodes = me.sign_in === 'password' ? setCodes : undefined
   const restricted = Boolean(me.second_factor_setup_required)
   const shown = (name: string): boolean => {
     if (name === 'secondFactor' || name === 'passkeys') return true
@@ -82,7 +84,9 @@ export function SecurityArea({ me }: { me: Me }) {
   return (
     <>
       <SecondFactorOffNotice t={t} on={me.second_factor_off} />
-      {!restricted && me.new_password_origin && <RemainingAccess t={t} problem={problemText} calls={securityCalls} onDone={() => void refresh()} />}
+      {!restricted && me.new_password_origin && (
+        <RemainingAccess t={t} problem={problemText} calls={securityCalls} onDone={() => void refresh()} byOperator={me.new_password_origin === 'operator'} />
+      )}
       <Card id="security" icon="ShieldCheck" title={t(PAGES.security.title)}>
         {restricted && <Notice tone="warn">{t('me.setupFirst')}</Notice>}
         {SECURITY_PARTS.filter(shown).map((name) => {
@@ -90,9 +94,9 @@ export function SecurityArea({ me }: { me: Me }) {
             case 'password':
               return <PasswordBox key={name} changedAt={me.password_changed_at ?? null} />
             case 'secondFactor':
-              return <SecondFactor key={name} me={me} codes={onCodes ? codes : undefined} onCodes={onCodes} />
+              return <SecondFactor key={name} me={me} codes={codes} onCodes={setCodes} />
             case 'passkeys':
-              return <PasskeysBox key={name} me={me} onCodes={onCodes} />
+              return <PasskeysBox key={name} me={me} onCodes={setCodes} />
             case 'sessions':
               return <SessionsBox key={name} />
             case 'newSignInMail':
@@ -177,13 +181,12 @@ export function PasskeysBox({ me, onCodes }: { me: Me; onCodes?: (codes: string[
   return <ModulePasskeysBox t={t} problem={problemText} language={i18n.language} account={securityAccount(me)} calls={securityCalls} onChanged={refresh} onCodes={onCodes} signInHref="/settings/sign-in" />
 }
 
-/** The module's part "sessions": the browsers where the account is signed in (this one marked), sign out one, and
- * "sign out everywhere else" after a question. The paired devices and apps stand under Connections, "Geräte". How long
- * a sign-in lasts without use (NEXPAPER_SESSION_DAYS) comes under it, once the server said it. */
+/** The module's part "sessions": the browsers where the account is signed in (this one marked, a phone with its symbol,
+ * the network it signed in from), sign out one, and "sign out everywhere else" after the module's question. The paired
+ * devices and apps stand under Connections, "Geräte". How long a sign-in lasts without use (NEXPAPER_SESSION_DAYS)
+ * comes under the list, once the server said it. */
 export function SessionsBox() {
   const { t, i18n } = useTranslation()
-  const action = useAction()
-  const { ask, dialog } = useAsk()
   const [days, setDays] = useState<number | null>(null)
   useEffect(() => {
     let alive = true
@@ -192,31 +195,14 @@ export function SessionsBox() {
       alive = false
     }
   }, [])
-  const everywhere = () =>
-    new Promise<void>((resolve) =>
-      ask({
-        title: t('confirm.logoutOthers.title'),
-        text: t('confirm.logoutOthers.text'),
-        confirm: t('confirm.logoutOthers.confirm'),
-        icon: 'LogOut',
-        run: async () => {
-          await authApi.logoutOthers()
-          resolve()
-          void action.run(async () => undefined, t('me.devices.endedAll'))
-        },
-      }),
-    )
   return (
-    <>
-      <ModuleSessionsBox t={t} problem={problemText} language={i18n.language} calls={securityCalls} onEverywhere={everywhere} busy={action.busy} />
+    <ModuleSessionsBox t={t} problem={problemText} language={i18n.language} calls={securityCalls} onEverywhere={authApi.logoutOthers}>
       {days !== null && days > 0 && (
         <p className="m-0 text-xs text-[var(--nexui-text-muted)]" data-testid="session-days">
           {t('me.devices.ends', { count: days })}
         </p>
       )}
-      <Outcome problem={action.problem} done={action.done} values={action.values} />
-      {dialog}
-    </>
+    </ModuleSessionsBox>
   )
 }
 

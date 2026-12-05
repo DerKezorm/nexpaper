@@ -229,8 +229,7 @@
     },
     "devices": {
       "ends_one": "A sign-in ends by itself after {{count}} day without use.",
-      "ends_other": "A sign-in ends by itself after {{count}} days without use.",
-      "endedAll": "Every other device is signed out."
+      "ends_other": "A sign-in ends by itself after {{count}} days without use."
     },
     "justNow": "just now",
     "oidc": {
@@ -2041,11 +2040,6 @@
       "title": "Forget the connection to Paperless?",
       "text": "The address and the access key are deleted. Documents already taken over stay. For another import you enter both again.",
       "confirm": "Forget connection"
-    },
-    "logoutOthers": {
-      "title": "Sign out everywhere else?",
-      "text": "All other browsers are signed out afterwards and have to sign in again. Paired devices stay.",
-      "confirm": "Sign out everywhere else"
     },
     "mailAddress": {
       "title": "Remove the mail address?",

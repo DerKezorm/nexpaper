@@ -229,8 +229,7 @@
     },
     "devices": {
       "ends_one": "Une connexion se termine d'elle-même après {{count}} jour sans utilisation.",
-      "ends_other": "Une connexion se termine d'elle-même après {{count}} jours sans utilisation.",
-      "endedAll": "Tous les autres appareils sont déconnectés."
+      "ends_other": "Une connexion se termine d'elle-même après {{count}} jours sans utilisation."
     },
     "justNow": "à l'instant",
     "oidc": {
@@ -2041,11 +2040,6 @@
       "title": "Oublier la connexion à Paperless ?",
       "text": "L'adresse et la clé d'accès sont supprimées. Les documents déjà repris restent. Pour une autre importation, vous saisissez de nouveau les deux.",
       "confirm": "Oublier la connexion"
-    },
-    "logoutOthers": {
-      "title": "Se déconnecter partout ailleurs ?",
-      "text": "Tous les autres navigateurs sont déconnectés et devront se reconnecter. Les appareils jumelés restent.",
-      "confirm": "Se déconnecter partout ailleurs"
     },
     "mailAddress": {
       "title": "Retirer l'adresse courriel ?",

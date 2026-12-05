@@ -442,10 +442,6 @@ export const passkeyApi = {
   signIn: (credential: unknown, remember: boolean) => api<Me>('/api/v1/auth/passkey', { method: 'POST', body: { credential, remember } }),
 }
 
-/** The step of adding a passkey: nexpaper's server takes the own password with the browser's answer
- * (`POST /api/v1/auth/passkeys`), not at the start, so the step carries it from `passkeyBegin` to `passkeyFinish`. */
-type PasskeyStep = { options: unknown; token?: string; password: string }
-
 /** The calls the module's boxes of "Sign-in and security" use (konten 1.4.0, `SecurityBoxes`); the routes stay these. */
 export const securityCalls: SecurityCalls = {
   totpWaiting: () =>
@@ -457,16 +453,23 @@ export const securityCalls: SecurityCalls = {
   totpDisable: (password) => api<Me>('/api/v1/auth/totp/disable', { method: 'POST', body: { password } }),
   recoveryCodes: (password) => api<{ recovery_codes: string[] }>('/api/v1/auth/totp/recovery', { method: 'POST', body: { password } }),
   passkeys: () => passkeyApi.list().then((keys) => keys.map((key) => ({ uid: key.id, name: key.name, created_at: key.created_at, last_used_at: key.last_used_at }))),
-  passkeyBegin: async (password) => {
-    const { options } = await passkeyApi.begin()
-    const step: PasskeyStep = { options, password }
-    return step
-  },
-  passkeyFinish: (step, credential, name) => passkeyApi.add(credential, name, (step as PasskeyStep).password ?? ''),
+  passkeyBegin: () => passkeyApi.begin(),
+  // nexpaper's server takes the own password with the browser's answer (`POST /api/v1/auth/passkeys`), not at the start.
+  passkeyFinish: (_step, credential, name, password) => passkeyApi.add(credential, name, password),
   passkeyRemove: (uid, password) => passkeyApi.remove(uid, password),
   sessions: () =>
     authApi.sessions().then((rows) =>
-      rows.map((row) => ({ uid: row.id, label: row.device, device: row.kind === 'device', current: row.here, created_at: row.created_at, last_seen_at: row.last_seen_at })),
+      rows.map((row) => ({
+        uid: row.id,
+        label: row.device,
+        device: row.kind === 'device',
+        phone: Boolean(row.phone),
+        current: row.here,
+        created_at: row.created_at,
+        last_seen_at: row.last_seen_at,
+        // The network it signed in from (an IPv4 /24, an IPv6 /48, the own one said so), never the address itself.
+        address: row.network,
+      })),
     ),
   endSession: (uid) => authApi.endSession(uid),
   access: () => authApi.access().then((answer) => answer.access),

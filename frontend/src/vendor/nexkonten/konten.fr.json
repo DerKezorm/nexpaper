@@ -98,6 +98,7 @@
     "sessionSignOut": "Se déconnecter",
     "signOutEverywhere": "Se déconnecter partout ailleurs",
     "signOutEverywhereHint": "Déconnecte tous les autres navigateurs et appareils associés. Les clés d'API, clés d'accès et accès d'autres programmes restent.",
+    "signOutEverywhereText": "Tous les autres navigateurs et appareils associés sont déconnectés et devront se reconnecter. Ce navigateur reste connecté.",
     "newSignInMail": "M'avertir d'une nouvelle connexion",
     "newSignInMailHint": "Quand quelqu'un se connecte depuis un navigateur que {{app}} ne connaît pas encore.",
     "picture": "Photo de profil",
