@@ -1,4 +1,40 @@
 {
+  "1.16.0": {
+    "lead": "Anmeldung und Sicherheit funktionieren jetzt wie in allen nex-Apps. Ein Passkey ist überall ein vollwertiger zweiter Faktor: auch für Konten ohne Passwort, nach der Anmeldung über einen Anbieter und mit eigenen Wiederherstellungscodes.",
+    "sections": [
+      {
+        "title": "Sicherheit wie in allen nex-Apps",
+        "where": "Mein Konto › Sicherheit",
+        "body": "Passwort, zweiter Faktor, Passkeys, Anbieter und angemeldete Geräte stehen in denselben Kästen wie in allen nex-Apps. Einen Passkey legst du in einem einzigen Fenster an, seinen Namen schlägt das Gerät vor. Bei den angemeldeten Geräten siehst du, ob es ein Handy ist und aus welchem Netz es kam, und „Überall sonst abmelden“ fragt vorher nach."
+      },
+      {
+        "title": "Passkey als zweiter Faktor, auch ohne Passwort",
+        "where": "Mein Konto › Sicherheit",
+        "body": "Verlangt der Betreiber einen zweiten Faktor von allen, gilt das jetzt auch für Konten, die sich nur über einen Anbieter anmelden: Sie legen nach der Anmeldung einen Passkey an. Eine Authenticator-App gibt es für Konten ohne Passwort nicht. Ausgenommen sind sie nur, wo hier kein Passkey angelegt werden kann (Passkeys aus oder keine öffentliche https-Adresse), oder wenn sie über einen Anbieter kommen, der den zweiten Faktor selbst prüft."
+      },
+      {
+        "title": "Passkey nach dem Anbieter",
+        "where": "Anmeldeseite",
+        "body": "Prüft ein Anbieter den zweiten Faktor nicht selbst, fragt nexpaper nach der Anmeldung dort nach deinem eigenen zweiten Faktor. Bisher ging das nur mit dem Code aus der App, jetzt auch mit deinem Passkey."
+      },
+      {
+        "title": "Wiederherstellungscodes für jeden zweiten Faktor",
+        "where": "Mein Konto › Sicherheit",
+        "body": "Mit dem ersten zweiten Faktor bekommst du Wiederherstellungscodes, auch wenn er ein Passkey ist und du keine Authenticator-App hast. Ist der Passkey einmal nicht zur Hand, meldet dich ein Code an. Die Codes werden nur einmal gezeigt; neue erzeugst du jederzeit unter Mein Konto › Sicherheit. Entfernst du den letzten zweiten Faktor, gelten auch die Codes nicht mehr."
+      },
+      {
+        "title": "Geräte und Schlüssel warten auf den zweiten Faktor",
+        "where": "Server › Anmeldung",
+        "body": "Schuldet ein Konto den zweiten Faktor, den du von allen verlangst, warten seine gekoppelten Geräte, API- und MCP-Schlüssel und Verbindungen, bis es ihn eingerichtet hat. Das gilt jetzt auch für Konten ohne Passwort. Ein Konto, dessen Anbieter alle den zweiten Faktor selbst prüfen, behält sie. Konten mit Code aus der App oder Passkey merken nichts davon.",
+        "operator": true
+      }
+    ],
+    "smallTitle": "Außerdem",
+    "small": [
+      "Ein Konto ohne Passwort, das schon eine Authenticator-App hat, behält sie; ausschalten kann es sie nach einer frischen Anmeldung beim Anbieter.",
+      "Die iPhone-App läuft unverändert weiter."
+    ]
+  },
   "1.15.0": {
     "lead": "Tresore teilst du jetzt im selben Fenster „Teilen“ wie in allen nex-Apps: alle Personen des Servers mit Bild und Namen, ein Tippen teilt. Wer einen Tresor nur liest oder bearbeitet, kann ihn selbst verlassen.",
     "sections": [

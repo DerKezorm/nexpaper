@@ -1,4 +1,40 @@
 {
+  "1.16.0": {
+    "lead": "Sign-in and security now work as in every nex app. A passkey is a full second factor everywhere: for accounts without a password too, after signing in through a provider, and with recovery codes of its own.",
+    "sections": [
+      {
+        "title": "Security as in every nex app",
+        "where": "My account › Security",
+        "body": "Password, second factor, passkeys, providers and signed-in devices sit in the same boxes as in every nex app. You add a passkey in a single window, and the device suggests its name. The signed-in devices show whether one is a phone and which network it came from, and “Sign out everywhere else” asks first."
+      },
+      {
+        "title": "A passkey as second factor, also without a password",
+        "where": "My account › Security",
+        "body": "When the operator asks a second factor of everybody, this now holds for accounts that sign in through a provider only: they add a passkey after signing in. Accounts without a password get no authenticator app. They are spared only where no passkey can be added here (passkeys off, or no public https address), or when they come through a provider that checks the second factor itself."
+      },
+      {
+        "title": "A passkey after the provider",
+        "where": "Sign-in page",
+        "body": "When a provider does not check the second factor itself, nexpaper asks for your own second factor after you signed in there. That used to be the code from the app only; now your passkey works too."
+      },
+      {
+        "title": "Recovery codes for every second factor",
+        "where": "My account › Security",
+        "body": "With your first second factor you get recovery codes, also when it is a passkey and you have no authenticator app. When your passkey is not at hand, a code signs you in. The codes are shown only once; you make new ones any time under My account › Security. When you remove the last second factor, the codes go too."
+      },
+      {
+        "title": "Devices and keys wait for the second factor",
+        "where": "Server › Sign-in",
+        "body": "When an account owes the second factor you ask of everybody, its paired devices, API and MCP keys and connections wait until it has set it up. This now holds for accounts without a password too. An account whose providers all check the second factor themselves keeps them. Accounts with a code from an app or a passkey notice nothing.",
+        "operator": true
+      }
+    ],
+    "smallTitle": "Also",
+    "small": [
+      "An account without a password that already has an authenticator app keeps it; it can turn it off after a fresh sign-in at the provider.",
+      "The iPhone app keeps working as it is."
+    ]
+  },
   "1.15.0": {
     "lead": "You now share vaults in the same “Share” window as in every nex app: everybody on the server with picture and name, one tap shares. Who only reads or edits a vault can leave it on their own.",
     "sections": [

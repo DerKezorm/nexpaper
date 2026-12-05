@@ -96,5 +96,10 @@
     "de": "sha256-Sy/xlPWwmucHm9XQ0XX8BhiQCPhHrtgEseDB+Cf7o0s=",
     "en": "sha256-MET7CW0AJw2mrF6Ols12/GuZvaqZeeiId35g6ZxnClc=",
     "fr": "sha256-ecPPc0zaNusSRlpQHa6vgMbtq1Sb9Xwe1fT38K56Ly8="
+  },
+  "1.15.0": {
+    "de": "sha256-PGYzg3xCt7LPButPB8UYOp1LCzDKHRgR2X2RdJHk/H4=",
+    "en": "sha256-4L11AIVtFawqc8Fkqkho4uTMK/z1i7L22o34ydf7eAk=",
+    "fr": "sha256-YeS2tsS4zR6DCGNiYmj4+8fdQGsRsHD3giuGq3YsGo4="
   }
 }

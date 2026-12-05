@@ -1,4 +1,40 @@
 {
+  "1.16.0": {
+    "lead": "La connexion et la sécurité fonctionnent désormais comme dans toutes les apps nex. Une clé d’accès est partout un second facteur à part entière : aussi pour les comptes sans mot de passe, après la connexion par un fournisseur, et avec ses propres codes de récupération.",
+    "sections": [
+      {
+        "title": "La sécurité comme dans toutes les apps nex",
+        "where": "Mon compte › Sécurité",
+        "body": "Mot de passe, second facteur, clés d’accès, fournisseurs et appareils connectés se trouvent dans les mêmes encadrés que dans toutes les apps nex. Vous ajoutez une clé d’accès dans une seule fenêtre, et l’appareil propose son nom. Les appareils connectés indiquent s’il s’agit d’un téléphone et de quel réseau ils viennent, et « Se déconnecter partout ailleurs » demande d’abord confirmation."
+      },
+      {
+        "title": "Une clé d’accès comme second facteur, aussi sans mot de passe",
+        "where": "Mon compte › Sécurité",
+        "body": "Quand l’administrateur exige un second facteur de tout le monde, cela vaut désormais aussi pour les comptes qui se connectent uniquement par un fournisseur : ils ajoutent une clé d’accès après la connexion. Les comptes sans mot de passe n’ont pas d’application d’authentification. Ils n’en sont dispensés que là où aucune clé d’accès ne peut être ajoutée ici (clés d’accès désactivées ou pas d’adresse publique en https), ou quand ils passent par un fournisseur qui vérifie lui-même le second facteur."
+      },
+      {
+        "title": "Une clé d’accès après le fournisseur",
+        "where": "Page de connexion",
+        "body": "Quand un fournisseur ne vérifie pas lui-même le second facteur, nexpaper demande votre propre second facteur après la connexion chez lui. Jusqu’ici, seul le code de l’application le permettait ; désormais votre clé d’accès aussi."
+      },
+      {
+        "title": "Des codes de récupération pour chaque second facteur",
+        "where": "Mon compte › Sécurité",
+        "body": "Avec votre premier second facteur, vous recevez des codes de récupération, même si c’est une clé d’accès et que vous n’avez pas d’application d’authentification. Si votre clé d’accès n’est pas à portée de main, un code vous connecte. Les codes ne s’affichent qu’une fois ; vous en créez de nouveaux à tout moment sous Mon compte › Sécurité. Si vous retirez le dernier second facteur, les codes disparaissent aussi."
+      },
+      {
+        "title": "Appareils et clés attendent le second facteur",
+        "where": "Serveur › Connexion",
+        "body": "Quand un compte doit encore le second facteur que vous exigez de tout le monde, ses appareils couplés, ses clés d’API et MCP et ses connexions attendent qu’il l’ait configuré. Cela vaut désormais aussi pour les comptes sans mot de passe. Un compte dont tous les fournisseurs vérifient eux-mêmes le second facteur les garde. Les comptes avec un code d’application ou une clé d’accès ne remarquent rien.",
+        "operator": true
+      }
+    ],
+    "smallTitle": "En outre",
+    "small": [
+      "Un compte sans mot de passe qui a déjà une application d’authentification la garde ; il peut la désactiver après une nouvelle connexion chez le fournisseur.",
+      "L’app iPhone continue de fonctionner telle quelle."
+    ]
+  },
   "1.15.0": {
     "lead": "Vous partagez désormais les coffres dans la même fenêtre « Partager » que dans toutes les apps nex : toutes les personnes du serveur avec photo et nom, un toucher suffit pour partager. Qui ne fait que lire ou modifier un coffre peut le quitter lui-même.",
     "sections": [
