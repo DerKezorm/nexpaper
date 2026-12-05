@@ -29,7 +29,7 @@ from app.models import SIGN_IN_OIDC, Account, AuthSession, OidcLink, OidcProvide
 from app.security import brake, encrypt_secret, hash_password, start_session
 from app.services import backups, landing, mail_senders, oidc_store, settings_service, totp
 
-from .conftest import PASSWORD, make_account, require_second_factor, sign_in
+from .conftest import PASSWORD, TAB, make_account, require_second_factor, sign_in
 from .oidc_helpers import (
     FakeProvider,
     add_provider,
@@ -474,9 +474,11 @@ def test_a_provider_that_does_not_check_the_second_factor_frees_no_password_acco
     assert browser.get("/api/v1/auth/me").json()["session_stage"] == "setup"
 
 
-def test_an_account_through_a_provider_only_is_not_forced_to_set_up_one(
+def test_an_account_through_a_provider_only_is_not_forced_to_set_up_one_without_an_https_address(
     client: TestClient, operator: Account, provider: FakeProvider
 ) -> None:
+    """No public https address, so no passkey can be added here: the account is spared (konten 1.4.0,
+    ``common.factor_spared``)."""
     configure(client, provider, auto_create=True, trusts_second_factor=False)
     require_second_factor()
     browser = fresh_browser()
@@ -484,6 +486,32 @@ def test_an_account_through_a_provider_only_is_not_forced_to_set_up_one(
     me = browser.get("/api/v1/auth/me").json()
     assert (me["name"], me["session_stage"], me["second_factor_required"]) == ("alex", "full", False)
     assert me["keys_wait_for_second_factor"] is False
+
+
+@pytest.mark.parametrize("trusts", [True, False])
+def test_an_account_through_a_provider_only_sets_up_a_passkey_unless_its_provider_is_trusted_with_the_factor(
+    client: TestClient, operator: Account, provider: FakeProvider, trusts: bool
+) -> None:
+    """konten 1.4.0 (E70): with a public https address an account without a password owes a passkey like every other;
+    a provider whose entry checks the second factor spares that session."""
+    with SessionLocal() as db:
+        settings_service.save(db, {"public_url": "https://paper.example.com"})
+    configure(client, provider, auto_create=True, trusts_second_factor=trusts)
+    require_second_factor()
+    # The cookies of the sign-in go out secure where the public address is https.
+    browser = TestClient(app, base_url="https://testserver", follow_redirects=False, headers=TAB)
+    answer = sign_in_via_oidc(browser, provider)
+    me = browser.get("/api/v1/auth/me").json()
+    if trusts:
+        assert location(answer) == "/"
+        assert (me["name"], me["session_stage"], me["second_factor_setup_required"]) == ("alex", "full", False)
+        assert me["factor_state"] == "none"
+    else:
+        assert location(answer) == "/login", "the sign-in page sends it to add a passkey"
+        assert (me["session_stage"], me["second_factor_setup_required"], me["factor_state"]) == (
+            "setup", True, "required")
+        held = browser.get("/api/v1/vaults")
+        assert held.status_code == 403 and held.json()["detail"]["code"] == "second_factor_setup_required"
 
 
 def test_a_blocked_account_does_not_come_in_through_its_provider(

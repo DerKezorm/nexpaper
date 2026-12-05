@@ -111,10 +111,10 @@ class FactorStore(Protocol):
     # Since 0.3.10, optional (a store without it answers False): the provider checks the second factor itself.
 
     def provider_checks_factor(self, account_id: AccountId) -> bool:
-        """True where "second factor for everybody" asks this account nothing of its own because its provider checks
-        one (nexdiary, nexpaper: an account through providers only, or one whose present session came through a
-        provider whose entry checks it). ``factor.state`` and ``common.next_step`` honour it; an authenticator the
-        account set up itself is asked all the same."""
+        """True where "second factor for everybody" asks this account nothing of its own. Since 1.4.0 the same in
+        every app: ``common.factor_spared`` (an account without a password where no passkey can be added here); a
+        session through a provider whose entry checks the factor is the route's ``provider_checked``. ``factor.state``
+        and ``common.next_step`` honour it; an authenticator the account set up itself is asked all the same."""
         ...
 
 

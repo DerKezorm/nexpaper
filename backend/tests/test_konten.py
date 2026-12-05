@@ -324,9 +324,10 @@ def test_the_password_s_last_change_is_kept_and_shown(client: TestClient, operat
     assert client.get("/api/v1/auth/me").json()["password_changed_at"]
 
 
-def test_an_account_through_a_provider_only_is_asked_no_second_factor_of_its_own() -> None:
-    """The store's hook ``provider_checks_factor`` (konten 0.3.10): "Require a second factor" does not reach an account
-    without a password here; its provider brings the factor (as in 1.12.0). One with a password is asked."""
+def test_an_account_without_a_password_owes_a_factor_only_where_a_passkey_can_be_added() -> None:
+    """The store's hook ``provider_checks_factor`` (konten 1.4.0, ``common.factor_spared``, the same in every app):
+    "Require a second factor" reaches an account without a password where a passkey can be added here (a public https
+    address, passkeys on); without one it is spared. One with a password is asked either way."""
     from app.models import SIGN_IN_OIDC
     from app.vendor import nexkonten
 
@@ -344,6 +345,12 @@ def test_an_account_through_a_provider_only_is_asked_no_second_factor_of_its_own
         assert store.provider_checks_factor(member.id) is False
         assert store.second_factor(provider.id) == nexkonten.SECOND_FACTOR_NONE
         assert store.second_factor(member.id) == nexkonten.SECOND_FACTOR_REQUIRED
+        settings_service.save(db, {"public_url": "https://paper.example.com"})
+        assert store.provider_checks_factor(provider.id) is False
+        assert store.second_factor(provider.id) == nexkonten.SECOND_FACTOR_REQUIRED
+        settings_service.save(db, {"passkeys_allowed": False})
+        assert store.provider_checks_factor(provider.id) is True
+        assert store.provider_checks_factor(member.id) is False
 
 
 def test_a_refusal_under_1_12_0_s_code_names_the_module_s_too(client: TestClient, operator: Account) -> None:

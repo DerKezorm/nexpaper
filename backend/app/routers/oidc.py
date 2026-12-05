@@ -388,7 +388,8 @@ async def _returned(slug: str, request: Request) -> RedirectResponse:
         stage = auth_router.start(s.db, request, response, row,
                                   by_provider=arrival.provider.trusts_second_factor)
         if stage == STAGE_SETUP:
-            # Without a second factor where one is required: the sign-in page sets it up first, then goes on.
+            # Without a second factor where one is required (konten 1.4.0: also an account without a password, which
+            # adds a passkey there, unless none can be added here): the sign-in page sets it up first, then goes on.
             response.headers["location"] = current().login_page + ("?" + after if after else "")
             logger.info("Signed in via OIDC, second factor to be set up first name=%s", row.name)
         return response

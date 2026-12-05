@@ -218,14 +218,25 @@ def tell(store: Store, event: Event) -> None:
 
 def provider_checks(store: object, account_id: AccountId, provider_checked: bool = False) -> bool:
     """Since 0.3.10: the provider checks the second factor itself, so "second factor for everybody" asks none of its
-    own here (nexdiary, nexpaper). ``provider_checked``: this sign-in came through a provider whose entry checks it
+    own here. ``provider_checked``: this sign-in came through a provider whose entry checks it
     (the app knows that from its provider's settings); the store's hook ``provider_checks_factor(account_id)`` (off
-    where the store has none) says it for the account as a whole (an account through such providers only). A factor
+    where the store has none) says it for the account as a whole (``factor_spared``). A factor
     the account set up itself is asked all the same."""
     if provider_checked:
         return True
     hook = getattr(store, "provider_checks_factor", None)
     return bool(hook is not None and hook(account_id))
+
+
+def factor_spared(account: Account, *, passkeys_possible: bool) -> bool:
+    """Since 1.4.0 (E70, the same in every app): what the store's hook ``provider_checks_factor`` answers for an
+    account. Where the operator asks a second factor of everybody, an account without a password of its own owes one
+    like every other: its way is a passkey (an authenticator app it does not get), shown on the page that asks for the
+    factor. Spared is only an account without a password where no passkey can be added here (``passkeys_possible``
+    false: the operator switched passkeys off, or the app has no public https address, ``passkeys.can_add``), so that
+    nobody is shut out without a way in. A sign-in through a provider whose entry checks the second factor is spared
+    by the route's ``provider_checked`` instead, not here."""
+    return not account.has_password and not passkeys_possible
 
 
 def next_step(store: Store, account: Account, *, provider_checked: bool = False) -> str:

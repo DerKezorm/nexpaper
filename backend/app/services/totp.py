@@ -187,24 +187,32 @@ def provider_only(account: Account) -> bool:
     return account.sign_in == SIGN_IN_OIDC and not account.password_hash
 
 
-def provider_checks(_db: Session, account: Account) -> bool:
-    """"Require a second factor" does not reach this account here: it signs in through a
-    provider only (the provider's way in is the only one; its own second factor, if it has one, is still asked after a
-    provider that does not check it), or the session that asks came in through a provider whose entry checks the
-    second factor itself (``second_factor_by_provider``). The same account with its password is asked as before."""
-    return provider_only(account) or bool(getattr(account, "second_factor_by_provider", False))
+def provider_checks(db: Session, account: Account) -> bool:
+    """"Require a second factor" does not reach this account here (``common.provider_checks`` of the account module):
+    the session that asks came in through a provider whose entry checks the second factor itself
+    (``second_factor_by_provider``), or the account has no password and no passkey can be added here
+    (``KontenStore.provider_checks_factor``, konten 1.4.0). An account without a password where a passkey can be added
+    owes one like every other."""
+    from .konten_store import KontenStore
+
+    return bool(getattr(account, "second_factor_by_provider", False)) or KontenStore(db).provider_checks_factor(
+        account.id
+    )
 
 
 def setup_required(db: Session, account: Account) -> bool:
-    """The operator requires a second factor (the default), and this account has none yet. Such an account sets it up
-    before it reaches anything else; not an account through a provider only, nor a session through a provider that
-    checks one (``provider_checks``)."""
-    return (
-        bool(settings_service.get(db, "two_factor_required"))
-        and not _hammer()
-        and not provider_checks(db, account)
-        and not has_second_factor(db, account)
-    )
+    """The account sets up a second factor before it reaches anything else: exactly where the account module says
+    ``required`` (``factor.state`` with the session's ``second_factor_by_provider``, konten 1.4.0), so
+    ``me.factor_state`` and the lock say the same. An account without a password owes a passkey there, unless none can
+    be added here. A device has no session: for it only the account counts."""
+    from ..vendor import nexkonten
+    from .konten_store import KontenStore
+
+    if _hammer() or has_second_factor(db, account):
+        return False
+    state = nexkonten.factor.state(KontenStore(db), account.id,
+                                   provider_checked=bool(getattr(account, "second_factor_by_provider", False)))
+    return state == nexkonten.SECOND_FACTOR_REQUIRED
 
 
 def keys_wait(db: Session, account: Account) -> bool:

@@ -543,13 +543,18 @@ class KontenStore:
         return nexkonten.factor.state(self, account_id)
 
     def provider_checks_factor(self, account_id: AccountId) -> bool:
-        """The module's hook (konten 0.3.10): an account through a provider only brings the provider's second factor,
-        "Require a second factor" asks it none of its own here (as in 1.12.0, ``totp.provider_only``). A session through
-        a provider whose entry checks it is the sign-in's (``provider_checked``, ``totp.provider_checks``)."""
-        from . import totp
+        """The module's hook, since konten 1.4.0 (E70, the same in every app) ``common.factor_spared``: where the
+        operator asks a second factor of everybody, an account without a password owes one too, a passkey; spared is
+        only such an account where no passkey can be added here (passkeys switched off, or no public https address:
+        the address entered counts, a request's own does not). A session through a provider whose entry checks the
+        factor is the sign-in's (``provider_checked``, ``totp.provider_checks``)."""
+        from . import settings_service
 
-        row = self._row(account_id)
-        return row is not None and totp.provider_only(row)
+        account = self.get_account(account_id)
+        if account is None:
+            return False
+        possible = self.passkeys_allowed() and nexkonten.passkeys.can_add(settings_service.public_url(self.db) or "")
+        return nexkonten.common.factor_spared(account, passkeys_possible=possible)
 
     # --- Pictures ------------------------------------------------------------------------------------------------
     def set_provider_picture(self, account_id: AccountId, picture: Picture) -> bool:

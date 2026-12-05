@@ -272,7 +272,9 @@ def account_view(account: AccountRow) -> dict[str, Any]:
         keys = totp.passkey_count(db, account.id)
         pending = pending_of(db, account.id)
         before = former_name(db, account)
-        state = nexkonten.factor.state(KontenStore(db), account.id)
+        # The same answer the lock gives (``totp.setup_required``): with the way this session came in.
+        state = nexkonten.factor.state(KontenStore(db), account.id,
+                                       provider_checked=bool(account.second_factor_by_provider))
     on = bool(account.totp_secret_enc) or keys > 0
     offered = KontenStore.offered(account)
     return {

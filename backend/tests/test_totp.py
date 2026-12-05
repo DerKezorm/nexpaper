@@ -415,12 +415,13 @@ def _provider_account(seed: str = "") -> TestClient:
     return other
 
 
-def test_an_account_through_a_provider_only_is_not_sent_to_set_one_up_and_sets_up_no_app(
+def test_an_account_through_a_provider_only_is_not_sent_to_set_one_up_without_https_and_sets_up_no_app(
     client: TestClient, operator: Account, clock: Clock
 ) -> None:
-    """With "Require a second factor" on, only password accounts are sent to set one up. An account through a provider
-    only (no password here) is not forced, and sets up no authenticator app at all: its provider keeps the second
-    factor (konten 1.4.0, the same in every app); neither begin nor confirm takes it, even with a setup waiting."""
+    """With "Require a second factor" on and no public https address (no passkey can be added here), an account
+    through a provider only (no password here) is not forced (konten 1.4.0, ``common.factor_spared``; with an https
+    address it owes a passkey, ``test_passkeys``), and it sets up no authenticator app at all (konten 1.4.0, the same
+    in every app); neither begin nor confirm takes it, even with a setup waiting."""
     other = _provider_account()
     enrol(client)
     assert client.put("/api/v1/settings", json={"two_factor_required": True}).status_code == 200
