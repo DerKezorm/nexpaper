@@ -338,7 +338,8 @@ def remove(
     second factor the recovery codes go too, as ``factor.disable_totp`` does; the next first factor brings new ones."""
     account = common.account_or_404(store, account_id)
     factor.confirmed(store, account, password, actor_confirmed, without_password=True)
-    required = store.factor_required() and not factor.switched_off()
+    # Not where the provider checks the second factor itself (``common.provider_checks``, as ``factor.state``).
+    required = store.factor_required() and not factor.switched_off() and not common.provider_checks(store, account.id)
     if required and not store.totp_seed(account.id) and len(store.passkeys_of(account.id)) <= 1:
         raise AccountError("factor_required", "A second factor is required here; set up another one first.", 409)
     removed = store.remove_passkey(account.id, uid)

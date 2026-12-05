@@ -350,7 +350,8 @@ def new_codes(
 
 
 def _last_factor_guard(store: AppStore, account_id: AccountId, *, removing_totp: bool, removing_passkey: bool) -> None:
-    if not _required(store):
+    # Since 1.4.0 not where the provider checks the second factor itself, as ``state`` (nothing is asked of it here).
+    if not _required(store) or common.provider_checks(store, account_id):
         return
     totp_left = bool(store.totp_seed(account_id)) and not removing_totp
     passkeys = len(store.passkeys_of(account_id)) - (1 if removing_passkey else 0)
