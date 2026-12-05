@@ -48,9 +48,9 @@
     "frontend/src/vendor/nexkonten/AccountCards.tsx": "sha256-TZTNNfVAopH478lSnZHhpWzq2WnxzfGL87wuqd+bVTM=",
     "frontend/src/vendor/nexkonten/SecurityBoxes.tsx": "sha256-jfTi2o8eW4gI/V22p32k6eQOHeovM85Ah2NkGfAc2f8=",
     "frontend/src/vendor/nexkonten/SignInPage.tsx": "sha256-MxChjNXdovJBBJ5Gr4dzox8iodAFD+UOu5zPByeOY/w=",
-    "frontend/src/vendor/nexkonten/konten.de.json": "sha256-DL/NoGAJ08RjMEt2A/JStUSfh/sHh2WQ2yzUK1eEGu4=",
-    "frontend/src/vendor/nexkonten/konten.en.json": "sha256-qXSwWvBoe0o7p+u/DQYmkLZy9aNG8DIcr2s79/uQPQQ=",
-    "frontend/src/vendor/nexkonten/konten.fr.json": "sha256-Fmjbp+U04hYm6DrJuapuamN5LmAkM9UY8nWol/5LpQc=",
+    "frontend/src/vendor/nexkonten/konten.de.json": "sha256-xnXk27CmoejsPuHnXQPjg0kkCUgyGw57BeWrmnWHaHw=",
+    "frontend/src/vendor/nexkonten/konten.en.json": "sha256-MTC6o/n78T4nhoHLFmikRgi1319/yyr3Qbb8+6wbiEs=",
+    "frontend/src/vendor/nexkonten/konten.fr.json": "sha256-VtSuDmnj0m83egU2pLA3lj3cu2HXkBZ5+tuHpsBQANA=",
     "frontend/src/vendor/nexkonten/konten.ts": "sha256-K7aVryh2tHsTzPZfhs8hMNYG0vGWXiZpGa6b2qgRT6k=",
     "frontend/src/vendor/nexkonten/webauthn.ts": "sha256-Gy9+bdhMi1+Xq4Mrsy7sqTOsYRBdrLlbdxAahGiBstU="
   },

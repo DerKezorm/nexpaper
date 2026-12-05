@@ -1,4 +1,4 @@
-// Vorlage nexkonten 1.1.2
+// Vorlage nexkonten 1.4.0
 // @vitest-environment jsdom
 /**
  * Since 1.1.0: the module's cards in the app (``SignInPage.tsx``, ``AccountCards.tsx``): built from the ui kit, in the
@@ -219,7 +219,7 @@ describe('Server › Sign-in (konten 1.1.0)', () => {
     page({ view: { ...VIEW, factor_required: false, factor_may_go_on: true } })
     const open = document.querySelector('[data-card="sign-in"]')?.textContent ?? ''
     expect(open).toContain(`${t('account.factorRequiredSwitchHint')} ${t('account.factorRequiredExempt', { trusts })}`)
-    expect(open).toContain('Konten von einem Anmeldeanbieter bringen dessen eigenen mit.')
+    expect(open).toContain('Konten ohne Passwort legen dafür einen Passkey an, wo Passkeys möglich sind.')
   })
 
   it('asks for the password before the second factor goes off', async () => {
