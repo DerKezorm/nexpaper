@@ -200,9 +200,14 @@ export function LoginPage() {
   const [methods, setMethods] = useState<Methods | null>(null)
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
-  // Back from the provider with a second factor to give: the code step at once.
+  // Back from the provider with a second factor to give: the code step at once. The server names in the address what
+  // the password's answer names (konten 1.4.0): `totp=0` no authenticator, `passkey=1` a passkey, `code=0` no code.
   const [step, setStep] = useState<'password' | 'code'>(params.get('step') === 'code' ? 'code' : 'password')
-  const [waiting, setWaiting] = useState<{ totp: boolean; passkey: boolean; code: boolean }>({ totp: true, passkey: false, code: true })
+  const [waiting, setWaiting] = useState<{ totp: boolean; passkey: boolean; code: boolean }>(() => ({
+    totp: params.get('totp') !== '0',
+    passkey: params.get('passkey') === '1',
+    code: params.get('code') !== '0',
+  }))
   const [code, setCode] = useState('')
   const [remember, setRemember] = useState(true)
   const [busy, setBusy] = useState(false)

@@ -228,15 +228,17 @@ def provider_checks(store: object, account_id: AccountId, provider_checked: bool
     return bool(hook is not None and hook(account_id))
 
 
-def factor_spared(account: Account, *, passkeys_possible: bool) -> bool:
+def factor_spared(account: Account, *, passkeys_possible: bool, trusted_providers_only: bool = False) -> bool:
     """Since 1.4.0 (E70, the same in every app): what the store's hook ``provider_checks_factor`` answers for an
     account. Where the operator asks a second factor of everybody, an account without a password of its own owes one
     like every other: its way is a passkey (an authenticator app it does not get), shown on the page that asks for the
     factor. Spared is only an account without a password where no passkey can be added here (``passkeys_possible``
     false: the operator switched passkeys off, or the app has no public https address, ``passkeys.can_add``), so that
-    nobody is shut out without a way in. A sign-in through a provider whose entry checks the second factor is spared
-    by the route's ``provider_checked`` instead, not here."""
-    return not account.has_password and not passkeys_possible
+    nobody is shut out without a way in. ``trusted_providers_only``: every provider the account is linked to checks
+    the second factor itself (and it has at least one); then its devices and keys, which have no sign-in of their
+    own to tell, are spared as its sign-ins are. A single sign-in through such a provider is spared by the route's
+    ``provider_checked``."""
+    return not account.has_password and (not passkeys_possible or trusted_providers_only)
 
 
 def next_step(store: Store, account: Account, *, provider_checked: bool = False) -> str:

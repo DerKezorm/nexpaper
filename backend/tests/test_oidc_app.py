@@ -26,7 +26,7 @@ from app.db import SessionLocal
 from app.main import app
 from app.middleware import ForwardedProtoMiddleware, forwarded_proto
 from app.models import SIGN_IN_OIDC, Account, AuthSession, OidcLink, OidcProvider, Vault
-from app.security import brake, encrypt_secret, hash_password, start_session
+from app.security import SESSION_COOKIE, brake, encrypt_secret, hash_password, start_session
 from app.services import backups, landing, mail_senders, oidc_store, settings_service, totp
 
 from .conftest import PASSWORD, TAB, make_account, require_second_factor, sign_in
@@ -512,6 +512,173 @@ def test_an_account_through_a_provider_only_sets_up_a_passkey_unless_its_provide
             "setup", True, "required")
         held = browser.get("/api/v1/vaults")
         assert held.status_code == 403 and held.json()["detail"]["code"] == "second_factor_setup_required"
+
+
+# --- konten 1.4.0, round 2: the passkey after a provider, devices and keys of an account without a password ---------
+
+
+def _https_browser() -> TestClient:
+    """A browser at the public https address (the cookies of the sign-in go out secure there)."""
+    return TestClient(app, base_url="https://testserver", follow_redirects=False, headers=TAB)
+
+
+def _public_https() -> None:
+    with SessionLocal() as db:
+        settings_service.save(db, {"public_url": "https://paper.example.com"})
+
+
+@pytest.mark.parametrize("codes", [True, False])
+def test_after_an_untrusted_provider_an_account_without_a_password_gives_its_passkey_as_after_the_password(
+    client: TestClient, operator: Account, provider: FakeProvider, codes: bool
+) -> None:
+    """``common.next_step`` decides after the provider as after the password: a passkey and a required factor, the
+    provider not trusted with it, so the sign-in waits for the passkey (the sign-in page's passkey step, with the field
+    for a recovery code while some are left), and the passkey finishes it."""
+    from .test_passkeys import SoftKey, add_key, passkey_sign_in
+
+    _public_https()
+    configure(client, provider, auto_create=True, trusts_second_factor=False)
+    first = _https_browser()
+    assert location(sign_in_via_oidc(first, provider)) == "/" and who(first) == "alex"
+    key = SoftKey()
+    assert add_key(first, key, password="").status_code == 201
+    if not codes:
+        with SessionLocal() as db:
+            db.query(Account).filter(Account.name == "alex").update({"totp_recovery": ""})
+            db.commit()
+    require_second_factor()
+    browser = _https_browser()
+    answer = sign_in_via_oidc(browser, provider)
+    assert location(answer) == "/login?step=code&totp=0&passkey=1" + ("" if codes else "&code=0")
+    assert who(browser) is None
+    done, _options = passkey_sign_in(browser, key)
+    assert done.status_code == 200, done.text
+    assert who(browser) == "alex"
+
+
+def test_after_a_trusted_provider_an_account_without_a_password_and_a_passkey_goes_straight_on(
+    client: TestClient, operator: Account, provider: FakeProvider
+) -> None:
+    from .test_passkeys import SoftKey, add_key
+
+    _public_https()
+    configure(client, provider, auto_create=True, trusts_second_factor=True)
+    first = _https_browser()
+    assert location(sign_in_via_oidc(first, provider)) == "/"
+    assert add_key(first, SoftKey(), password="").status_code == 201
+    require_second_factor()
+    browser = _https_browser()
+    assert location(sign_in_via_oidc(browser, provider)) == "/"
+    assert who(browser) == "alex"
+
+
+def test_after_an_untrusted_provider_a_password_account_with_only_a_passkey_waits_for_it(
+    client: TestClient, operator: Account, provider: FakeProvider
+) -> None:
+    from .test_passkeys import SoftKey, add_key, passkey_sign_in
+
+    _public_https()
+    configure(client, provider, trusts_second_factor=False)
+    anna = make_account("anna")
+    member = _https_browser()
+    sign_in(member, anna)
+    key = SoftKey()
+    assert add_key(member, key).status_code == 201
+    assert error_in(link(member, provider, PASSWORD, sub="person-7")) is None
+    require_second_factor()
+    browser = _https_browser()
+    assert location(sign_in_via_oidc(browser, provider, sub="person-7")) == "/login?step=code&totp=0&passkey=1"
+    assert who(browser) is None
+    done, _options = passkey_sign_in(browser, key)
+    assert done.status_code == 200 and who(browser) == "anna"
+
+
+def _without_password_linked(client: TestClient, provider: FakeProvider, trusts: list[bool]) -> Account:
+    """An account without a password, linked to one provider per entry of ``trusts`` (each entry trusted with the
+    second factor or not); passkeys can be added here (public https address)."""
+    _public_https()
+    slugs = []
+    for number, trusted in enumerate(trusts):
+        fake = provider
+        if number:
+            fake = FakeProvider(f"https://other{number}.example.com")
+            provider.network.add(fake)  # type: ignore[attr-defined]
+        slug = f"sso{number}"
+        add_provider(client, fake, slug=slug, label=f"SSO {number}", trusts_second_factor=trusted)
+        slugs.append((slug, fake.issuer))
+    with SessionLocal() as db:
+        row = Account(name="olga", role="member", sign_in=SIGN_IN_OIDC, email="olga@example.com")
+        db.add(row)
+        db.commit()
+        for slug, issuer in slugs:
+            found = db.scalar(select(OidcProvider).where(OidcProvider.slug == slug))
+            assert found is not None
+            db.add(OidcLink(provider_id=found.id, subject=f"olga-{slug}", account_id=row.id, issuer=issuer))
+        db.commit()
+        db.expunge(row)
+    return row
+
+
+def _device_and_key(olga: Account, *, by_provider: bool) -> tuple[TestClient, str, str]:
+    """A browser of ``olga`` (through a provider trusted with the factor, or not), a device token (``/api/v1`` and
+    ``/api/app/1``) and an API key made in it."""
+    with SessionLocal() as db:
+        row = db.get(Account, olga.id)
+        assert row is not None
+        token = start_session(db, row, "127.0.0.1", "tests", second_factor_by_provider=by_provider)
+    browser = TestClient(app, base_url="http://testserver", headers=TAB)
+    browser.cookies.set(SESSION_COOKIE, token)
+    paired = browser.post("/api/v1/devices", json={"name": "phone"})
+    assert paired.status_code == 201, paired.text
+    made = browser.post("/api/v1/connections/keys", json={"kind": "api", "name": "script"})
+    assert made.status_code == 201, made.text
+    return browser, str(paired.json()["token"]), str(made.json()["secret"])
+
+
+def _reached(device: str, key: str) -> tuple[int, int, int]:
+    from app.services import apikeys
+
+    apikeys.forget()
+    program = TestClient(app, base_url="http://testserver")
+    return (program.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {device}"}).status_code,
+            program.get("/api/app/1/me", headers={"Authorization": f"Bearer {device}"}).status_code,
+            program.get("/api/v1/me", headers={"Authorization": f"Bearer {key}"}).status_code)
+
+
+@pytest.mark.parametrize(("trusts", "free"), [([True], True), ([True, True], True), ([True, False], False),
+                                               ([False], False)])
+def test_devices_and_keys_of_an_account_without_a_password_follow_its_providers(
+    client: TestClient, operator: Account, provider: FakeProvider, trusts: list[bool], free: bool
+) -> None:
+    """konten 1.4.0 (``factor_spared`` with ``trusted_providers_only``): an account without a password linked only to
+    providers trusted with the second factor keeps its devices and keys where a factor is required of everybody, and
+    ``me`` says ``none`` even in a session that did not come through such a provider; one more provider that is not
+    trusted, or none trusted, and they rest like those of every account that owes its factor."""
+    client.put("/api/v1/settings", json={"api_keys_allowed": True})
+    olga = _without_password_linked(client, provider, trusts)
+    browser, device, key = _device_and_key(olga, by_provider=False)
+    assert _reached(device, key) == (200, 200, 200)
+    require_second_factor()
+    me = browser.get("/api/v1/auth/me").json()
+    assert me["factor_state"] == ("none" if free else "required")
+    assert me["second_factor_setup_required"] is (not free)
+    assert _reached(device, key) == ((200, 200, 200) if free else (403, 401, 401))
+
+
+def test_a_session_freed_by_its_provider_makes_no_key_that_works_while_the_account_owes_its_factor(
+    client: TestClient, operator: Account, provider: FakeProvider
+) -> None:
+    """Point 3 of round 2: devices and keys follow ``factor.state`` with ``provider_checked=False``. The session came
+    through the provider trusted with the factor and is free; the account is linked to an untrusted one too and owes
+    its passkey: what the session makes rests (``keys_wait_for_second_factor``) until the account has its factor."""
+    client.put("/api/v1/settings", json={"api_keys_allowed": True})
+    olga = _without_password_linked(client, provider, [True, False])
+    require_second_factor()
+    browser, device, key = _device_and_key(olga, by_provider=True)
+    me = browser.get("/api/v1/auth/me").json()
+    assert me["session_stage"] == "full" and me["second_factor_setup_required"] is False
+    assert me["keys_wait_for_second_factor"] is True
+    assert _reached(device, key) == (403, 401, 401)
 
 
 def test_a_blocked_account_does_not_come_in_through_its_provider(

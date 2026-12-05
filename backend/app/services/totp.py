@@ -36,7 +36,7 @@ import segno
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from ..models import SIGN_IN_OIDC, Account, Passkey
+from ..models import Account, Passkey
 from ..security import decrypt_secret, encrypt_secret, server_key
 from . import settings_service
 
@@ -182,11 +182,6 @@ def has_second_factor(db: Session, account: Account) -> bool:
     return bool(account.totp_secret_enc) or passkey_count(db, account.id) > 0
 
 
-def provider_only(account: Account) -> bool:
-    """The account signs in through a provider only: it has no password here."""
-    return account.sign_in == SIGN_IN_OIDC and not account.password_hash
-
-
 def provider_checks(db: Session, account: Account) -> bool:
     """"Require a second factor" does not reach this account here (``common.provider_checks`` of the account module):
     the session that asks came in through a provider whose entry checks the second factor itself
@@ -216,15 +211,19 @@ def setup_required(db: Session, account: Account) -> bool:
 
 
 def keys_wait(db: Session, account: Account) -> bool:
-    """A device token or an API key of this account waits: the operator requires a second factor, the account has a
-    password and none of its own. A key has no provider behind it, so a session through a provider that checks the
-    second factor does not free it."""
-    return (
-        bool(settings_service.get(db, "two_factor_required"))
-        and not _hammer()
-        and not provider_only(account)
-        and not has_second_factor(db, account)
-    )
+    """A device token or an API key of this account waits: the account module says ``required`` for the account
+    itself (``factor.state`` with ``provider_checked=False``, konten 1.4.0), the same rule as for its sign-ins. A key
+    has no sign-in behind it, so a session through a provider that checks the second factor does not free it; an
+    account without a password owes its passkey like every other, unless none can be added here or every provider it
+    is linked to checks the factor itself (``KontenStore.provider_checks_factor``)."""
+    from ..vendor import nexkonten
+    from .konten_store import KontenStore
+
+    if not settings_service.get(db, "two_factor_required") or account.totp_secret_enc:
+        # Quick answers on every request: nothing required, or an authenticator (also one that does not open).
+        return False
+    return nexkonten.factor.state(KontenStore(db), account.id, provider_checked=False) == \
+        nexkonten.SECOND_FACTOR_REQUIRED
 
 
 def _hammer() -> bool:

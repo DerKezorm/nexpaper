@@ -7,8 +7,9 @@ sign-in started from (``services/landing.py``), and the error answers.
 
 The return leg is a browser redirect, not an API answer: the provider sends the browser back with GET, and a human
 sees whatever comes out. So every outcome of a callback ends in a redirect: to ``/`` (or the page the sign-in started
-from) with the session cookie, to the sign-in page with ``?error=<code>``, to ``/login?step=code`` when the code of
-nexpaper's own second factor is still due, or to the account page after linking.
+from) with the session cookie, to the sign-in page with ``?error=<code>``, to ``/login?step=code`` when the code or
+the passkey of nexpaper's own second factor is still due (``&totp=0``, ``&passkey=1``, ``&code=0`` as the password's
+answer says them), or to the account page after linking.
 
 What only a browser the person sits at may do (linking, unlinking, every operator route) is refused to a device
 token (``BrowserAccount``, ``OperatorAccount``).
@@ -375,11 +376,13 @@ async def _returned(slug: str, request: Request) -> RedirectResponse:
         assert row is not None
         logs.set_actor(row.name)
         after = f"next={quote(page, safe='')}" if page else ""
-        if signed_in.second_factor_due:
-            # The provider is not trusted with the second factor and the account has one here: the same waiting
-            # sign-in as after the password, the code step of the sign-in page finishes it.
-            response = _redirect(flow.arrived(arrival, CODE_STEP + ("&" + after if after else "")), request)
-            auth_router.park(request, response, s.db, row, True)
+        if signed_in.second_factor_due and _waits_after_provider(s.db, row, arrival.provider.trusts_second_factor):
+            # The provider is not trusted with the second factor and the account has one here (an authenticator or a
+            # passkey): the same waiting sign-in as after the password, and the same second step of the sign-in page
+            # (the code or the passkey, ``common.next_step``), named in the address as the password's answer names it.
+            response = _redirect(flow.arrived(arrival, CODE_STEP), request)
+            waiting = auth_router.park(request, response, s.db, row, True)
+            response.headers["location"] = _second_step(waiting, after)
             _landing_cookie(response, request, None)
             logger.info("Provider accepted, second factor waiting name=%s", row.name)
             return response
@@ -393,6 +396,30 @@ async def _returned(slug: str, request: Request) -> RedirectResponse:
             response.headers["location"] = current().login_page + ("?" + after if after else "")
             logger.info("Signed in via OIDC, second factor to be set up first name=%s", row.name)
         return response
+
+
+def _waits_after_provider(db: Any, row: AccountRow, trusted: bool) -> bool:
+    """konten 1.4.0, the same as after the password: ``common.next_step`` asks the code or the passkey of this
+    account after a provider (``provider_checked``: the provider's entry checks the second factor itself). Else it
+    goes straight on, to the page that requires a factor if it owes one."""
+    store = KontenStore(db)
+    konto = store.get_account(row.id)
+    return konto is not None and nexkonten.common.next_step(store, konto, provider_checked=trusted) in (
+        nexkonten.NEXT_SECOND_FACTOR, nexkonten.NEXT_PASSKEY)
+
+
+def _second_step(waiting: dict[str, Any], after: str) -> str:
+    """The address of the sign-in page's second step, with what the password's answer tells it (``auth.park``):
+    ``totp=0`` no authenticator, ``passkey=1`` the account has a passkey, ``code=0`` no code to ask (a passkey alone
+    and no recovery code left)."""
+    where = CODE_STEP
+    if not waiting.get("totp"):
+        where += "&totp=0"
+    if waiting.get("passkey"):
+        where += "&passkey=1"
+    if waiting.get("code") is False:
+        where += "&code=0"
+    return where + ("&" + after if after else "")
 
 
 @router.get("/callback", summary="The return from the provider of the entry oidc (the address of 1.0.1)")

@@ -179,6 +179,27 @@ describe('signing in', () => {
     expect(box.querySelector('input:not([type="checkbox"])')).toBeNull()
     expect(button('Mit Passkey anmelden')).toBeTruthy()
   })
+
+  it('shows the same passkey step back from a provider, as the address names it (konten 1.4.0)', async () => {
+    passkeysInTheBrowser(true)
+    await show(<LoginPage />, '/login?step=code&totp=0&passkey=1')
+    expect(box.querySelector('h1')!.textContent).toBe('Zweiter Faktor')
+    expect(box.textContent).toContain('Melde dich mit deinem Passkey an oder gib einen Wiederherstellungscode ein.')
+    expect(field('Wiederherstellungscode')).toBeTruthy()
+    expect(button('Mit Passkey anmelden')).toBeTruthy()
+    act(() => root.unmount())
+    box.remove()
+    await show(<LoginPage />, '/login?step=code&totp=0&passkey=1&code=0')
+    expect(box.textContent).toContain('Melde dich mit deinem Passkey an.')
+    expect(box.querySelector('input:not([type="checkbox"])')).toBeNull()
+    expect(button('Mit Passkey anmelden')).toBeTruthy()
+    act(() => root.unmount())
+    box.remove()
+    // Without the marks the code of the app, as before.
+    await show(<LoginPage />, '/login?step=code')
+    expect(field('Code aus der App')).toBeTruthy()
+    expect(button('Mit Passkey anmelden')).toBeUndefined()
+  })
 })
 
 describe('the second factor right after the password', () => {

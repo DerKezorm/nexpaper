@@ -46,6 +46,7 @@ from ..models import (
     AuthSession,
     Device,
     EmailConfirmation,
+    OidcLink,
     OidcProvider,
     Pairing,
     PasswordReset,
@@ -546,15 +547,28 @@ class KontenStore:
         """The module's hook, since konten 1.4.0 (E70, the same in every app) ``common.factor_spared``: where the
         operator asks a second factor of everybody, an account without a password owes one too, a passkey; spared is
         only such an account where no passkey can be added here (passkeys switched off, or no public https address:
-        the address entered counts, a request's own does not). A session through a provider whose entry checks the
-        factor is the sign-in's (``provider_checked``, ``totp.provider_checks``)."""
+        the address entered counts, a request's own does not), or one linked only to providers whose entries check
+        the factor themselves (``trusted_providers_only``: then its devices and keys, which have no sign-in of their
+        own, are spared as its sign-ins are). A single session through a provider whose entry checks the factor is
+        the sign-in's (``provider_checked``, ``totp.provider_checks``)."""
         from . import settings_service
 
         account = self.get_account(account_id)
         if account is None:
             return False
         possible = self.passkeys_allowed() and nexkonten.passkeys.can_add(settings_service.public_url(self.db) or "")
-        return nexkonten.common.factor_spared(account, passkeys_possible=possible)
+        return nexkonten.common.factor_spared(account, passkeys_possible=possible,
+                                              trusted_providers_only=self._trusted_providers_only(int(account_id)))
+
+    def _trusted_providers_only(self, account_id: int) -> bool:
+        """At least one link to a provider, and every linked provider is trusted with the second factor (konten
+        1.4.0)."""
+        trusts = list(self.db.scalars(
+            select(OidcProvider.trusts_second_factor)
+            .join(OidcLink, OidcLink.provider_id == OidcProvider.id)
+            .where(OidcLink.account_id == account_id)
+        ))
+        return bool(trusts) and all(trusts)
 
     # --- Pictures ------------------------------------------------------------------------------------------------
     def set_provider_picture(self, account_id: AccountId, picture: Picture) -> bool:
