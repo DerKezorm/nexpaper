@@ -135,7 +135,7 @@ def test_a_text_that_takes_too_long_leaves_the_document_with_its_pages_and_the_r
     from app.services import ocr
 
     monkeypatch.setattr(ocr, "PAGE_BUDGET", (0, 120))
-    made = upload_one(client, "Lang.pdf", make_pdf(["eins", "zwei", "drei"]))
+    made = upload_one(client, "Lang.pdf", make_pdf(["eins", "Seite zwei", "drei"]))
     process_all()
     document = client.get(f"/api/v1/documents/{made['id']}").json()
     assert document["status"] == "inbox" and document["pages"] == 3 and document["process_error"] == "ocr_timeout"
@@ -149,7 +149,8 @@ def test_a_text_that_takes_too_long_leaves_the_document_with_its_pages_and_the_r
     process_all()
     document = client.get(f"/api/v1/documents/{made['id']}").json()
     assert document["process_error"] == "" and document["pages"] == 3
-    assert client.get(f"/api/v1/documents/{made['id']}/versions/1/text").json()["pages"][1].strip() == "zwei"
+    # Two words, not one: a single short word alone on a page is read differently by Tesseract 5.5 ("zwel").
+    assert client.get(f"/api/v1/documents/{made['id']}/versions/1/text").json()["pages"][1].strip() == "Seite zwei"
 
 
 def test_a_text_that_cannot_be_read_for_good_is_not_tried_again(
