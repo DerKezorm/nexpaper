@@ -29,12 +29,12 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /app
 
 # curl for the healthcheck, gosu to drop root at start. Tesseract reads the text of scans (through ocrmypdf), with the
-# six languages the settings offer: all of them are in the image, nothing is loaded at run time. No Ghostscript:
+# seven languages the settings offer: all of them are in the image, nothing is loaded at run time. No Ghostscript:
 # ocrmypdf draws the pages with PDFium and writes a plain searchable PDF (no PDF/A), which needs none.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl gosu \
-        tesseract-ocr tesseract-ocr-deu tesseract-ocr-eng tesseract-ocr-fra tesseract-ocr-nld tesseract-ocr-pol \
-        tesseract-ocr-tur \
+        tesseract-ocr tesseract-ocr-deu tesseract-ocr-eng tesseract-ocr-fra tesseract-ocr-ita tesseract-ocr-nld \
+        tesseract-ocr-pol tesseract-ocr-tur \
     && rm -rf /var/lib/apt/lists/*
 
 COPY backend/requirements.txt ./

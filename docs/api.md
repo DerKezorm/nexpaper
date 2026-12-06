@@ -373,8 +373,8 @@ as long as it works, with or without downloading; the file itself only with `all
 
 Reading a file has a second step: the text. A page that carries text of its own (30 letters and digits or more) keeps
 it (read with PDFium); a page with less (a scan, a photo, a scan with a page number or a footer as text) is recognised by
-Tesseract through ocrmypdf, in the worker process, with the languages the operator chose (`deu`, `eng`, `fra`, `nld`,
-`pol`, `tur`, all in the image; nothing is loaded at run time), straightened and turned upright when that is on. The
+Tesseract through ocrmypdf, in the worker process, with the languages the operator chose (`deu`, `eng`, `fra`, `ita`,
+`nld`, `pol`, `tur`, all in the image; nothing is loaded at run time), straightened and turned upright when that is on. The
 result is a searchable copy beside the original (`GET …/archive`); the original and its checksum stay as they came. The
 time limit of this step: per page ten times the average of the last documents (the operator's limit per ten pages
 while nothing was read), at most `max_seconds` for a document (one hour from the start). When only the text could not

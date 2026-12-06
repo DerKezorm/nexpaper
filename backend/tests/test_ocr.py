@@ -123,6 +123,14 @@ def test_the_languages_of_the_settings_are_used(client: TestClient, operator: Ac
     assert answer["languages"] == "fra+nld" and "facture" in words_of(answer)
 
 
+def test_an_italian_scan_is_read_with_italian(client: TestClient, operator: Account) -> None:
+    assert client.put("/api/v1/settings/ocr", json={"languages": ["ita"]}).status_code == 200
+    made = upload_one(client, "Fattura.pdf", scan_pdf(sheet(["Fattura numero 2026-17", "Importo totale 99,00 EUR"])))
+    process_all()
+    answer = text_of(client, made["id"])
+    assert answer["languages"] == "ita" and "fattura" in words_of(answer)
+
+
 def tesseracts() -> int:
     """How many Tesseract processes run on this machine (read from /proc)."""
     count = 0

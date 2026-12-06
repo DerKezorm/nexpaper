@@ -1,5 +1,5 @@
 /**
- * Server › Text recognition, the card "Texterkennung", as nexnotes': the six languages of the server as the kit's choice
+ * Server › Text recognition, the card "Texterkennung", as nexnotes': the seven languages of the server as the kit's choice
  * of several (`Segment multiple`, plan "Einstellungen") right under the head with the chosen ones marked, a change saved at once (in the order of the offer, never the last language off); under
  * "Verarbeitung" the two switches, the queue with the pace, and an honest line when the server has no recognition.
  */
@@ -11,7 +11,7 @@ const server = new Server()
 const page = new Page()
 
 const state = {
-  languages: ['deu', 'eng'], offered: ['deu', 'eng', 'fra', 'nld', 'pol', 'tur'], straighten: true, blank_pages: true, jobs: 1,
+  languages: ['deu', 'eng'], offered: ['deu', 'eng', 'fra', 'ita', 'nld', 'pol', 'tur'], straighten: true, blank_pages: true, jobs: 1,
   available: true, running: 1, waiting: 0, seconds_per_page: 4, max_seconds: 3600, long_document_pages: 300,
 }
 
@@ -48,11 +48,11 @@ function field(label: string): HTMLInputElement {
 }
 
 describe('the card of the text recognition', () => {
-  it('shows its words, the six languages and the queue', async () => {
+  it('shows its words, the seven languages and the queue', async () => {
     await page.show(<OcrCard />)
     expect(page.text).toContain('Texterkennung')
     expect(page.text).toContain('Sprachen, die in Scans, Fotos und PDFs gelesen werden. PDFs, die schon Text haben, bleiben, wie sie sind.')
-    expect([...document.querySelectorAll('[data-segment="multiple"] button')].map((b) => b.textContent)).toEqual(['Deutsch', 'Englisch', 'Französisch', 'Niederländisch', 'Polnisch', 'Türkisch'])
+    expect([...document.querySelectorAll('[data-segment="multiple"] button')].map((b) => b.textContent)).toEqual(['Deutsch', 'Englisch', 'Französisch', 'Italienisch', 'Niederländisch', 'Polnisch', 'Türkisch'])
     // As in nexnotes: the languages are the first thing in the card; nexpaper's own below in a box with its heading.
     const card = document.querySelector('[data-card="ocr"]')!
     expect(card.querySelector('[role="group"]')!.getAttribute('data-testid')).toBe('ocr-languages')
@@ -63,7 +63,7 @@ describe('the card of the text recognition', () => {
     expect(chip('Deutsch').getAttribute('aria-checked')).toBe('true')
     expect(chip('Polnisch').getAttribute('aria-checked')).toBe('false')
     // Nothing is loaded later: the hint says so.
-    expect(page.text).toContain('Diese sechs bringt nexpaper mit, nachgeladen wird nichts.')
+    expect(page.text).toContain('Diese sieben bringt nexpaper mit, nachgeladen wird nichts.')
     expect(page.text).not.toContain('beim ersten Gebrauch')
     expect(document.querySelector('[data-testid="queue-line"]')!.textContent).toBe(
       '1 Dokument in Arbeit, 0 wartend. Im Schnitt 4 Sekunden je Seite auf diesem Server. Immer nur ein Dokument auf einmal, damit der Rest flüssig bleibt.',

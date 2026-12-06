@@ -79,7 +79,7 @@ def test_a_link_hands_out_the_text_only_when_it_allows_downloading(client: TestC
 
 def test_the_operator_chooses_languages_and_switches(client: TestClient, operator: Account) -> None:
     answer = client.get("/api/v1/settings/ocr").json()
-    assert answer["languages"] == ["deu", "eng"] and answer["offered"] == ["deu", "eng", "fra", "nld", "pol", "tur"]
+    assert answer["languages"] == ["deu", "eng"] and answer["offered"] == ["deu", "eng", "fra", "ita", "nld", "pol", "tur"]
     assert answer["straighten"] is True and answer["blank_pages"] is True and answer["jobs"] == 1
     assert answer["running"] == 0 and answer["waiting"] == 0 and answer["seconds_per_page"] is None
     assert isinstance(answer["available"], bool)

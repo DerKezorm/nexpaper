@@ -56,7 +56,7 @@ what the container image installs; on Linux `uvicorn[standard]` adds uvloop). Th
 ### Text recognition: Tesseract
 
 The image installs Tesseract from Debian (`tesseract-ocr`, Apache-2.0) with the trained data for German, English,
-French, Dutch, Polish, Turkish and for finding the orientation of a page (`tesseract-ocr-*`, Apache-2.0), and Leptonica,
+French, Italian, Dutch, Polish, Turkish and for finding the orientation of a page (`tesseract-ocr-*`, Apache-2.0), and Leptonica,
 which Tesseract uses (BSD-2-Clause style). Their notices are in `/usr/share/doc/` of the image. Ghostscript is not in the
 image: OCRmyPDF draws the pages with PDFium and writes a plain PDF, which needs none.
 

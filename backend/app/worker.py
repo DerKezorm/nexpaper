@@ -583,7 +583,7 @@ def render_pages(request: dict[str, Any]) -> dict[str, Any]:
 #: the little text included).
 MIN_PAGE_CHARACTERS = 30
 #: The languages the image carries (``Dockerfile``); nothing else is asked for, nothing is loaded at run time.
-LANGUAGES = ("deu", "eng", "fra", "nld", "pol", "tur")
+LANGUAGES = ("deu", "eng", "fra", "ita", "nld", "pol", "tur")
 
 
 def page_texts(path: Path, max_chars: int) -> list[str]:

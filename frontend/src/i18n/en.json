@@ -1164,11 +1164,12 @@
       "deu": "German",
       "eng": "English",
       "fra": "French",
+      "ita": "Italian",
       "nld": "Dutch",
       "pol": "Polish",
       "tur": "Turkish"
     },
-    "languagesHint": "Each additional language makes the recognition a little slower. nexpaper brings these six along and loads nothing later.",
+    "languagesHint": "Each additional language makes the recognition a little slower. nexpaper brings these seven along and loads nothing later.",
     "straighten": "Straighten skewed pages and turn them upright",
     "straightenHint": "Pages that are upside down too.",
     "blank": "Treat blank pages as separator sheets",
