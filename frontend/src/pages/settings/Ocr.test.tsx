@@ -63,7 +63,7 @@ describe('the card of the text recognition', () => {
     expect(chip('Deutsch').getAttribute('aria-checked')).toBe('true')
     expect(chip('Polnisch').getAttribute('aria-checked')).toBe('false')
     // Nothing is loaded later: the hint says so.
-    expect(page.text).toContain('Deutsch, Englisch, Französisch und Italienisch sind eingebaut')
+    expect(page.text).toContain('Diese sieben bringt nexpaper mit, nachgeladen wird nichts.')
     expect(page.text).not.toContain('beim ersten Gebrauch')
     expect(document.querySelector('[data-testid="queue-line"]')!.textContent).toBe(
       '1 Dokument in Arbeit, 0 wartend. Im Schnitt 4 Sekunden je Seite auf diesem Server. Immer nur ein Dokument auf einmal, damit der Rest flüssig bleibt.',

@@ -570,7 +570,7 @@
     "invalid_cursor": "L'elenco dei risultati è cambiato. Riavvia la ricerca.",
     "search_too_slow": "La ricerca richiede troppo tempo. Aggiungi parole o filtri per restringerla.",
     "search_too_often": "Hai avviato troppe ricerche. Riprova tra poco.",
-    "not_in_trash": "Il documento non è più nella cestino. Ricarica la pagina.",
+    "not_in_trash": "Il documento non è più nel cestino. Ricarica la pagina.",
     "invalid_order": "Non esiste un tale ordine.",
     "invalid_page": "Non esiste una pagina del genere.",
     "cursor_and_page": "L'elenco dei risultati è cambiato. Riavvia la ricerca.",
@@ -884,9 +884,9 @@
     },
     "disk": {
       "title": "Come i file si trovano sul disco",
-      "text": "Leggebile anche senza nexpaper. Se mai smettere di usare nexpaper, mantieni le tue cartelle.",
-      "note": "Gli originali non sono mai cambiati, e ogni file porta un checksum. Da una foto nexpaper fa un PDF accanto a esso. I documenti cancellati rimangono 30 giorni nella cestino, poi sono andati con i loro file.",
-      "english": "Dove manca la data, il mittente o il tipo, le cartelle e i file sul disco hanno nomi in inglese: “undated”, “no sender”, “Document”. L'app mostra loro tradotto."
+      "text": "Leggibile anche senza nexpaper. Se un giorno smetterai di usare nexpaper, conserva le tue cartelle.",
+      "note": "Gli originali non vengono mai modificati e ogni file ha un checksum. Da una foto nexpaper crea un PDF accanto all'originale. I documenti eliminati restano nel cestino per 30 giorni, poi vengono eliminati insieme ai relativi file.",
+      "english": "Se mancano la data, il mittente o la tipologia, le cartelle e i file sul disco hanno nomi inglesi: “undated”, “no sender”, “Document”. L'app li mostra tradotti."
     }
   },
   "phone": {
@@ -1169,7 +1169,7 @@
       "pol": "Polacco",
       "tur": "Turco"
     },
-    "languagesHint": "Ogni lingua aggiuntiva rallenta un po' il riconoscimento. Tedesco, inglese, francese e italiano sono inclusi; le sette lingue per il riconoscimento sono sempre disponibili.",
+    "languagesHint": "Ogni lingua aggiuntiva rallenta un po' il riconoscimento. nexpaper include queste sette lingue e non ne scarica altre in seguito.",
     "straighten": "Raddrizzare le pagine cucite e girarle dritto",
     "straightenHint": "Pagine che sono anche fuori controllo.",
     "blank": "Trattare pagine vuote come fogli separatori",
@@ -1230,7 +1230,7 @@
       "amount": "Importo",
       "vault": "Archivio",
       "owner": "Appartene a",
-      "tags": "Tags",
+      "tags": "Tag",
       "dates": "Date",
       "addDate": "Data",
       "removeDate": "Rimuovi {{kind}}",
@@ -1479,7 +1479,7 @@
       "details": "Dettagli",
       "text": "Testo",
       "notes": "Note",
-      "notesCount": "Note ( {{count}})",
+      "notesCount": "Note ({{count}})",
       "versions": "Versioni",
       "history": "Storia"
     },
@@ -1515,7 +1515,7 @@
       "and": "{{first}} e {{last}}",
       "andChanged": "e cambiato {{fields}}",
       "created": "aggiunto: {{source}}",
-      "createdFromArchive": "aggiunto: preso da Paperless come il PDF Paperless fatto del file ( {{what}} ). nexpaper non prende quel tipo di file stesso.",
+      "createdFromArchive": "Aggiunto da Paperless come PDF generato dal file ({{what}}). nexpaper non importa direttamente questo tipo di file.",
       "otherFile": "un altro tipo di file",
       "createdOriginalMissing": "aggiunto: preso da Paperless, il file originale mancava lì, la versione ricercabile è stata presa invece",
       "changed": "cambiato {{fields}}",
@@ -1536,7 +1536,7 @@
         "reference": "il riferimento"
       },
       "moved": "spostato da {{from}} a {{to}}",
-      "shared": "condiviso con {{person}} ( {{right}})",
+      "shared": "condiviso con {{person}} ({{right}})",
       "shareChanged": "impostare il diritto di {{person}} a {{right}}",
       "unshared": "non lo condivide più con {{person}}",
       "linkCreated_one": "ha fatto un link per un giorno",
@@ -1949,9 +1949,9 @@
   },
   "confirm": {
     "trash": {
-      "title": "Spostarsi nella cestino?",
-      "text": "\" {{title}} \" rimane {{days}} giorni nella cestino e può essere riportato indietro fino ad allora. Dopo di che è andato con i suoi file.",
-      "confirm": "Spostarsi nella cestino"
+      "title": "Spostare nel cestino?",
+      "text": "\"{{title}}\" rimane nel cestino per {{days}} giorni e può essere ripristinato entro tale termine. Dopodiché verrà eliminato insieme ai suoi file.",
+      "confirm": "Sposta nel cestino"
     },
     "purge": {
       "title": "Eliminare definitivamente?",
@@ -1970,118 +1970,118 @@
     },
     "sender": {
       "title": "Eliminare il mittente?",
-      "text": "\" {{name}} \" lascia la archivio. I documenti con questo mittente non hanno più mittente. Questo non può essere annullato.",
+      "text": "\"{{name}}\" verrà rimosso dall'archivio. I documenti di questo mittente non avranno più un mittente. L'operazione non può essere annullata.",
       "confirm": "Elimina il mittente"
     },
     "senderUsed": {
       "title": "Eliminare il mittente?",
-      "text": "I documenti {{count}} hanno \" {{name}} \" come mittente. Non hanno un mittente dopo. Questo non può essere annullato.",
+      "text": "{{count}} documenti hanno “{{name}}” come mittente. Dopo la rimozione non avranno più un mittente. L'operazione non può essere annullata.",
       "confirm": "Eliminare comunque"
     },
     "rule": {
       "title": "Eliminare la regola?",
-      "text": "I nuovi documenti non ottengono nulla da questa regola dopo. Documenti già depositati rimanere come sono. Questo non può essere annullato.",
+      "text": "I nuovi documenti non saranno più interessati da questa regola. I documenti già archiviati resteranno invariati. L'operazione non può essere annullata.",
       "confirm": "Cancella la regola"
     },
     "kind": {
       "title": "Eliminare il tipo?",
-      "text": "Il tipo \" {{name}} \" lascia la lista. Documenti con esso rimangono, ma non hanno alcun tipo dopo. Questo non può essere annullato.",
+      "text": "Il tipo “{{name}}” verrà rimosso dall'elenco. I documenti che lo usano resteranno, ma non avranno più un tipo. L'operazione non può essere annullata.",
       "confirm": "Eliminare il tipo"
     },
     "kindUsed": {
       "title": "Eliminare il tipo?",
-      "text": "I documenti {{count}} hanno il tipo \" {{name}} \". Non hanno nessun tipo dopo. Questo non può essere annullato.",
+      "text": "{{count}} documenti hanno il tipo “{{name}}”. Dopo la rimozione non avranno più un tipo. L'operazione non può essere annullata.",
       "confirm": "Eliminare comunque"
     },
     "link": {
       "title": "Ritira il link?",
-      "text": "Chi ha il link a \" {{title}} \" non può più raggiungere il documento dopo. Un nuovo link è sempre possibile.",
-      "confirm": "Collegamento di prelievo"
+      "text": "Chi possiede il link a “{{title}}” non potrà più accedere al documento. Potrai sempre creare un nuovo link.",
+      "confirm": "Revoca il link"
     },
     "unshare": {
-      "title": "Smettere di condividere con {{name}} ?",
-      "text": "\" {{title}} \" non è più condiviso con {{name}} uno per uno.",
-      "confirm": "Fermati."
+      "title": "Interrompere la condivisione con {{name}}?",
+      "text": "“{{title}}” non sarà più condiviso direttamente con {{name}}.",
+      "confirm": "Interrompi la condivisione"
     },
     "export": {
       "title": "Eliminare l'esportazione?",
-      "text": "Il file ZIP viene cancellato e i link a esso smettere di funzionare. Questo non può essere annullato; è possibile una nuova esportazione.",
-      "confirm": "Eliminare l'esportazione"
+      "text": "Il file ZIP verrà eliminato e i relativi link smetteranno di funzionare. L'operazione non può essere annullata; potrai creare una nuova esportazione.",
+      "confirm": "Elimina l'esportazione"
     },
     "exportLink": {
-      "title": "Ritiro il link all'esportazione?",
-      "text": "Chiunque abbia il link per {{name}} non può più ottenere il file ZIP dopo. Un nuovo link è sempre possibile.",
-      "confirm": "Collegamento di prelievo"
+      "title": "Revocare il link all'esportazione?",
+      "text": "Chiunque abbia il link a {{name}} non potrà più scaricare il file ZIP. Potrai sempre creare un nuovo link.",
+      "confirm": "Revoca il link"
     },
     "device": {
-      "title": "Chiudere il dispositivo?",
-      "text": "\" {{name}} \" non può più raggiungere nexpaper dopo. Per usarlo di nuovo, abbinalo di nuovo.",
-      "confirm": "Dispositivo di blocco"
+      "title": "Disconnettere il dispositivo?",
+      "text": "“{{name}}” non potrà più accedere a nexpaper. Per usarlo di nuovo, dovrai associarlo nuovamente.",
+      "confirm": "Disconnetti il dispositivo"
     },
     "pushDevice": {
       "title": "Rimuovere il dispositivo?",
-      "text": "\" {{name}} \" non riceve più notifiche dopo fino a quando non si registra di nuovo.",
-      "confirm": "Rimuovere il dispositivo"
+      "text": "“{{name}}” non riceverà più notifiche finché non verrà registrato di nuovo.",
+      "confirm": "Rimuovi il dispositivo"
     },
     "mailSender": {
       "title": "Rimuovere l'indirizzo?",
-      "text": "Mails da {{address}} non atterrare più nella vostra casella di posta dopo. Puoi confermarlo più tardi.",
+      "text": "Le email da {{address}} non verranno più recapitate nella tua casella di posta. Potrai confermare di nuovo l'indirizzo in seguito.",
       "confirm": "Rimuovi l'indirizzo"
     },
     "invite": {
-      "title": "Ritirata l'invito?",
-      "text": "Il collegamento dell'invito smette di funzionare. Un nuovo invito è sempre possibile.",
-      "confirm": "Ritiro invito"
+      "title": "Revocare l'invito?",
+      "text": "Il link dell'invito non funzionerà più. Potrai sempre inviare un nuovo invito.",
+      "confirm": "Revoca l'invito"
     },
     "avatar": {
       "title": "Rimuovere l'immagine del profilo?",
-      "text": "L'immagine viene cancellata. È possibile caricare una nuova in qualsiasi momento.",
+      "text": "L'immagine verrà eliminata. Potrai caricarne una nuova in qualsiasi momento.",
       "confirm": "Rimuovi l'immagine"
     },
     "paperless": {
-      "title": "Dimentica il legame con Paperless?",
-      "text": "L'indirizzo e la chiave di accesso vengono eliminati. Documenti già presi in consegna. Per un'altra importazione si entra entrambi di nuovo.",
-      "confirm": "Lascia perdere la connessione"
+      "title": "Dimenticare il collegamento a Paperless?",
+      "text": "L'indirizzo e la chiave di accesso verranno eliminati. I documenti già importati resteranno. Per importare di nuovo, dovrai inserire entrambi i dati.",
+      "confirm": "Dimentica il collegamento"
     },
     "mailAddress": {
       "title": "Rimuovere l'indirizzo e-mail?",
-      "text": "L'indirizzo {{address}} viene cancellato. Senza un indirizzo non c'è alcun link per ripristinare la password e nessun avviso per posta. Puoi entrare una nuova dopo.",
+      "text": "L'indirizzo {{address}} verrà rimosso. Senza un indirizzo email non sarà possibile ricevere un link per reimpostare la password né gli avvisi via email. Potrai aggiungerne uno nuovo in seguito.",
       "confirm": "Rimuovi l'indirizzo"
     },
     "oidcLink": {
       "title": "Scollegare l'account?",
-      "text": "Successivamente non si accede più con {{name}} ma con la password. Il link può essere rifatto più tardi.",
-      "confirm": "Un link"
+      "text": "Da quel momento {{name}} non potrà più accedere tramite il provider, ma solo con la password. Il collegamento potrà essere ripristinato in seguito.",
+      "confirm": "Scollega"
     },
     "tag": {
       "title": "Eliminare il tag?",
-      "text": "Il tag “ {{name}} ” lascia la archivio. Questo non può essere riportato indietro.",
+      "text": "Il tag “{{name}}” verrà rimosso dall'archivio. L'operazione non può essere annullata.",
       "confirm": "Cancella tag"
     },
     "tagUsed": {
       "title": "Eliminare il tag?",
-      "text": "I documenti {{count}} portano il tag “ {{name}} ”. Li ha tolti. Questo non può essere riportato indietro.",
+      "text": "{{count}} documenti hanno il tag “{{name}}”. Il tag verrà rimosso da tutti. L'operazione non può essere annullata.",
       "confirm": "Eliminare comunque"
     },
     "kindServer": {
       "title": "Eliminare il tipo?",
-      "text": "Il tipo “ {{name}}” appartiene a tutte gli archivi. È tolto ogni documento che lo ha, anche nelgli archivi che non si vede. Questo non può essere riportato indietro.",
+      "text": "Il tipo “{{name}}” è disponibile in tutti gli archivi. Verrà rimosso da tutti i documenti che lo usano, anche da quelli negli archivi che non puoi vedere. L'operazione non può essere annullata.",
       "confirm": "Eliminare il tipo"
     },
     "merge": {
-      "title": "Sergente?",
-      "senders_one": "Il documento di “ {{from}} ” ottiene “ {{into}} ” come suo mittente. “ {{from}} ” è cancellato. Questo non può essere riportato indietro.",
-      "senders_other": "I documenti {{count}} di “ {{from}} ” ottenere “ {{into}} ” come loro mittente. “ {{from}} ” è cancellato. Questo non può essere riportato indietro.",
-      "kinds_one": "Il documento di tipo “ {{from}} ” ottiene il tipo “ {{into}} ”. “ {{from}} ” è cancellato. Questo non può essere riportato indietro.",
-      "kinds_other": "I documenti {{count}} di tipo “ {{from}} ” ottenere il tipo “ {{into}} ”. “ {{from}} ” è cancellato. Questo non può essere riportato indietro.",
-      "tags_one": "Il documento con il tag “ {{from}} ” ottiene “ {{into}} ”. “ {{from}} ” è cancellato. Questo non può essere riportato indietro.",
-      "tags_other": "I documenti {{count}} con il tag “ {{from}} ” ottenere “ {{into}} ”. “ {{from}} ” è cancellato. Questo non può essere riportato indietro.",
-      "unused": "“ {{from}} ” non ha alcun documento e viene cancellato. Questo non può essere riportato indietro.",
-      "confirm": "Merge"
+      "title": "Unisci?",
+      "senders_one": "Il mittente del documento “{{from}}” diventerà “{{into}}”. “{{from}}” verrà eliminato. L'operazione non può essere annullata.",
+      "senders_other": "Il mittente di {{count}} documenti “{{from}}” diventerà “{{into}}”. “{{from}}” verrà eliminato. L'operazione non può essere annullata.",
+      "kinds_one": "Il tipo del documento “{{from}}” diventerà “{{into}}”. “{{from}}” verrà eliminato. L'operazione non può essere annullata.",
+      "kinds_other": "Il tipo di {{count}} documenti “{{from}}” diventerà “{{into}}”. “{{from}}” verrà eliminato. L'operazione non può essere annullata.",
+      "tags_one": "Il tag “{{from}}” del documento diventerà “{{into}}”. “{{from}}” verrà eliminato. L'operazione non può essere annullata.",
+      "tags_other": "Il tag “{{from}}” di {{count}} documenti diventerà “{{into}}”. “{{from}}” verrà eliminato. L'operazione non può essere annullata.",
+      "unused": "“{{from}}” non è associato ad alcun documento e verrà eliminato. L'operazione non può essere annullata.",
+      "confirm": "Unisci"
     },
     "leaveVault": {
       "title": "Uscire da “{{name}}”?",
-      "text": "Poi non vedi niente in questo archivio. Documenti condivisi con voi uno per uno soggiorno visibile. Torni solo quando qualcuno condivide di nuovo il caveau con te."
+      "text": "Da quel momento non potrai più vedere i documenti di questo archivio. I documenti condivisi direttamente con te resteranno visibili. Potrai rientrare solo se qualcuno condividerà di nuovo l'archivio con te."
     }
   },
   "kinds": {
@@ -2089,12 +2089,12 @@
       "button": "Nuovo tipo",
       "option": "+ Nuovo tipo",
       "label": "Nuovo tipo per questo archivio",
-      "placeholder": "per esempio Lease",
+      "placeholder": "per esempio Locazione",
       "make": "Creare",
       "take": "Usa questo",
-      "exists": "\" {{name}} \" esiste già. Sarà scelto.",
+      "exists": "“{{name}}” esiste già. Verrà selezionato.",
       "like": "Intendevi:",
-      "useThis": "Scegliere {{name}}"
+      "useThis": "Usa {{name}}"
     }
   },
   "pagetools": {
@@ -2117,11 +2117,11 @@
       "saved": "Salvata come nuova versione. L'originale è conservato.",
       "unchanged": "Non è cambiato niente.",
       "splitDone": "Spalato in 2 documenti. Entrambi aspettano nella casella di posta.",
-      "reload": "Reload"
+      "reload": "Ricarica"
     },
     "merge": {
-      "title": "Iscriviti",
-      "intro": "Le pagine dei documenti scelti vanno dopo quelle di “ {{title}} ”. Gli altri vanno nella cestino; i loro appunti e tag vengono.",
+      "title": "Unisci",
+      "intro": "Le pagine dei documenti selezionati verranno aggiunte dopo quelle di “{{title}}”. Gli altri documenti verranno spostati nel cestino; note e tag verranno mantenuti.",
       "search": "Documenti di ricerca",
       "order": "Ordine",
       "keeps": "mantiene i suoi campi",
@@ -2130,8 +2130,8 @@
       "remove": "Fuori: {{title}}",
       "add": "Aggiungi: {{title}}",
       "none": "Niente trovato.",
-      "go": "Iscriviti",
-      "done": "Iscriviti: ora {{count}} pagine."
+      "go": "Unisci",
+      "done": "Unione completata: ora ci sono {{count}} pagine."
     },
     "split": {
       "title": "Dividi la scansione del lotto?",
@@ -2155,7 +2155,7 @@
       "join": "Unisciti di nuovo",
       "separator": "Separatore",
       "notSeparator": "Tenere pagina {{n}} , nessun separatore",
-      "part": "{{title}} ( {{n}})",
+      "part": "{{title}} ({{n}})",
       "partPages_one": "{{list}}",
       "partPages_other": "Pagine {{list}}",
       "go_one": "Spalato nel documento {{count}}",
@@ -2205,7 +2205,7 @@
       "version_changed": "Il documento è cambiato nel frattempo. Date un'altra occhiata.",
       "version_pending": "Una nuova versione è in elaborazione. Attendi che sia pronta.",
       "not_ready": "Il documento è ancora in fase di lettura.",
-      "in_trash": "Il documento e' nella cestino. Ripristinare prima.",
+      "in_trash": "Il documento è nel cestino. Ripristinalo prima.",
       "no_pages": "Questo documento non ha pagine da modificare.",
       "invalid_pages": "Queste pagine non corrispondono al documento.",
       "invalid_merge": "Seleziona almeno un altro documento, una sola volta ciascuno.",
@@ -2275,18 +2275,18 @@
       "text": "Su una quota di rete (NFS, SMB) SQLite può perdere dati. nexpaper ci avverte, qui e nel registro all'inizio. I documenti stessi possono risiedere sul NAS."
     },
     "network": {
-      "title": "Il database si trova su una quota di rete ( {{type}} ).",
-      "text": "SQLite può perdere i dati lì o rimanere bloccato, perché il blocco sulla rete non è affidabile. Mettere la cartella dati (/dati) su un disco locale. Solo /data/dokumente può mentire sul NAS."
+      "title": "Il database si trova su una condivisione di rete ({{type}}).",
+      "text": "SQLite può perdere dati o bloccarsi, perché il blocco dei file in rete non è affidabile. Sposta la cartella dei dati (/data) su un disco locale. Solo /data/dokumente può trovarsi sul NAS."
     },
     "unknown": {
       "title": "Non riesco a capire dove si trova il database.",
-      "text": "Su un server Linux con Docker nexpaper può vederlo. Controllare se stessi che la cartella dei dati si trova su un disco locale e non su una quota di rete."
+      "text": "Su un server Linux con Docker, nexpaper può rilevarlo. Verifica che la cartella dei dati si trovi su un disco locale e non su una condivisione di rete."
     },
     "documentsOnShare": "I documenti si trovano su una quota di rete. Va bene.",
     "uses": "nexpaper prende",
     "part": "{{name}} {{size}}",
-    "bar": "nexpaper prende {{own}} , {{used}} di {{total}} sul disco sono in uso",
-    "diskFree": "{{free}} di {{total}} ancora libero sul drive",
+    "bar": "nexpaper usa {{own}}; {{used}} di {{total}} dello spazio su disco sono occupati",
+    "diskFree": "{{free}} di {{total}} ancora disponibili sul disco",
     "originalsName": "originali"
   },
   "order": {
@@ -2294,52 +2294,52 @@
     "intro": "Scegli come organizzare i documenti. Ogni voce mostra quanti documenti contiene. Chi gestisce un archivio può rinominare, unire ed eliminare le relative voci.",
     "menu": "Organizzare",
     "tabs": {
-      "senders": "Inviatori",
+      "senders": "Mittenti",
       "kinds": "Tipi",
-      "tags": "Tags"
+      "tags": "Tag"
     },
     "vault": "archivio",
     "all": "Tutti",
-    "everywhere": "Per tutte gli archivi",
+    "everywhere": "In tutti gli archivi",
     "search": {
       "senders": "Cerca i mittenti",
-      "kinds": "Tipo di ricerca",
-      "tags": "Tag di ricerca"
+      "kinds": "Cerca i tipi",
+      "tags": "Cerca i tag"
     },
     "sort": "Ordina",
     "sortName": "Per nome",
-    "sortDocuments": "La maggior parte dei documenti prima",
+    "sortDocuments": "Prima quelli con più documenti",
     "documents_zero": "nessun documento",
     "documents_one": "Documento {{count}}",
     "documents_other": "Documenti {{count}}",
-    "inTrash": "{{count}} nella cestino",
+    "inTrash": "{{count}} nel cestino",
     "rename": "Nome",
-    "merge": "Merge",
+    "merge": "Unisci",
     "delete": "Cancella",
     "action": "{{action}}: {{name}}",
     "empty": {
       "senders": "Nessun mittente. Compariranno quando un documento ne avrà uno.",
       "kinds": "Ancora niente.",
-      "tags": "Ancora niente tag. Essi appaiono una volta che un documento ha uno."
+      "tags": "Ancora nessun tag. Compariranno quando un documento ne avrà uno."
     },
     "noMatch": "Niente corrisponde.",
     "shown": "{{shown}} di {{total}}",
     "more": "Mostra di più",
     "readOnly": "Puoi guardare solo in questo archivio.",
-    "serverKind": "Viene con il nexpaper. L'operatore si occupa dei tipi per tutte gli archivi.",
+    "serverKind": "Incluso con nexpaper. L'operatore gestisce i tipi condivisi da tutti gli archivi.",
     "renameTitle": {
       "senders": "Nome del mittente",
-      "kinds": "Rinominare tipo",
+      "kinds": "Rinomina il tipo",
       "tags": "Rinominare il tag"
     },
     "newName": "Nuovo nome",
-    "exists": "Questo nome esiste già. Utilizzare “Merge” per unire i due.",
+    "exists": "Questo nome esiste già. Usa “Unisci” per accorpare i due.",
     "same": "Questo è già il nome.",
     "mergeTitle": "Unisci “{{name}}”",
     "mergeText": {
-      "senders": "Quale mittente dovrebbe “ {{name}}” diventare? Solo i mittenti della stessa archivio si qualificano.",
-      "kinds": "Quale tipo dovrebbe “ {{name}}” diventare? I tipi per tutte gli archivi e quelli della stessa archivio si qualificano.",
-      "tags": "Quale tag dovrebbe “ {{name}} ” diventare? Solo i tag della stessa archivio si qualificano."
+      "senders": "In quale mittente vuoi trasformare “{{name}}”? Puoi scegliere solo tra mittenti dello stesso archivio.",
+      "kinds": "In quale tipo vuoi trasformare “{{name}}”? Puoi scegliere tra i tipi condivisi da tutti gli archivi e quelli dello stesso archivio.",
+      "tags": "In quale tag vuoi trasformare “{{name}}”? Puoi scegliere solo tra i tag dello stesso archivio."
     },
     "mergeSearch": "Risultati della ricerca",
     "mergeNone": "Non ci sono altre partite.",
@@ -2348,7 +2348,7 @@
     "newKindWhere": "Per",
     "add": "Aggiungi",
     "done": {
-      "merged": "Merged.",
+      "merged": "Unione completata.",
       "renamed": "Rinominato.",
       "deleted": "Cancellato.",
       "added": "Aggiunto."
@@ -2371,10 +2371,10 @@
     "newOnly": "Mantenere si applica a quelli appena depositati",
     "removed": "{{name}}: niente più tempo. Date impostate per soggiorno a mano.",
     "infoLead": "Continua",
-    "info": "conta dalla fine dell'anno della data del documento: una fattura di 14.03.2026 conservata per 10 anni fino al 31.12.2036. Una volta che il tempo è finito, il documento è nell'archivio sotto “può andare”. nexpaper non cancella nulla da solo, si decide cosa va alla cestino. Se si desidera, accendere “Put scaduto quelli nella cestino da soli” per un tipo: poi nexpaper mette i documenti scaduti nella cestino una volta al giorno, di notte, dove possono essere ripristinati per 30 giorni.",
+    "info": "Il periodo si calcola dalla fine dell'anno indicato nella data del documento: una fattura del 14.03.2026 conservata per 10 anni scade il 31.12.2036. Alla scadenza, il documento appare nell'archivio tra quelli che si possono eliminare. nexpaper non elimina nulla automaticamente: decidi tu cosa spostare nel cestino. Se vuoi, attiva l'opzione “Sposta automaticamente nel cestino i documenti scaduti” per un tipo: nexpaper vi sposterà i documenti scaduti una volta al giorno, di notte. Potrai ripristinarli per 30 giorni.",
     "examples": "Esempi dalla Germania, a partire dal 2026, senza garanzia: le aziende conservano buoni contabili come fatture per 8 anni, libri e conti annuali per 10, lettere commerciali per 6. In privato, le fatture per lavoro su una casa sono tenute 2 anni, altrimenti non c'è più alcun dovere. Che cosa vale per voi, il vostro consulente fiscale sa.",
     "dialogTitle": "{{name}}: tieni premuto il tasto {{years}}",
-    "dialogText": "Ogni documento appena depositato di questo tipo ottiene “Keep fino”: la fine dell'anno della sua data più {{years}} , quindi per uno datato {{today}} è 31.12. {{year}}.",
+    "dialogText": "Ogni nuovo documento di questo tipo avrà la data “Conserva fino al”: fine dell'anno della data del documento più {{years}} anni. Per un documento datato {{today}}, la data sarà il 31.12.{{year}}.",
     "existing_one": "Anche per il {{n}} già lì?",
     "existing_other": "Anche per il {{n}} già lì?",
     "byHand": "{{n}} con una data impostata a mano tenerla.",
@@ -2388,84 +2388,84 @@
     "setQueued": "{{name}}: conservato per {{years}} . I documenti già lì lo ottengono in background in un momento.",
     "fromKind": "Dal tipo {{kind}}: {{years}} dopo la fine di {{year}} .",
     "over": "Il tempo è finito, potrebbe andare.",
-    "byHandNote": "Set a mano.",
-    "back": "Lavorare di nuovo dal tipo ( {{kind}} , {{years}} )",
+    "byHandNote": "Impostato manualmente.",
+    "back": "Ripristina dal tipo ({{kind}}, {{years}})",
     "trashTitle": "Tenere premuto fino a {{date}}",
-    "trashKind": "I documenti del tipo {{kind}} devono rimanere a lungo ( {{years}} ).",
+    "trashKind": "I documenti del tipo {{kind}} devono essere conservati a lungo ({{years}}).",
     "trashHand": "La data è stata impostata a mano sul documento.",
     "trashRunning": "Il tempo non è ancora finito.",
-    "trashAnyway": "Spostarsi nella cestino comunque",
-    "mayGo": "May go",
-    "mayGoIntro": "Il tempo di attesa è finito. nexpaper non cancella nulla da solo, si decide cosa va alla cestino. La stessa lista è nell’archivio sotto “Posso andare”.",
-    "mayGoEmpty": "Niente di cui il tempo di conservazione sia finito.",
+    "trashAnyway": "Sposta comunque nel cestino",
+    "mayGo": "Da eliminare",
+    "mayGoIntro": "Il periodo di conservazione è terminato. nexpaper non elimina nulla automaticamente: decidi tu cosa spostare nel cestino. Lo stesso elenco si trova nell'archivio, nella sezione “Da eliminare”.",
+    "mayGoEmpty": "Nessun documento ha terminato il periodo di conservazione.",
     "pickAll": "Seleziona tutto {{n}}",
     "pick": "Selezionare {{title}}",
-    "toTrash": "Spostarsi nella cestino",
-    "toTrashCount": "Spostarsi nella cestino ( {{n}})",
+    "toTrash": "Sposta nel cestino",
+    "toTrashCount": "Sposta nel cestino ({{n}})",
     "until": "fino a {{date}}",
     "fromKindShort": "dal tipo, {{years}}",
     "byHandShort": "impostato a mano",
     "showAll": "Mostra tutto {{n}}",
-    "askTitle_one": "Spostare il documento {{n}} nella cestino?",
-    "askTitle_other": "Spostare i documenti {{n}} nella cestino?",
+    "askTitle_one": "Spostare il documento {{n}} nel cestino?",
+    "askTitle_other": "Spostare i documenti {{n}} nel cestino?",
     "askText_one": "Il documento resterà nel cestino per 30 giorni e potrai ripristinarlo entro quel termine. Poi verrà eliminato definitivamente insieme ai suoi file.",
     "askText_other": "I documenti resteranno nel cestino per 30 giorni e potrai ripristinarli entro quel termine. Poi verranno eliminati definitivamente insieme ai relativi file.",
-    "done_one": "{{n}} nella cestino. Può essere riportato indietro per 30 giorni.",
-    "done_other": "{{n}} nella cestino. Possono essere portati indietro per 30 giorni.",
-    "failed_one": "{{n}} non poteva essere spostato nella cestino.",
-    "failed_other": "{{n}} non poteva essere spostato nella cestino.",
+    "done_one": "{{n}} nel cestino. Può essere ripristinato entro 30 giorni.",
+    "done_other": "{{n}} nel cestino. Possono essere ripristinati entro 30 giorni.",
+    "failed_one": "Impossibile spostare {{n}} nel cestino.",
+    "failed_other": "Impossibile spostare {{n}} nel cestino.",
     "searchExample": "keep:expired",
-    "searchHelp": "tenere il tempo è finito",
+    "searchHelp": "periodo di conservazione terminato",
     "removeTitle": "{{name}}: nessun tempo di conservazione più",
-    "removeText": "Nuovi documenti di questo tipo non più ottenere “Keep fino a”. Nulla viene cancellato.",
+    "removeText": "I nuovi documenti di questo tipo non avranno più la data “Conserva fino al”. Nessun documento verrà eliminato.",
     "removeChoice": "“Per tutti” toglie la data elaborata dal tipo, “Solo per quelli nuovi” la lascia, da allora in poi come impostato a mano.",
     "removedNew": "{{name}}: non c'è più tempo per i nuovi file. Quelli già lì tengono il loro appuntamento.",
-    "firstOnly": "Mostrati e selezionabili sono i primi {{shown}} di {{total}} . Quello che ti trasferisci nella cestino fa spazio ai prossimi.",
-    "afterText": "Una volta che il tempo è finito, il documento è nell'archivio sotto “può andare”. nexpaper non cancella nulla da solo, si decide cosa va alla cestino.",
-    "afterTextAuto": "Una volta che il tempo è finito, nexpaper lo mette nella cestino da solo, una volta al giorno, di notte (restabile per 30 giorni).",
-    "removeAuto": "L’interruttore “Put scaduto quelli nella cestino da soli” si spegne anche per questo tipo.",
-    "expiredAuto_one": "Va alla cestino stasera, perché “Put scaduto quelli nella cestino da soli” è accesa per questo tipo.",
-    "expiredAuto_other": "Si recano nella cestino stasera, perché “Put scaduto quelli nella cestino da soli” è accesa per questo tipo.",
+    "firstOnly": "Sono mostrati e selezionabili i primi {{shown}} di {{total}}. Spostando documenti nel cestino, libererai spazio per quelli successivi.",
+    "afterText": "Alla scadenza, il documento appare nell'archivio tra quelli che si possono eliminare. nexpaper non elimina nulla automaticamente: decidi tu cosa spostare nel cestino.",
+    "afterTextAuto": "Alla scadenza, nexpaper lo sposta automaticamente nel cestino una volta al giorno, di notte. Potrai ripristinarlo entro 30 giorni.",
+    "removeAuto": "Anche per questo tipo verrà disattivata l'opzione “Sposta automaticamente nel cestino i documenti scaduti”.",
+    "expiredAuto_one": "Verrà spostato nel cestino stanotte perché per questo tipo è attiva l'opzione “Sposta automaticamente nel cestino i documenti scaduti”.",
+    "expiredAuto_other": "Verranno spostati nel cestino stanotte perché per questo tipo è attiva l'opzione “Sposta automaticamente nel cestino i documenti scaduti”.",
     "everywhere": "Riguarda i documenti di questo tipo in ogni archivio, anche in quelli che non si vedono. Il numero conta solo quello che vedi.",
-    "mergeAuto_one": "Il tipo di destinazione mette i documenti scaduti nella cestino da solo; {{n}} di essi è già scaduto.",
-    "mergeAuto_other": "Il tipo di destinazione mette i documenti scaduti nella cestino da solo; {{n}} di essi sono già scaduti.",
-    "mergeAutoNone": "Il tipo di destinazione mette i documenti scaduti nella cestino da solo; nessuno di loro è scaduto ancora.",
+    "mergeAuto_one": "Per il tipo di destinazione è attivo lo spostamento automatico nel cestino dei documenti scaduti; {{n}} è già scaduto.",
+    "mergeAuto_other": "Per il tipo di destinazione è attivo lo spostamento automatico nel cestino dei documenti scaduti; {{n}} sono già scaduti.",
+    "mergeAutoNone": "Per il tipo di destinazione è attivo lo spostamento automatico nel cestino dei documenti scaduti; nessun documento è ancora scaduto.",
     "mergeSeen": "Il numero conta solo quello che vedi.",
-    "goesTonight": "Il tempo è finito. nexpaper lo mette nella cestino stasera.",
-    "goesTonightInbox": "Il tempo è finito. Se lo metti, nexpaper lo mette nella cestino stasera.",
+    "goesTonight": "Il periodo di conservazione è terminato. nexpaper lo sposterà nel cestino stanotte.",
+    "goesTonightInbox": "Il periodo di conservazione è terminato. Se lo metti da parte, nexpaper lo sposterà nel cestino stanotte.",
     "putAway": "di per sé, mantenendo il tempo",
-    "awayHint_one": "nexpaper messo {{n}} documento nella cestino (tempo di conservazione oltre)",
-    "awayHint_other": "nexpaper mettere documenti {{n}} nella cestino (tempo di conservazione oltre)",
-    "awayHintText": "Negli ultimi 30 giorni. Puoi ripristinarli dalla cestino.",
-    "awayHintOpen": "Apri la cestino",
+    "awayHint_one": "nexpaper ha spostato {{n}} documento nel cestino (periodo di conservazione terminato)",
+    "awayHint_other": "nexpaper ha spostato {{n}} documenti nel cestino (periodo di conservazione terminato)",
+    "awayHintText": "Resteranno nel cestino per 30 giorni. Puoi ripristinarli da lì.",
+    "awayHintOpen": "Apri il cestino",
     "filterLabel": "Mantenere",
-    "archiveHint_one": "Un documento può andare",
-    "archiveHint_other": "I documenti {{n}} possono andare",
-    "archiveHintText": "Il loro tempo è finito.",
-    "archiveHintOpen": "Guardali.",
-    "archiveIntro": "Il tempo di conservazione di questi documenti è finito, nelgli archivi in cui si può cambiare le cose. Scegliere quello che va alla cestino; può essere ripristinato lì per 30 giorni.",
-    "archiveIntroAuto": "I tipi con l'interruttore \"Put scaduto quelli nella cestino da soli\" vanno da soli una volta al giorno, di notte; la colonna dice così.",
-    "untilColumn": "Tenere premuto fino a",
-    "goesItself": "va alla cestino da sola",
+    "archiveHint_one": "Un documento da eliminare",
+    "archiveHint_other": "{{n}} documenti da eliminare",
+    "archiveHintText": "Il periodo di conservazione è terminato.",
+    "archiveHintOpen": "Visualizza",
+    "archiveIntro": "Il periodo di conservazione di questi documenti è terminato negli archivi che puoi modificare. Scegli quali spostare nel cestino; potrai ripristinarli entro 30 giorni.",
+    "archiveIntroAuto": "I tipi con l'opzione “Sposta automaticamente nel cestino i documenti scaduti” attiva eseguono l'operazione una volta al giorno, di notte. La colonna indica quali sono.",
+    "untilColumn": "Conserva fino al",
+    "goesItself": "spostamento automatico nel cestino",
     "pickShown": "Tutto {{n}} su questa pagina",
     "pickEverything": "Scegli tutti i documenti {{n}}",
     "pickFirst": "Scegli il primo {{n}}",
     "picked": "{{n}} scelto",
     "auto": {
-      "label": "Mettere quelli scaduti nella cestino da soli",
-      "hint": "Una volta al giorno, di notte, al massimo 500. Rimangono nella cestino per 30 giorni.",
-      "fixed": "I documenti scarsi vanno alla cestino da soli, una volta al giorno, di notte.",
-      "aria": "{{name}}, mettere quelli scaduti nella cestino da soli",
-      "askTitle": "{{name}}: mettere i documenti scaduti nella cestino da soli?",
-      "askText": "Una volta al giorno, di notte, nexpaper mette i documenti di questo tipo il cui tempo di conservazione è finito nella cestino. Questo include una data impostata a mano e documenti che archiviate più tardi il cui tempo è già finito. Possono essere ripristinati lì per 30 giorni, dopo di che sono andati per il bene, file sul server incluso.",
+      "label": "Sposta automaticamente nel cestino i documenti scaduti",
+      "hint": "Una volta al giorno, di notte, fino a 500 documenti. Restano nel cestino per 30 giorni.",
+      "fixed": "I documenti scaduti vengono spostati automaticamente nel cestino una volta al giorno, di notte.",
+      "aria": "{{name}}, sposta automaticamente nel cestino i documenti scaduti",
+      "askTitle": "{{name}}: spostare automaticamente nel cestino i documenti scaduti?",
+      "askText": "Una volta al giorno, di notte, nexpaper sposta nel cestino i documenti di questo tipo il cui periodo di conservazione è terminato. Sono inclusi quelli con una data impostata manualmente e i documenti archiviati in seguito il cui periodo è già terminato. Potrai ripristinarli entro 30 giorni; poi verranno eliminati definitivamente, insieme ai file sul server.",
       "nowNone": "In questo momento questo non influisce sul documento.",
       "nowNoneSeen": "In questo momento questo non influisce sul documento che vedete.",
-      "nowSome_one": "Questo riguarda il documento {{n}} in questo momento: va alla cestino stasera.",
-      "nowSome_other": "Questo riguarda i documenti {{n}} in questo momento: vanno alla cestino stasera.",
-      "limit": "Al massimo 500 andare al giorno, il resto nei giorni seguenti.",
-      "confirm": "Accensione",
-      "saidOn": "{{name}}: i documenti scaduti ora vanno alla cestino da soli.",
-      "saidOff": "{{name}}: i documenti scaduti rimangono nell'archivio fino a quando non li mettete nella cestino."
+      "nowSome_one": "Al momento questa opzione riguarda {{n}} documento: verrà spostato nel cestino stanotte.",
+      "nowSome_other": "Al momento questa opzione riguarda {{n}} documenti: verranno spostati nel cestino stanotte.",
+      "limit": "Fino a 500 documenti al giorno; gli altri verranno spostati nei giorni successivi.",
+      "confirm": "Attiva",
+      "saidOn": "{{name}}: i documenti scaduti verranno spostati automaticamente nel cestino.",
+      "saidOff": "{{name}}: i documenti scaduti resteranno nell'archivio finché non li sposterai nel cestino."
     }
   },
   "deadlines": {
@@ -2484,7 +2484,7 @@
     "myVault": "La mia archivio",
     "shared": "Condividi con me",
     "showDone": "Mostra fatto",
-    "showDoneCount": "Mostra fatto ( {{count}})",
+    "showDoneCount": "Mostra completate ({{count}})",
     "nothing": "Niente di aperto",
     "nothingHint": "Le scadenze provengono dalle date dei documenti: dovuto, contratto fino, garanzia fino a, seguire.",
     "overdue": "Suggerimento",
@@ -2656,7 +2656,7 @@
     "tested": "Messaggio di prova inviato. Dovrebbe mostrare sui vostri dispositivi in un momento.",
     "early": {
       "title": "Quanto tempo",
-      "text": "Alle 8 del mattino nel vostro fuso orario ( {{zone}} ). Tenere i tempi non ricordano uno ad uno."
+      "text": "Alle 8 del mattino nel tuo fuso orario ({{zone}}). Gli orari vengono mantenuti anche quando cambia l'ora legale."
     },
     "lead": {
       "due": "Bill due.",
@@ -2706,7 +2706,7 @@
       "overdueHead": "Suggerimento",
       "weekHead": "Questa settimana",
       "nothing": "niente",
-      "mayGo": "May go",
+      "mayGo": "Da eliminare",
       "mayGo_one": "Il tempo di conservazione di un documento è finito. È nell’archivio sotto “Posso andare”.",
       "mayGo_other": "Il tempo di conservazione dei documenti {{count}} è finito. Sono nell’archivio sotto “Posso andare”.",
       "all": "Apri tutte le scadenze in nexpaper",
@@ -2719,8 +2719,8 @@
         "follow_up": "Seguire"
       },
       "trashedHead": "cestino",
-      "trashed_one": "nexpaper ha messo un documento nella cestino, il suo tempo di conservazione era finito. Può essere restaurato lì per 30 giorni.",
-      "trashed_other": "nexpaper ha messo documenti {{count}} nella cestino, il loro tempo di conservazione era finito. Possono essere restaurati lì per 30 giorni."
+      "trashed_one": "nexpaper ha spostato un documento nel cestino perché il suo periodo di conservazione era terminato. Puoi ripristinarlo entro 30 giorni.",
+      "trashed_other": "nexpaper ha spostato {{count}} documenti nel cestino perché il loro periodo di conservazione era terminato. Puoi ripristinarli entro 30 giorni."
     },
     "remindedHow": "Ti ricordi il modo in cui l'hai impostata sotto <account> Il mio account › Notifiche </account> .",
     "datesNote": "Tutti coloro che possono cambiare le cose nel caveau sono ricordati, ciascuno il modo in cui l'hanno impostato sotto <account> Il mio account › Notifiche </account> .",
@@ -2798,7 +2798,7 @@
     "full": "Hai già salvato {{max}} ricerche. Eliminare uno nella barra laterale prima.",
     "said": "Salvata. “ {{name}} ” è nella barra laterale ora.",
     "everything": "Tutti i documenti",
-    "noAccess": "Non vedi la archivio di questa ricerca.",
+    "noAccess": "Non puoi vedere l'archivio di questa ricerca.",
     "failed": "Il numero non può essere risolto in questo momento.",
     "deadlinesOff": "Le scadenze sono spente per voi. Il filtro “Deadline” non conta qui.",
     "cancel": "Annulla",
@@ -2814,7 +2814,7 @@
     "removeTag": "Rimuovi il tag",
     "kind": "Tipo",
     "vault": "archivio",
-    "trash": "Spostarsi nella cestino",
+    "trash": "Sposta nel cestino",
     "actions": "Cosa fare con quelli selezionati",
     "tagLabel": "Nome del tag",
     "addTagTitle_one": "Aggiungi un tag al documento {{n}}",
@@ -2838,10 +2838,10 @@
     "keepRunning_one": "{{n}} di loro è ancora nel suo tempo di conservazione.",
     "keepRunning_other": "{{n}} di loro sono ancora nel loro tempo di conservazione.",
     "changed": "{{n}} è cambiato.",
-    "changedNot": "{{n}} è cambiato, {{not}} non ( {{why}} ).",
+    "changedNot": "{{n}} modificati, {{not}} no ({{why}}).",
     "why": {
       "forbidden": "leggere solo",
-      "in_trash": "nella cestino",
+      "in_trash": "nel cestino",
       "kind_elsewhere": "un'altra archivio",
       "unchanged": "già",
       "other": "non ha funzionato"
@@ -2850,7 +2850,7 @@
     "link": "Connettiti l'uno con l'altro",
     "linkHint": "Scegli 2 documenti {{most}}.",
     "linked": "{{n}} collegato tra loro.",
-    "linkedNot": "{{n}} collegato tra loro, {{not}} non ( {{why}} )."
+    "linkedNot": "{{n}} collegati, {{not}} no ({{why}})."
   },
   "transfer": {
     "button": "Bonifico",
@@ -3171,13 +3171,13 @@
       "list_deadlines": "Guarda le scadenze",
       "accept_suggestions": "Accettare suggerimenti",
       "set_document_fields": "Cambiare i campi",
-      "trash_document": "Metti nella cestino"
+      "trash_document": "Sposta nel cestino"
     },
     "levels": {
       "read": "Leggi",
       "write": "Leggere e cambiare",
       "readHint": "Cerca e legge documenti, la casella di posta e scadenze.",
-      "writeHint": "Può anche cambiare i campi, accettare suggerimenti e mettere documenti nella cestino."
+      "writeHint": "Può anche modificare i campi, accettare suggerimenti e spostare documenti nel cestino."
     }
   },
   "nextasksTask": {

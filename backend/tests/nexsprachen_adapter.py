@@ -25,7 +25,7 @@ class Adapter(StandardAdapter):
     package = "app.vendor.nexsprachen"
     prefix = "/api/v1/locales"
     also: tuple[str, ...] = ()
-    built_in = {"de": "Deutsch", "en": "English", "fr": "Français", "it": "Italiano"}  # noqa: RUF012
+    built_in = {"de": "Deutsch", "en": "English", "fr": "Français", "it": "Italiano"}  # noqa: RUF012 (the contract's base declares it so)
     public_read = True
     has_template = False
     # The names the routes had in nexpaper's description before the module, as given to the router (step 9).

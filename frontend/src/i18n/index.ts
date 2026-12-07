@@ -18,10 +18,12 @@ import { kontenVariables } from '../vendor/nexkonten/konten'
 import kontenDe from '../vendor/nexkonten/konten.de.json'
 import kontenEn from '../vendor/nexkonten/konten.en.json'
 import kontenFr from '../vendor/nexkonten/konten.fr.json'
+import kontenIt from '../vendor/nexkonten/konten.it.json'
 import { postVariables } from '../vendor/nexpost/post'
 import postDe from '../vendor/nexpost/post.de.json'
 import postEn from '../vendor/nexpost/post.en.json'
 import postFr from '../vendor/nexpost/post.fr.json'
+import postIt from '../vendor/nexpost/post.it.json'
 import oidcDe from '../vendor/nexoidc/oidc.de.json'
 import oidcEn from '../vendor/nexoidc/oidc.en.json'
 import { oidcVariables, oidcWording } from '../vendor/nexoidc/oidc'
@@ -52,7 +54,12 @@ const de: Texts = { ...ownDe, ...oidcWording(oidcDe, { singleAccount: false, inv
  * shape as `oidc.en.json`. When the module brings `oidc.fr.json` itself, this file goes to the module.
  */
 const fr: Texts = { ...ownFr, ...oidcWording(oidcFr, { singleAccount: false, invitations: true }), ...kontenFr, ...postFr }
-const it: Texts = { ...ownIt, ...oidcWording(oidcIt, { singleAccount: false, invitations: true }) }
+const it: Texts = {
+  ...ownIt,
+  ...oidcWording(oidcIt, { singleAccount: false, invitations: true }),
+  ...kontenIt,
+  ...postIt,
+}
 
 export const SHIPPED: Record<string, { name: string; texts: Texts }> = {
   en: { name: 'English', texts: en },

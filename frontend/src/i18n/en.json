@@ -1169,7 +1169,7 @@
       "pol": "Polish",
       "tur": "Turkish"
     },
-    "languagesHint": "Each additional language makes the recognition a little slower. German, English, French and Italian are built in; the seven recognition languages are always available.",
+    "languagesHint": "Each additional language makes the recognition a little slower. nexpaper brings these seven along and loads nothing later.",
     "straighten": "Straighten skewed pages and turn them upright",
     "straightenHint": "Pages that are upside down too.",
     "blank": "Treat blank pages as separator sheets",
