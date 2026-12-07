@@ -1955,7 +1955,7 @@
     },
     "purge": {
       "title": "Eliminare definitivamente?",
-      "text": "\" {{title}} \" viene cancellato con tutte le sue versioni e file. Questo non può essere annullato.",
+      "text": "“{{title}}” verrà eliminato con tutte le sue versioni e i suoi file. L'operazione non può essere annullata.",
       "confirm": "Elimina definitivamente"
     },
     "note": {
@@ -2802,7 +2802,7 @@
     "failed": "Il numero non può essere risolto in questo momento.",
     "deadlinesOff": "Le scadenze sono spente per voi. Il filtro “Deadline” non conta qui.",
     "cancel": "Annulla",
-    "quoted": "\" {{q}}\""
+    "quoted": "“{{q}}”"
   },
   "archiveSum": {
     "together": "insieme {{sums}}",
