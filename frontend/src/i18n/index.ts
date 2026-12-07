@@ -1,5 +1,5 @@
 /**
- * Languages, as in nexlore. English, German and French ship with the app; the operator can add more as JSON files,
+ * Languages, as in nexlore. English, German, French and Italian ship with the app; the operator can add more as JSON files,
  * which the server offers under `/api/v1/locales` (the shared module sprachen 1.1.0, `vendor/nexsprachen`); such a
  * file carries the words of the modules' cards under `_module` as well (`template.ts`).
  *
@@ -18,17 +18,21 @@ import { kontenVariables } from '../vendor/nexkonten/konten'
 import kontenDe from '../vendor/nexkonten/konten.de.json'
 import kontenEn from '../vendor/nexkonten/konten.en.json'
 import kontenFr from '../vendor/nexkonten/konten.fr.json'
+import kontenIt from '../vendor/nexkonten/konten.it.json'
 import { postVariables } from '../vendor/nexpost/post'
 import postDe from '../vendor/nexpost/post.de.json'
 import postEn from '../vendor/nexpost/post.en.json'
 import postFr from '../vendor/nexpost/post.fr.json'
+import postIt from '../vendor/nexpost/post.it.json'
 import oidcDe from '../vendor/nexoidc/oidc.de.json'
 import oidcEn from '../vendor/nexoidc/oidc.en.json'
 import { oidcVariables, oidcWording } from '../vendor/nexoidc/oidc'
 import ownDe from './de.json'
 import ownEn from './en.json'
 import ownFr from './fr.json'
+import ownIt from './it.json'
 import oidcFr from './oidc.fr.json'
+import oidcIt from './oidc.it.json'
 import { tabFetch } from '../api/client'
 import { ownLanguages, type BuiltIn } from '../vendor/nexsprachen/languages'
 import { CODE, languageForModules } from '../vendor/nexsprachen/sprachen'
@@ -41,7 +45,7 @@ export const APP_NAME = 'nexpaper'
 /**
  * The texts of sign-in through providers (`oidc.…`) come with the shared module `vendor/nexoidc`, the same words in
  * every nex app; nexpaper has invitations and more than one account. So do those of accounts (`account.…`, the shared
- * module `vendor/nexkonten`) and of system mail (`mail.…`, `vendor/nexpost`), in German, English and French.
+ * module `vendor/nexkonten`) and of system mail (`mail.…`, `vendor/nexpost`), in German, English, French and Italian.
  */
 const en: Texts = { ...ownEn, ...oidcWording(oidcEn, { singleAccount: false, invitations: true }), ...kontenEn, ...postEn }
 const de: Texts = { ...ownDe, ...oidcWording(oidcDe, { singleAccount: false, invitations: true }), ...kontenDe, ...postDe }
@@ -50,11 +54,18 @@ const de: Texts = { ...ownDe, ...oidcWording(oidcDe, { singleAccount: false, inv
  * shape as `oidc.en.json`. When the module brings `oidc.fr.json` itself, this file goes to the module.
  */
 const fr: Texts = { ...ownFr, ...oidcWording(oidcFr, { singleAccount: false, invitations: true }), ...kontenFr, ...postFr }
+const it: Texts = {
+  ...ownIt,
+  ...oidcWording(oidcIt, { singleAccount: false, invitations: true }),
+  ...kontenIt,
+  ...postIt,
+}
 
 export const SHIPPED: Record<string, { name: string; texts: Texts }> = {
   en: { name: 'English', texts: en },
   de: { name: 'Deutsch', texts: de },
   fr: { name: 'Français', texts: fr },
+  it: { name: 'Italiano', texts: it },
 }
 
 export type { LanguageOption } from '../vendor/nexsprachen/languages'
@@ -64,6 +75,7 @@ export const BUILT_IN: BuiltIn = [
   { code: 'de', name: SHIPPED.de.name },
   { code: 'en', name: SHIPPED.en.name },
   { code: 'fr', name: SHIPPED.fr.name },
+  { code: 'it', name: SHIPPED.it.name },
 ]
 const FALLBACK = 'en'
 const STORAGE_KEY = 'nexpaper.language'
@@ -101,7 +113,7 @@ export function browserLanguage(): string {
 // The shipped languages at once, so the first picture is never raw keys; an added one follows from the server.
 const first = storedLanguage() ?? browserLanguage()
 i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, de: { translation: de }, fr: { translation: fr } },
+  resources: { en: { translation: en }, de: { translation: de }, fr: { translation: fr }, it: { translation: it } },
   lng: first in SHIPPED ? first : FALLBACK,
   fallbackLng: FALLBACK,
   // A value a sentence is asked without (a title before the name is known) stays empty: the page never shows a raw

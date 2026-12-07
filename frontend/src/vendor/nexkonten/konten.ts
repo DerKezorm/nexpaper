@@ -1299,11 +1299,11 @@ export function inviteRow(
 /** Since 1.1.0: what the operator's functions offer beyond what every app has, by feature, the apps that have it (the
  * same table as ``config.FEATURES`` on the server): a storage limit per account where accounts keep files, "AI allowed"
  * where the app has AI built in, "Immich allowed" where Immich is connected (decided 25.11.2026; since 1.3.0 in every app
- * with the module immich, 02.12.2026; nexcanvas since 1.3.1, 03.12.2026). */
+ * with the module immich, 02.12.2026; nexcanvas since 1.3.1, 03.12.2026; nexdesign since 1.4.1: AI and Immich, 07.12.2026). */
 export const FEATURES = {
   storageLimit: ['nexnotes', 'nexpaper', 'nexdiary', 'nexlore'],
-  ai: ['nexmail', 'nexpaper', 'nexdiary', 'nexlore'],
-  immich: ['nexdiary', 'nexnotes', 'nexlore', 'nexfolk', 'nextasks', 'nexmail', 'nexcanvas'],
+  ai: ['nexmail', 'nexpaper', 'nexdiary', 'nexlore', 'nexdesign'],
+  immich: ['nexdiary', 'nexnotes', 'nexlore', 'nexfolk', 'nextasks', 'nexmail', 'nexcanvas', 'nexdesign'],
 } as const satisfies Record<string, readonly string[]>
 
 export type Feature = keyof typeof FEATURES

@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 /**
  * The card "Sprachen" of the module in the app and its i18n helper: built from the ui kit (Card, Chip, Button, Field
- * action), the module's words in German, English and French, the built-in languages in the line and as chips, the
+ * action), the module's words in German, English, French and Italian, the built-in languages in the line and as chips,
  * operator's files with removing, the template, uploading by code; the operator's languages in the menus, ordered by
  * name, what a file leaves out from English, nothing reaching the prototype. Copied once by
  * bauplaene/sprachen/tools/sync.py to `frontend/src/nexsprachen.test.tsx`; then the app's file. Fill in the places
@@ -19,13 +19,14 @@ import { TEMPLATE } from './i18n/template'
 import { SPRACHEN_TEXTS, hintOf, isTexts, mergeTexts, templateFile, textsOnly, type Fetcher, type LanguageEntry, type Texts } from './vendor/nexsprachen/sprachen'
 
 // APP: where the app mounts the routes, its name and the languages it ships (as AppConfig.built_in, in its order;
-// nexpaper adds { code: 'fr', name: 'Français' }).
+// nexpaper adds { code: 'fr', name: 'Français' } and { code: 'it', name: 'Italiano' }).
 const BASE = '/api/v1/locales'
 const APP = 'nexpaper'
 const BUILT_IN = [
   { code: 'de', name: 'Deutsch' },
   { code: 'en', name: 'English' },
   { code: 'fr', name: 'Français' },
+  { code: 'it', name: 'Italiano' },
 ]
 // APP (since 1.0.2): the English texts the page makes the template from (what it hands `LanguagesCard template`), e.g.
 // `import ENGLISH from './i18n/en.json'`; an app whose server makes the template may leave this sample.
@@ -33,7 +34,8 @@ const BUILT_IN = [
 const ENGLISH: Record<string, unknown> = TEMPLATE
 
 /** How the card's line names the built-in languages: each in the page's language, as a person writes a list
- * ("Deutsch und Englisch sind eingebaut.", "German, English and French are built in."). */
+ * ("Deutsch, Englisch, Französisch und Italienisch sind eingebaut.",
+ * "German, English, French and Italian are built in."). */
 function line(language: 'de' | 'en'): string {
   const named = new Intl.DisplayNames([language], { type: 'language' })
   const names = new Intl.ListFormat(language, { style: 'long', type: 'conjunction' }).format(BUILT_IN.map((entry) => named.of(entry.code) ?? entry.name))

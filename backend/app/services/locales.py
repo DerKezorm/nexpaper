@@ -5,8 +5,8 @@ before stands here unchanged (``available``, ``load``, ``valid_code``, ``save``,
 (``main.py``): the same ways and answers as before, the list now with the built-in languages first (``built_in``,
 ``own``).
 
-English, German and French ship inside the frontend; a file for one of them lays its texts over the shipped ones. The
-page makes the template itself (it knows the English texts), so the server has none.
+English, German, French and Italian ship inside the frontend; a file for one of them lays its texts over the shipped
+ones. The page makes the template itself (it knows the English texts), so the server has none.
 
 Below the module: how nexpaper reads a browser's ``Accept-Language`` (the manifest, a new account's language).
 """
@@ -21,7 +21,7 @@ from ..vendor import nexsprachen
 from ..vendor.nexsprachen import *  # the module's names stand here as they did before
 
 #: The languages nexpaper ships, in the order of its menus.
-BUILT_IN = {"de": "Deutsch", "en": "English", "fr": "Français"}
+BUILT_IN = {"de": "Deutsch", "en": "English", "fr": "Français", "it": "Italiano"}
 
 
 def _folder() -> Path:

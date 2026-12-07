@@ -114,7 +114,7 @@ describe('the language menu of the profile', () => {
     )
     own.forget()
     const options = await own.options(BUILT_IN)
-    expect(options.map((option) => option.code)).toEqual(['de', 'en', 'fr', 'nl'])
+    expect(options.map((option) => option.code)).toEqual(['de', 'en', 'fr', 'it', 'nl'])
     expect(options.filter((option) => option.added).map((option) => option.code)).toEqual(['nl'])
   })
 })
