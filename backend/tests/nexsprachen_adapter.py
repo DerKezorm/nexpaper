@@ -1,7 +1,8 @@
 """nexsprachen contract tests: nexpaper's adapter (copied once from the module's template, now nexpaper's file).
 
 nexpaper as in production: ``services/locales.py`` configures the module with ``NEXPAPER_LOCALES_DIR`` (in the tests
-a fresh folder per test, set on the settings and put back afterwards), German, English and French built in, the routes
+a fresh folder per test, set on the settings and put back afterwards), German, English, French and Italian built in,
+the routes
 under ``/api/v1/locales`` readable without signing in, nexpaper's refusals (``{"detail": {"code", "message", …}}``),
 the template made on the page (the server has none). The database is the one of the test session
 (``tests/conftest.py`` empties it before every test).
@@ -24,7 +25,7 @@ class Adapter(StandardAdapter):
     package = "app.vendor.nexsprachen"
     prefix = "/api/v1/locales"
     also: tuple[str, ...] = ()
-    built_in = {"de": "Deutsch", "en": "English", "fr": "Français"}  # noqa: RUF012 (the contract's base declares it so)
+    built_in = {"de": "Deutsch", "en": "English", "fr": "Français", "it": "Italiano"}  # noqa: RUF012 (the contract's base declares it so)
     public_read = True
     has_template = False
     # The names the routes had in nexpaper's description before the module, as given to the router (step 9).

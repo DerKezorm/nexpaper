@@ -1,14 +1,14 @@
 """The manifest of the app on the home screen, in the language of the browser.
 
 A long press on the app's symbol (Android) shows its shortcuts, "Upload" and "Take a photo"; those names and the
-description come in the first language of the browser's ``Accept-Language`` that nexpaper has: the three it ships and
+description come in the first language of the browser's ``Accept-Language`` that nexpaper has: the four it ships and
 those the operator added (``services/locales.py``). Anything else gets English. The rest of the manifest is the file
 of the built interface, unchanged.
 
-The words for German, English and French are the ones under ``manifest`` in the interface's ``de.json``, ``en.json`` and
-``fr.json`` (a test holds them the same). A language file of the operator may bring its own ``manifest`` texts, also for
-``de`` and ``en``, as for every other text; what it leaves out comes from English (or from the shipped language it lays
-itself over).
+The words for German, English, French and Italian are the ones under ``manifest`` in the interface's ``de.json``,
+``en.json``, ``fr.json`` and ``it.json`` (a test holds them the same). A language file of the operator may bring its own
+``manifest`` texts, also for ``de`` and ``en``, as for every other text; what it leaves out comes from English (or from
+the shipped language it lays itself over).
 """
 
 from __future__ import annotations
@@ -31,6 +31,8 @@ SHIPPED: dict[str, dict[str, str]] = {
     "fr": {"description": "Un classeur de papiers léger pour les ménages et les petites entreprises.",
            "upload": "Téléverser", "uploadShort": "Téléverser", "camera": "Prendre une photo",
            "cameraShort": "Appareil photo"},
+    "it": {"description": "Un archivio semplice per i documenti di famiglie e piccole imprese.",
+           "upload": "Carica", "uploadShort": "Carica", "camera": "Scatta una foto", "cameraShort": "Fotocamera"},
 }
 #: The shortcuts by their address: which words name them.
 SHORTCUTS = {"/schnell": ("upload", "uploadShort"), "/kamera": ("camera", "cameraShort")}

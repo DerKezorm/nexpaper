@@ -6550,13 +6550,14 @@
                     "deu",
                     "eng",
                     "fra",
+                    "ita",
                     "nld",
                     "pol",
                     "tur"
                   ],
                   "type": "string"
                 },
-                "maxItems": 6,
+                "maxItems": 7,
                 "minItems": 1,
                 "type": "array"
               },

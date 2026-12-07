@@ -1,0 +1,41 @@
+{
+  "mail": {
+    "title": "Email",
+    "server": "Server",
+    "port": "Porta",
+    "security": "Crittografia",
+    "securityStarttls": "STARTTLS",
+    "securityTls": "TLS",
+    "securityNone": "nessuna",
+    "user": "Utente",
+    "password": "Password",
+    "passwordKept": "Resta salvata; inseriscila solo per cambiarla.",
+    "sender": "Mittente",
+    "senderName": "Nome del mittente",
+    "senderNameHint": "Se vuoto: {{app}}.",
+    "warningUnencrypted": "Senza crittografia, la password e le email attraversano la rete in chiaro. Usala solo nella tua rete.",
+    "save": "Salva",
+    "saved": "Salvato.",
+    "test": "Invia email di prova a",
+    "send": "Invia",
+    "testSent": "L'email di prova è stata inviata a {{email}}.",
+    "noServer": "Nessun server email configurato. I link vengono mostrati per poterli copiare.",
+    "lastOk": "Ultimo invio: {{when}}",
+    "lastError": "Ultimo errore ({{when}}): {{error}}",
+    "waiting": "Email in attesa: {{count}}",
+    "failed": "Operazione non riuscita. Riprova tra poco.",
+    "error": {
+      "mail_off": "Nessun server email configurato.",
+      "mail_unreachable": "Impossibile raggiungere il server email.",
+      "mail_tls_failed": "Connessione cifrata al server email non riuscita.",
+      "mail_auth_refused": "Il server email ha rifiutato il nome utente o la password.",
+      "mail_sender_refused": "Il server email ha rifiutato l'indirizzo del mittente.",
+      "mail_recipient_refused": "Il server email ha rifiutato l'indirizzo del destinatario.",
+      "mail_refused": "Il server email ha rifiutato il messaggio.",
+      "mail_failed": "Impossibile inviare l'email.",
+      "mail_address_invalid": "L'indirizzo email non è valido.",
+      "mail_settings_invalid": "Queste impostazioni non sono compatibili.",
+      "unknown": "Operazione non riuscita. Riprova."
+    }
+  }
+}

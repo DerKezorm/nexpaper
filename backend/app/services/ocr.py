@@ -25,7 +25,7 @@ from . import settings_service
 logger = logging.getLogger("nexpaper.ocr")
 
 #: The languages in the image, in the order the card shows them.
-LANGUAGES = ("deu", "eng", "fra", "nld", "pol", "tur")
+LANGUAGES = ("deu", "eng", "fra", "ita", "nld", "pol", "tur")
 DEFAULT_LANGUAGES = ["deu", "eng"]
 #: How many pages ocrmypdf works on at once. One keeps a small server responsive.
 JOBS_RANGE = (1, 4)

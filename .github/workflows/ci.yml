@@ -41,7 +41,7 @@ jobs:
       - name: Install Tesseract
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-deu tesseract-ocr-eng             tesseract-ocr-fra tesseract-ocr-nld
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-deu tesseract-ocr-eng             tesseract-ocr-fra tesseract-ocr-ita tesseract-ocr-nld
 
       - name: Lint and test the backend
         working-directory: backend

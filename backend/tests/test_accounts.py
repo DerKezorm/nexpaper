@@ -60,6 +60,15 @@ def test_a_server_set_up_in_french_has_its_kinds_in_french(client: TestClient) -
     assert client.get("/api/v1/auth/me").json()["language"] == "fr"
 
 
+def test_a_server_set_up_in_italian_has_its_kinds_in_italian(client: TestClient) -> None:
+    """Italian ships with the interface: it is a language of its own at the setup, no file of the operator needed."""
+    made = client.post("/api/v1/setup", json={"code": SETUP_CODE, "name": "boss", "password": GOOD, "language": "it"})
+    assert made.status_code == 200
+    names = kinds_of(client)
+    assert "Fattura" in names and "Contratto" in names and "Rechnung" not in names and "Invoice" not in names
+    assert client.get("/api/v1/auth/me").json()["language"] == "it"
+
+
 def test_the_words_the_server_writes_itself_are_german_only_for_german() -> None:
     """Mails, the readable copy of an e-invoice and the sorting words exist in German and English. French and every
     other language read English, as the interface falls back; an account that left it to the browser keeps German."""
@@ -67,7 +76,7 @@ def test_the_words_the_server_writes_itself_are_german_only_for_german() -> None
 
     for language in ("", "de", "DE-at"):
         assert german_or_english(language) == "de", language
-    for language in ("en", "en-GB", "fr", "fr-CA", "es", "deu"):
+    for language in ("en", "en-GB", "fr", "fr-CA", "it", "it-IT", "es", "deu"):
         assert german_or_english(language) == "en", language
 
 

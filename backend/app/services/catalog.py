@@ -61,13 +61,19 @@ KIND_NAMES_FR: dict[str, str] = {
     "invoice": "Facture", "contract": "Contrat", "insurance": "Assurance", "tax": "Impôts", "health": "Santé",
     "bank": "Banque", "authority": "Administration", "receipt": "Ticket de caisse", "school": "École", "other": "Autre",
 }
+#: And in Italian, for a server set up in Italian.
+KIND_NAMES_IT: dict[str, str] = {
+    "invoice": "Fattura", "contract": "Contratto", "insurance": "Assicurazione", "tax": "Imposte",
+    "health": "Salute", "bank": "Banca", "authority": "Pubblica amministrazione", "receipt": "Scontrino",
+    "school": "Scuola", "other": "Altro",
+}
 #: The names by the language part of the operator's language; every other language keeps the German ones.
-KIND_NAMES: dict[str, dict[str, str]] = {"en": KIND_NAMES_EN, "fr": KIND_NAMES_FR}
+KIND_NAMES: dict[str, dict[str, str]] = {"en": KIND_NAMES_EN, "fr": KIND_NAMES_FR, "it": KIND_NAMES_IT}
 
 
 def name_kinds_for(db: Session, language: str) -> None:
-    """At the setup of a server: the kinds that come with nexpaper in the operator's language (German, English or
-    French), as long as each still has the name it came with. A kind somebody renamed keeps that name."""
+    """At the setup of a server: the kinds that come with nexpaper in the operator's language (German, English, French
+    or Italian), as long as each still has the name it came with. A kind somebody renamed keeps that name."""
     names = KIND_NAMES.get(language.lower().split("-")[0])
     if names is None:
         return

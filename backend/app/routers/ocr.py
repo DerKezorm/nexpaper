@@ -16,7 +16,7 @@ logger = logging.getLogger("nexpaper.settings")
 
 router = APIRouter(prefix="/api/v1/settings", tags=["settings"])
 
-Language = Literal["deu", "eng", "fra", "nld", "pol", "tur"]
+Language = Literal["deu", "eng", "fra", "ita", "nld", "pol", "tur"]
 
 
 class OcrOut(BaseModel):

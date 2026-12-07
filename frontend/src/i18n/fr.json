@@ -1164,11 +1164,12 @@
       "deu": "Allemand",
       "eng": "Anglais",
       "fra": "Français",
+      "ita": "Italien",
       "nld": "Néerlandais",
       "pol": "Polonais",
       "tur": "Turc"
     },
-    "languagesHint": "Chaque langue supplémentaire ralentit un peu la reconnaissance. nexpaper apporte ces six langues et ne charge rien par la suite.",
+    "languagesHint": "Chaque langue supplémentaire ralentit un peu la reconnaissance. nexpaper apporte ces sept langues et ne charge rien par la suite.",
     "straighten": "Redresser les pages de travers et les remettre à l'endroit",
     "straightenHint": "Les pages à l'envers aussi.",
     "blank": "Traiter les pages blanches comme des feuilles de séparation",
