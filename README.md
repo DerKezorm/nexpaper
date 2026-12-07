@@ -38,8 +38,8 @@ over what you already have in Paperless-ngx.
   can work with it over MCP.
 
 nexpaper is one of the nex apps and looks like them: light paper and kraft by day, a dark desk by night. It speaks
-German, English and French; the operator adds more languages as JSON files, and whatever a file leaves out appears in
-English.
+German, English, French and Italian; the operator adds more languages as JSON files, and whatever a file leaves out
+appears in English.
 
 **1.0.0.** Back up `/data` like any other data of yours (the documents are plain files in `/data/dokumente`) and read
 what a backup holds and what it does not (below). nexpaper is an independent project and not affiliated with

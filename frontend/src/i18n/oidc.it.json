@@ -1,0 +1,144 @@
+{
+  "oidc": {
+    "login": {
+      "button": "Accedi con {{name}}",
+      "or": "oppure",
+      "operator": "Accedi come operatore con una password"
+    },
+    "invite": {
+      "button": "Continua con {{name}}"
+    },
+    "admin": {
+      "signInTitle": "Accesso",
+      "password": "Accedi con una password",
+      "passwordHint": "Disattivato: solo i provider consentono l'accesso alle persone. Tu, come operatore, puoi usare sempre la password.",
+      "address": "Indirizzo pubblico",
+      "addressHint": "L'indirizzo usato dalle persone per raggiungere {{app}}. Gli inviti, i provider e i collegamenti nelle e-mail lo utilizzano.",
+      "addressChangeConfirm": "authentik conosce ancora l'indirizzo di reindirizzamento {{address}}. Dopo il salvataggio, l'accesso tramite authentik funzionerà di nuovo solo dopo aver premuto nuovamente il pulsante nella sezione “authentik in un passaggio”.",
+      "addressChangeHand_one": "Per {{count}} provider configurato manualmente, modifica autonomamente l'indirizzo di reindirizzamento.",
+      "addressChangeHand_other": "Per {{count}} provider configurati manualmente, modifica autonomamente l'indirizzo di reindirizzamento.",
+      "providersTitle": "Provider di accesso",
+      "providersText": "Qualsiasi provider che supporta OpenID Connect: authentik, Microsoft Entra ID, Keycloak, Authelia, Pocket ID. Ciascuno mostra un pulsante nella pagina di accesso.",
+      "empty": "Nessun provider ancora. Configura authentik di seguito in un passaggio oppure aggiungi un provider manualmente.",
+      "add": "Aggiungi un provider",
+      "edit": "Modifica",
+      "remove": "Rimuovi",
+      "removeConfirm_one": "Rimuovere “{{name}}”? {{count}} account perderà il collegamento; per {{only}} di essi è l'unico modo per accedere.",
+      "removeConfirm_other": "Rimuovere “{{name}}”? {{count}} account perderanno il collegamento; per {{only}} di essi è l'unico modo per accedere.",
+      "active": "attivo",
+      "inactive": "disattivato",
+      "managed": "configurato tramite authentik",
+      "label": "Nome sul pulsante",
+      "slug": "Nome breve",
+      "slugHint": "Fa parte dell'indirizzo di reindirizzamento e non potrà essere modificato in seguito.",
+      "issuer": "Issuer",
+      "issuerHint": "authentik: https://auth.example.com/application/o/{{slug}}/. Microsoft Entra ID: https://login.microsoftonline.com/TENANT-ID/v2.0, oppure common o organizations per più tenant. Entra accetta indirizzi di reindirizzamento solo https (eccetto localhost) e invia l'indirizzo e-mail solo come claim opzionale email.",
+      "clientId": "Client ID",
+      "secret": "Client secret",
+      "secretKept": "memorizzato, lascia vuoto per conservarlo",
+      "redirect": "Indirizzo di reindirizzamento per il provider",
+      "enabled": "Attivo",
+      "autoCreate": "Le nuove persone ricevono un account",
+      "autoCreateHint": "Disattivato: solo le persone invitate e gli account collegati possono accedere tramite questo provider. Attivato: chi ha un account presso quel provider ne riceverà uno qui come membro.",
+      "trustsSecondFactor": "Il provider verifica autonomamente il secondo fattore",
+      "trustsSecondFactorHint": "Disattivato: chi dispone di un secondo fattore qui riceverà una richiesta del codice dopo aver effettuato l'accesso tramite il provider.",
+      "scopes": "Scopes",
+      "issuerChangeConfirm_one": "Un altro issuer è un altro provider. {{count}} account dovrà essere collegato di nuovo in seguito.",
+      "issuerChangeConfirm_other": "Un altro issuer è un altro provider. {{count}} account dovranno essere collegati di nuovo in seguito.",
+      "order": "Sposta {{name}}: trascinalo oppure usa i tasti freccia",
+      "more": "Altro",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "failed": "Operazione non riuscita. Riprova."
+    },
+    "authentik": {
+      "title": "authentik in un passaggio",
+      "text": "Con un token API autorizzato a creare applicazioni, {{app}} configura autonomamente provider e applicazione in authentik. Il token viene usato solo per questa operazione e non viene mai memorizzato.",
+      "url": "Indirizzo di authentik",
+      "token": "Token API",
+      "run": "Configura",
+      "blueprint": "Scarica invece il blueprint",
+      "asking": "Un momento, stiamo contattando authentik. L'operazione può richiedere fino a 20 secondi.",
+      "noAddress": "Nessun indirizzo pubblico ancora. Al momento raggiungi {{app}} a questo indirizzo e authentik ti reindirizza qui dopo l'accesso:",
+      "adopt": "Usalo e configura",
+      "adoptOnly": "Usalo soltanto",
+      "proxyWarning": "Il server riceve questa richiesta come {{address}}. Se {{app}} è in esecuzione dietro un proxy, il proxy deve trasmettere lo schema (X-Forwarded-Proto) e {{app}} deve considerarlo attendibile (impostazione dei proxy attendibili, consulta la documentazione).",
+      "stale": "authentik conosce ancora il vecchio indirizzo di reindirizzamento {{address}}. L'accesso tramite authentik non funziona fino a quando non premi di nuovo il pulsante con un token.",
+      "step": {
+        "reached": "Connessione a authentik",
+        "signingKey": "Chiave di firma",
+        "mapping": "Mapping per nome e indirizzo",
+        "provider": "Provider",
+        "application": "Applicazione",
+        "filled": "Impostazioni qui",
+        "binding": "Solo il tuo account"
+      },
+      "why": {
+        "unreachable": "authentik non è raggiungibile a questo indirizzo. Controlla l'indirizzo e verifica se {{app}} può raggiungere quella rete.",
+        "unusable": "Questo indirizzo non può essere utilizzato. Controlla la sua sintassi.",
+        "token": "authentik non ha accettato il token (risposta {{status}}). Controlla che sia valido e disponga dei permessi necessari.",
+        "malformed": "Il token contiene caratteri non validi per un token. Copialo di nuovo da authentik.",
+        "answered": "A questo indirizzo risponde qualcosa, ma non authentik come previsto (risposta {{status}}). Controlla l'indirizzo; l'intera risposta è disponibile nel log.",
+        "slug": "Ogni slug che {{app}} potrebbe assegnare alla sua applicazione appartiene già a un'altra applicazione in authentik. Rinomina il provider {{app}} lì e riprova.",
+        "issuer_change_one": "Questo è un authentik diverso dal precedente, quindi un issuer diverso. {{count}} account dovrà essere collegato di nuovo in seguito.",
+        "issuer_change_other": "Questo è un authentik diverso dal precedente, quindi un issuer diverso. {{count}} account dovranno essere collegati di nuovo in seguito.",
+        "public_url_needed": "{{app}} non ha ancora un indirizzo pubblico. Usa quello suggerito: {{app}} configurerà authentik con tale indirizzo."
+      }
+    },
+    "account": {
+      "title": "Provider di accesso",
+      "text": "Collega il tuo account a un provider per poter accedere anche da lì. La password conferma che sei tu.",
+      "linked": "Collegato",
+      "notLinked": "Non collegato",
+      "link": "Collega",
+      "unlink": "Scollega",
+      "only": "Questo account accede solo tramite {{name}}."
+    },
+    "error": {
+      "oidc_not_configured": "Questo provider non è configurato.",
+      "oidc_provider_unreachable": "Al momento non è possibile raggiungere il provider.",
+      "oidc_provider_invalid": "La risposta del provider non può essere interpretata.",
+      "oidc_issuer_mismatch": "Il provider si identifica con un valore diverso da quello inserito.",
+      "oidc_state_mismatch": "L'accesso è scaduto o proviene da un'altra origine. Riprova.",
+      "oidc_provider_error": "Il provider ha interrotto l'accesso.",
+      "oidc_token_refused": "Il provider non ha accettato il codice.",
+      "oidc_token_invalid": "La risposta del provider non era valida.",
+      "oidc_no_signing_key": "Il provider firma senza una chiave. Seleziona una chiave di firma per il provider.",
+      "oidc_no_account": "Non esiste un account associato a te qui. Chiedi un invito oppure accedi con la password e collega il tuo account nelle impostazioni dell'account.",
+      "oidc_subject_taken": "Questa identità è già collegata a un altro account.",
+      "oidc_only_account": "Questo account accede solo tramite questo provider. L'ultimo collegamento viene mantenuto.",
+      "oidc_link_mismatch": "Questo collegamento appartiene a un altro account.",
+      "invite_invalid": "L'invito è scaduto oppure è stato già utilizzato.",
+      "account_blocked": "Questo account è bloccato. Contatta l'operatore.",
+      "too_many_attempts": "Troppi tentativi. Attendi un momento, poi riprova."
+    },
+    "formError": {
+      "slug_invalid": "Il nome breve può contenere lettere dalla a alla z, cifre e trattini, fino a 40 caratteri.",
+      "slug_taken": "Un'altra voce usa già questo nome breve.",
+      "label_required": "Inserisci un nome per il pulsante.",
+      "issuer_invalid": "L'issuer deve iniziare con http:// o https://.",
+      "client_id_required": "Inserisci il Client ID.",
+      "client_secret_invalid": "Il client secret è troppo lungo.",
+      "scopes_invalid": "Gli scopes devono contenere openid.",
+      "provider_unknown": "Questo provider non esiste più."
+    },
+    "noInvitations": {
+      "admin": {
+        "addressHint": "L'indirizzo usato dalle persone per raggiungere {{app}}. Dopo l'accesso, i provider le rimandano a quell'indirizzo.",
+        "autoCreateHint": "Disattivato: solo gli account collegati possono accedere tramite questo provider. Attivato: chi ha un account presso quel provider ne riceverà uno qui come membro."
+      },
+      "error": {
+        "oidc_no_account": "Non esiste un account associato a te qui. Chiedi all'operatore di crearne uno oppure accedi con la password e collega il tuo account nelle impostazioni dell'account."
+      }
+    },
+    "single": {
+      "admin": {
+        "passwordHint": "Disattivato: anche tu accedi esclusivamente tramite un provider. Per tornare indietro, usa questo interruttore oppure un comando sul server quando nessun provider consente più l'accesso.",
+        "addressHint": "L'indirizzo con cui raggiungi {{app}}. Dopo l'accesso, i provider ti rimandano a quell'indirizzo."
+      },
+      "error": {
+        "oidc_no_account": "Questa identità non è collegata qui. Può accedere solo l'identità collegata all'account di {{app}}."
+      }
+    }
+  }
+}

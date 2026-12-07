@@ -84,11 +84,11 @@ def test_a_broken_file_is_skipped_and_named_in_the_log_but_the_others_stay(
     client: TestClient, folder: Path, content: bytes, why: str, caplog: pytest.LogCaptureFixture
 ) -> None:
     put(folder, "es.json", GOOD)
-    put(folder, "it.json", content)
+    put(folder, "nl.json", content)
     with caplog.at_level("WARNING", logger="nexpaper.locales"):
         assert [entry["code"] for entry in added(client)] == ["es"]
-    assert any("it.json skipped" in record.getMessage() and why in record.getMessage() for record in caplog.records)
-    refused = client.get("/api/v1/locales/it")
+    assert any("nl.json skipped" in record.getMessage() and why in record.getMessage() for record in caplog.records)
+    refused = client.get("/api/v1/locales/nl")
     assert refused.status_code == 422 and refused.json()["detail"]["code"] == "locale_unusable"
 
 
@@ -166,18 +166,18 @@ def test_no_directory_means_no_extra_languages(client: TestClient, folder: Path)
 def test_a_broken_file_is_warned_about_once_not_on_every_page_load(
     client: TestClient, folder: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
-    put(folder, "it.json", b"{broken")
+    put(folder, "nl.json", b"{broken")
     with caplog.at_level("WARNING", logger="nexpaper.locales"):
         for _ in range(5):
             assert added(client) == []
-    assert sum("it.json skipped" in record.getMessage() for record in caplog.records) == 1
+    assert sum("nl.json skipped" in record.getMessage() for record in caplog.records) == 1
 
 
 def test_a_repaired_file_shows_up_and_a_removed_one_goes(client: TestClient, folder: Path) -> None:
-    path = put(folder, "it.json", b"{broken")
+    path = put(folder, "nl.json", b"{broken")
     assert added(client) == []
-    put(folder, "it.json", {"_meta": {"name": "Italiano"}, "save": "Salva"})
-    assert added(client) == [{"code": "it", "name": "Italiano", "keys": 1}]
+    put(folder, "nl.json", {"_meta": {"name": "Nederlands"}, "save": "Opslaan"})
+    assert added(client) == [{"code": "nl", "name": "Nederlands", "keys": 1}]
     path.unlink()
     assert added(client) == []
 
@@ -226,22 +226,23 @@ def test_old_callers_get_the_same_answers(client: TestClient, folder: Path) -> N
     put(folder, "fr.json", {"save": "Enregistrer"})
     listed = client.get("/api/v1/locales").json()
     assert [(entry["code"], entry["built_in"], entry["own"], entry["keys"]) for entry in listed] == [
-        ("de", True, False, 0), ("en", True, False, 0), ("fr", True, True, 1), ("es", False, True, 3)]
+        ("de", True, False, 0), ("en", True, False, 0), ("fr", True, True, 1), ("it", True, False, 0),
+        ("es", False, True, 3)]
     assert all({"code", "name", "keys"} <= set(entry) for entry in listed)
     assert client.get("/api/v1/locales/es").json() == {"nav": {"graph": "Grafo", "search": "Buscar"}, "save": "Guardar"}
     assert client.get("/api/v1/locales/fr").json() == {"save": "Enregistrer"}
-    missing = client.get("/api/v1/locales/it")
+    missing = client.get("/api/v1/locales/nl")
     assert missing.status_code == 404 and missing.json()["detail"] == {"code": "not_found", "message": "Not found."}
     sign_in(client, make_account("boss", "operator"))
-    saved = client.put("/api/v1/locales/it", content=json.dumps({"save": "Salva"}).encode())
-    assert saved.status_code == 200 and saved.json() == {"code": "it", "name": "it", "keys": 1}
+    saved = client.put("/api/v1/locales/nl", content=json.dumps({"save": "Opslaan"}).encode())
+    assert saved.status_code == 200 and saved.json() == {"code": "nl", "name": "nl", "keys": 1}
     refused = client.put("/api/v1/locales/nl", content=b"{not json")
     assert refused.status_code == 422 and refused.json()["detail"]["code"] == "locale_unusable"
     large = client.put("/api/v1/locales/nl", content=b" " * (locales.MAX_BYTES + 1))
     assert large.status_code == 413 and large.json()["detail"]["code"] == "too_large"
     assert large.json()["detail"]["max_mb"] == 0.5
-    assert client.delete("/api/v1/locales/it").status_code == 204
-    gone = client.delete("/api/v1/locales/it")
+    assert client.delete("/api/v1/locales/nl").status_code == 204
+    gone = client.delete("/api/v1/locales/nl")
     assert gone.status_code == 404 and gone.json()["detail"]["code"] == "not_found"
 
 
@@ -255,10 +256,10 @@ def test_the_profile_takes_a_built_in_or_an_added_language_only(client: TestClie
     assert client.put("/api/v1/me/language", json={"language": "fr"}).status_code == 200
     assert client.put("/api/v1/me/language", json={"language": "de"}).json()["language"] == "de"
     assert client.put("/api/v1/me/language", json={"language": ""}).json()["language"] == ""
-    refused = client.put("/api/v1/me/language", json={"language": "it"})
+    refused = client.put("/api/v1/me/language", json={"language": "es"})
     assert refused.status_code == 422 and refused.json()["detail"]["code"] == "unknown_language"
-    put(folder, "it.json", {"save": "Salva"})
-    assert client.put("/api/v1/me/language", json={"language": "it"}).json()["language"] == "it"
+    put(folder, "es.json", {"save": "Guardar"})
+    assert client.put("/api/v1/me/language", json={"language": "es"}).json()["language"] == "es"
 
 
 def test_the_template_of_the_page_is_taken_back_and_the_english_as_it_is_is_not(client: TestClient,

@@ -1169,7 +1169,7 @@
       "pol": "Polnisch",
       "tur": "Türkisch"
     },
-    "languagesHint": "Jede Sprache mehr macht die Erkennung etwas langsamer. Diese sieben bringt nexpaper mit, nachgeladen wird nichts.",
+    "languagesHint": "Jede weitere Sprache verlangsamt die Erkennung etwas. Deutsch, Englisch, Französisch und Italienisch sind eingebaut; die sieben Erkennungssprachen sind immer verfügbar.",
     "straighten": "Schiefe Seiten gerade richten und drehen",
     "straightenHint": "Auch Seiten, die auf dem Kopf stehen.",
     "blank": "Leere Seiten als Trennblatt erkennen",
