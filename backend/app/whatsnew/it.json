@@ -1,0 +1,23 @@
+{
+  "1.17.0": {
+    "lead": "nexpaper ora parla anche italiano.",
+    "sections": [
+      {
+        "title": "Italiano",
+        "where": "Il mio account › Profilo, Lingua",
+        "body": "L'italiano ora è integrato, accanto a tedesco, inglese e francese: ogni pagina di nexpaper, le impostazioni e le schede per dispositivi, IA, chiavi, backup, condivisione e connessioni. Si trova nella scelta della lingua e segue da solo un browser in italiano, e un server configurato in italiano chiama i suoi tipi in italiano. Grazie, Edoardo, per la traduzione."
+      },
+      {
+        "title": "Il riconoscimento del testo legge l'italiano",
+        "where": "Server › Riconoscimento del testo",
+        "body": "L'italiano è ora una delle lingue che il riconoscimento del testo sa leggere, sette in tutto. Come le altre arriva con nexpaper; non viene caricato nulla in seguito.",
+        "operator": true
+      }
+    ],
+    "smallTitle": "Inoltre",
+    "small": [
+      "Le e-mail e le notifiche del server restano in tedesco, inglese o francese; in italiano arrivano in inglese.",
+      "Il suggerimento accanto a “Richiedi un secondo fattore a tutti” ora nomina la passkey per gli account senza password."
+    ]
+  }
+}

@@ -1,4 +1,25 @@
 {
+  "1.17.0": {
+    "lead": "nexpaper now speaks Italian too.",
+    "sections": [
+      {
+        "title": "Italiano",
+        "where": "My account › Profile, Language",
+        "body": "Italian is built in now, next to German, English and French: every page of nexpaper, the settings and the cards for devices, AI, keys, backups, sharing and connections. It is in the language choice and follows an Italian browser by itself, and a server set up in Italian names its kinds in Italian. Thank you, Edoardo, for the translation."
+      },
+      {
+        "title": "Text recognition reads Italian",
+        "where": "Server › Text recognition",
+        "body": "Italian is one of the languages the text recognition can read now, seven in all. Like the others it comes with nexpaper; nothing is loaded later.",
+        "operator": true
+      }
+    ],
+    "smallTitle": "Also",
+    "small": [
+      "Mails and notifications from the server stay German, English or French; in Italian they come in English.",
+      "The hint beside “Require a second factor of everybody” now names the passkey for accounts without a password."
+    ]
+  },
   "1.16.0": {
     "lead": "Sign-in and security now work as in every nex app. A passkey is a full second factor everywhere: for accounts without a password too, after signing in through a provider, and with recovery codes of its own.",
     "sections": [

@@ -1,4 +1,25 @@
 {
+  "1.17.0": {
+    "lead": "nexpaper spricht jetzt auch Italienisch.",
+    "sections": [
+      {
+        "title": "Italiano",
+        "where": "Mein Konto › Profil, Sprache",
+        "body": "Italienisch ist jetzt eingebaut, neben Deutsch, Englisch und Französisch: jede Seite von nexpaper, die Einstellungen und die Karten für Geräte, KI, Schlüssel, Sicherungen, Teilen und Verbindungen. Es steht in der Sprachwahl und folgt einem italienischen Browser von selbst, und ein auf Italienisch eingerichteter Server nennt seine Arten auf Italienisch. Danke, Edoardo, für die Übersetzung."
+      },
+      {
+        "title": "Texterkennung liest Italienisch",
+        "where": "Server › Texterkennung",
+        "body": "Italienisch ist jetzt eine der Sprachen, die die Texterkennung lesen kann, sieben insgesamt. Wie die anderen kommt es mit nexpaper; nachgeladen wird nichts.",
+        "operator": true
+      }
+    ],
+    "smallTitle": "Außerdem",
+    "small": [
+      "Mails und Mitteilungen des Servers bleiben Deutsch, Englisch oder Französisch; auf Italienisch kommen sie auf Englisch.",
+      "Der Hinweis neben „Zweiten Faktor für alle verlangen“ nennt jetzt den Passkey für Konten ohne Passwort."
+    ]
+  },
   "1.16.0": {
     "lead": "Anmeldung und Sicherheit funktionieren jetzt wie in allen nex-Apps. Ein Passkey ist überall ein vollwertiger zweiter Faktor: auch für Konten ohne Passwort, nach der Anmeldung über einen Anbieter und mit eigenen Wiederherstellungscodes.",
     "sections": [

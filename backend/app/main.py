@@ -402,10 +402,10 @@ for module in ROUTERS:
     app.include_router(module.router)
 
 # "What's new" from the shared module (vendor/nexwasneu, wasneu 0.1.0): the texts of every version in the package
-# (whatsnew/, German, English and French), so the image carries them; the banner after an update, the row on "About"
-# and its earlier versions ask these routes, an iPhone app may too (W17).
+# (whatsnew/, German, English, French and Italian), so the image carries them; the banner after an update, the row on
+# "About" and its earlier versions ask these routes, an iPhone app may too (W17).
 nexwasneu.configure(nexwasneu.AppConfig(app_name="nexpaper", version=lambda: __version__,
-                                        folder=Path(__file__).parent / "whatsnew", languages=("de", "en", "fr")))
+                                        folder=Path(__file__).parent / "whatsnew", languages=("de", "en", "fr", "it")))
 app.include_router(wasneu_api.router(viewer=whats_new_viewer, prefix="/api/v1/whats-new", tags=["whats new"]))
 
 # iPhone, iPad and Mac (the shared module geraete 0.1.4, ``services/geraete_store.py``): the routes of the apps built on
