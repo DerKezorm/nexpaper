@@ -181,7 +181,8 @@
       "documents.about": "Dokumente eines Kontakts finden (nur Titel und Datum)"
     },
     "nexnotes": {
-      "notes.add": "Notizen anlegen"
+      "notes.add": "Notizen anlegen",
+      "notes.read": "Notizen lesen (Titel, Text, Checkliste)"
     },
     "nexlore": {
       "notes.add": "Notizen in deine Bereiche legen"
@@ -190,10 +191,17 @@
       "birthdays.read": "Geburtstage und Jahrestage lesen",
       "contacts.read": "Kontakte lesen",
       "contacts.write": "Kontakte anlegen und ändern",
-      "people.read": "Personen finden (Name und Mailadresse)"
+      "people.read": "Personen finden (Name und Mailadresse)",
+      "cards.read": "Visitenkarten lesen (Name, Firma, Telefon, Mail, Bild)"
     },
     "nexmail": {
       "mails.about": "Mails mit einem Kontakt zählen (nie, was darin steht)"
+    },
+    "nexcanvas": {
+      "boards.read": "Boards sehen (Titel und Vorschaubild)"
+    },
+    "nexdesign": {
+      "designs.read": "Designs sehen (Name und Bild der ersten Seite)"
     }
   },
   "about": {
@@ -212,7 +220,12 @@
     "nexdiary+nexfolk": "Personen aus deinen Kontakten im Eintrag.",
     "nexnotes+nextime": "Eine Notiz zum Termin in deinem Eingang.",
     "nexfolk+nextasks": "Im Kontakt die offenen Aufgaben zu der Person.",
-    "nexfolk+nexpaper": "Im Kontakt die Dokumente der Person."
+    "nexfolk+nexpaper": "Im Kontakt die Dokumente der Person.",
+    "nexfolk+nexnotes": "Kontakte in Notizen, als Name oder als Karte mit Bild.",
+    "nexcanvas+nexfolk": "Kontakte als Karte mit Bild aufs Board.",
+    "nexcanvas+nexnotes": "Notizen auf Boards, Boards in Notizen.",
+    "nexdesign+nexnotes": "Designs als Bild in Notizen.",
+    "nexdesign+nexlore": "Designs als Bild in Seiten."
   },
   "areaActions": {
     "nextasks": {
@@ -301,6 +314,12 @@
         "verbs": [
           "ablegen"
         ]
+      },
+      "notes.read": {
+        "object": "Notizen",
+        "verbs": [
+          "lesen"
+        ]
       }
     },
     "nexlore": {
@@ -336,6 +355,12 @@
         "verbs": [
           "finden"
         ]
+      },
+      "cards.read": {
+        "object": "Visitenkarten",
+        "verbs": [
+          "lesen"
+        ]
       }
     },
     "nexmail": {
@@ -343,6 +368,22 @@
         "object": "Mails mit einem Kontakt",
         "verbs": [
           "zählen"
+        ]
+      }
+    },
+    "nexcanvas": {
+      "boards.read": {
+        "object": "Boards",
+        "verbs": [
+          "sehen"
+        ]
+      }
+    },
+    "nexdesign": {
+      "designs.read": {
+        "object": "Designs",
+        "verbs": [
+          "sehen"
         ]
       }
     }

@@ -1,0 +1,37 @@
+{
+  "title": "Lingue",
+  "hint": "Lingue integrate: {builtIn}. Aggiungine altre come file JSON; i testi mancanti vengono mostrati in inglese.",
+  "hintOne": "Lingua integrata: {builtIn}. Aggiungine altre come file JSON; i testi mancanti vengono mostrati in inglese.",
+  "builtIn": "integrata",
+  "textsOne": "un testo",
+  "textsOther": "{count} testi",
+  "template": "Scarica il modello",
+  "code": "Codice lingua",
+  "upload": "Carica lingua",
+  "added": "Lingua aggiunta. Compare nella scelta della lingua dopo aver ricaricato la pagina.",
+  "removeTitle": "Rimuovere la lingua?",
+  "removeText": "La lingua caricata “{name}” viene eliminata. Chi l'aveva scelta vedrà di nuovo la lingua predefinita.",
+  "removeConfirm": "Rimuovi lingua",
+  "cancel": "Annulla",
+  "errors": {
+    "not_found": "Questa lingua non esiste più.",
+    "locale_unusable": "Questo file di lingua non può essere utilizzato: {reason}.",
+    "locale_unusable_plain": "Questo file di lingua non può essere utilizzato.",
+    "too_large": "Il file supera la dimensione consentita ({max_kb} KB).",
+    "locale_not_saved": "Impossibile salvare il file di lingua. Controlla lo spazio libero e i permessi della cartella dei dati.",
+    "unknown": "Operazione non riuscita. Riprova tra poco."
+  },
+  "reasons": {
+    "code": "non è un codice lingua come nl, pt-BR o zh-Hant",
+    "not_utf8": "non è testo in UTF-8",
+    "not_json": "non è JSON valido",
+    "not_object": "il livello più esterno non è un oggetto",
+    "too_deep": "è annidato su più di 8 livelli",
+    "not_text": "sono ammessi solo testi e gruppi di testi",
+    "key_invalid": "una chiave è vuota, supera i 120 caratteri o è riservata",
+    "no_texts": "non contiene testi",
+    "meta_invalid": "“_meta” richiede un testo “name”",
+    "too_large": "supera i 512 KB",
+    "not_a_file": "al suo posto c'è qualcosa che non è un semplice file"
+  }
+}

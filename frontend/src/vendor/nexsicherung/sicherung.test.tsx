@@ -472,8 +472,8 @@ describe('a time inside a sentence (E62)', () => {
 
   it('never puts a word before the time that fits only one of its forms', () => {
     // "vom heute", "on today", "du aujourd’hui": a preposition before {when} is right for one form and wrong for another.
-    const before = /(?<!\p{L})(?:am|an|um|vom|von|im|seit|on|of|at|from|since|du|le|de|depuis|à)\s*\{when\}/giu
-    for (const language of ['de', 'en', 'fr'] as const) {
+    const before = /(?<!\p{L})(?:am|an|um|vom|von|im|seit|on|of|at|from|since|du|le|de|depuis|à|il|del|dal|da|alle|nel)\s*\{when\}/giu
+    for (const language of ['de', 'en', 'fr', 'it'] as const) {
       const found = JSON.stringify(SICHERUNG_TEXTS[language]).match(before)
       expect(found, language).toBeNull()
     }

@@ -1,6 +1,6 @@
 {
   "files": {
-    "backend/app/vendor/nexpost/__init__.py": "sha256-gBD1BoO3rRDaP0phBQApGQdlaXIRnRXEC1iVfp0OwLQ=",
+    "backend/app/vendor/nexpost/__init__.py": "sha256-WcbQEVBev4SdMF6XJvoLHmCflrwHxiIbgdmw7h+YNkU=",
     "backend/app/vendor/nexpost/api.py": "sha256-d9czPymT8W471Z4WAbh3lZTwEHA1Vk0k7I8Je3nm2VA=",
     "backend/app/vendor/nexpost/app_letters.py": "sha256-e7Zlsf4ZJGjQZ/blfbdVrKzplZLplZcsmsIKj7PzUss=",
     "backend/app/vendor/nexpost/common.py": "sha256-jzdIvoos7ytL25avFuKepuKBeQ1ANcm1LCgN5zsWKS8=",
@@ -24,8 +24,8 @@
     "backend/tests/nexpost/test_nexpost_routes.py": "sha256-8kWqVBnSx9GaviM3CceYouM5dy+Sl/VNH1q9QzbgcnU=",
     "backend/tests/nexpost/test_nexpost_settings.py": "sha256-AkTTf0y8b9o7Ri04szIiHG3IBJ5b9+0pdEa++O09id4=",
     "backend/tests/nexpost/test_nexpost_vendored.py": "sha256-7fuE5VjXo9QBprlpbpiIcSvrhRZSUj20uvBIY24tpQU=",
-    "frontend/src/vendor/nexpost/MailCard.tsx": "sha256-VCmb8CFvgbuOvPWT2FNYcwa2Vk/FMcDlDe4gua1khw0=",
-    "frontend/src/vendor/nexpost/mailserver.ts": "sha256-5RrPNVDmh0oKYOD9D6RBnzsMqhprLGNQgaerOTY/wH4=",
+    "frontend/src/vendor/nexpost/MailCard.tsx": "sha256-6uGzRJWX0rIghkzhyuepYRAXfBpwr9eqqbeGHc5kWHo=",
+    "frontend/src/vendor/nexpost/mailserver.ts": "sha256-Auk/EW7Sr0yLAtUW2sJEMoGhUd+ykr0oS/nsDF+iv+4=",
     "frontend/src/vendor/nexpost/post.de.json": "sha256-TPGIGBTzdu8bQl7RhTlE1EXdnb/8hDv+xbC/DknYkfw=",
     "frontend/src/vendor/nexpost/post.en.json": "sha256-78N+Tn2wHnc/o4wU/BWg0BWoV1YfYfm6SrH7GlJrAc4=",
     "frontend/src/vendor/nexpost/post.fr.json": "sha256-CDFhVQxOjYyR09OzL8s52dfwnn7EkUUQ88Jj/iQo9uQ=",
@@ -37,5 +37,5 @@
     "fastapi": ">=0.121.0"
   },
   "vendor_path": "backend/app/vendor/nexpost",
-  "version": "1.2.2"
+  "version": "1.2.3"
 }

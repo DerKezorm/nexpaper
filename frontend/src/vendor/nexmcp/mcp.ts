@@ -3,11 +3,12 @@
 // McpOperatorSettings.tsx (built from the ui kit). Copied unchanged into frontend/src/vendor/nexmcp/ by
 // bauplaene/mcp/tools/sync.py; changed only there.
 
-import { formatMoment, languageOf, ownTexts, useNexuiLanguage } from '../nexui'
+import { formatMoment, kitLanguageOf, ownTexts, useKitLanguage } from '../nexui'
 
 import de from './mcp.de.json'
 import en from './mcp.en.json'
 import fr from './mcp.fr.json'
+import it from './mcp.it.json'
 
 /** The groups of tools, in the order of the list "Rechte je Werkzeug". */
 export const TOOL_GROUPS = ['read', 'draft', 'change', 'risky', 'admin'] as const
@@ -129,7 +130,7 @@ export const MCP_BUTTONS = {
 } as const
 
 export type McpTexts = typeof de
-export const MCP_TEXTS: Record<'de' | 'en' | 'fr', McpTexts> = { de, en, fr }
+export const MCP_TEXTS: Record<'de' | 'en' | 'fr' | 'it', McpTexts> = { de, en, fr, it }
 
 /** Words the app brings: its name for each tool, level and extra (German "Notiz lesen", "Nur lesen", "Mailtext"). */
 export type McpWords = {
@@ -200,9 +201,9 @@ export function defaultWhen(iso: string, language: string): string {
 }
 
 /** The module's words in the kit's language (or the one given). */
-export function useMcpTexts(language?: string): { texts: McpTexts; code: 'de' | 'en' | 'fr' } {
+export function useMcpTexts(language?: string): { texts: McpTexts; code: 'de' | 'en' | 'fr' | 'it' } {
   // Since ui 1.4.0: the kit's language, and the operator's own words over the table (sprachen 1.1.0).
-  const kitCode = useNexuiLanguage()
-  const code = language ? languageOf(language) : kitCode
+  const kitCode = useKitLanguage()
+  const code = language ? kitLanguageOf(language) : kitCode
   return { texts: ownTexts('mcp', MCP_TEXTS[code], language), code }
 }

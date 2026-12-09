@@ -2,11 +2,12 @@
 // helpers. The parts themselves are ServiceFields.tsx, AiProviderArea.tsx and AiAccountArea.tsx (built from the ui
 // kit). Copied unchanged into frontend/src/vendor/nexki/ by bauplaene/ki/tools/sync.py; changed only there.
 
-import { languageOf, ownTexts, useNexuiLanguage } from '../nexui'
+import { kitLanguageOf, ownTexts, useKitLanguage } from '../nexui'
 
 import de from './ki.de.json'
 import en from './ki.en.json'
 import fr from './ki.fr.json'
+import it from './ki.it.json'
 
 /** The two interfaces a service may speak. "Local" is no interface but a place (the own network). */
 export type AiApi = 'openai' | 'messages'
@@ -29,7 +30,41 @@ export type AiOperatorView = {
   server_day: number
   used_today: number
   messages_url: string
+  /** Since 0.2.0, only in an app with one fixed way (K28): the way; no choice of the way, no hosts. */
+  fixed_mode?: AiMode
+  /** Since 0.2.0, only in an app with purposes (K26): the card "Modell je Aufgabe" belongs here. */
+  purposes?: true
+  /** Since 0.2.0, only in an app with purposes (K41): per host the model the card "KI-Dienst" fills in. */
+  suggested?: Record<string, string>
+  /** Since 0.2.0, only in an app with prices (K27): the card "Preise je Modell" belongs here. */
+  prices?: true
 }
+
+/** Since 0.2.0 (K26), `GET /api/server/ai/purposes`: per purpose its words, the default, the operator's choice, the
+ * model it goes out with now and a chosen model the service no longer offers (`gone`). */
+export type AiPurpose = {
+  id: string
+  words: Record<string, string>
+  default: string
+  chosen: string
+  model: string
+  gone: string
+}
+export type AiPurposesView = { complete: boolean; model: string; purposes: AiPurpose[] }
+
+/** Since 0.2.0 (K27), `GET /api/server/ai/prices`: US dollars per million tokens of each model a task takes now. */
+export type AiPrice = {
+  model: string
+  input: number | null
+  output: number | null
+  /** The operator typed it (else the app's from the works). */
+  own: boolean
+  /** The app names a price for it. */
+  works: boolean
+  missing: boolean
+  purposes: string[]
+}
+export type AiPricesView = { local: boolean; models: AiPrice[] }
 
 /** `GET /api/me/ai`: whether the AI works for this person, why not, and where the text goes. */
 export type AiState = {
@@ -46,6 +81,8 @@ export type AiState = {
   /** The host on the internet the text goes to; "" in the own network (never named to a member). */
   to: string
   own?: { api: AiApi; url: string; model: string; key_set: boolean } | null
+  /** Since 0.2.0, `false` in an app without a switch of the person's own (K28): no "KI für mich". */
+  switch?: false
 }
 
 /** One line of "what went out". `sent` only for a task a person started, `null` for an automatic one. */
@@ -59,6 +96,10 @@ export type AiEvent = {
   chars: number
   outcome: string
   sent: { system: string; user: string } | null
+  /** Since 0.2.0 (K27), only where the app keeps them: the tokens read and written; `estimated` by the length. */
+  tokens_in?: number
+  tokens_out?: number
+  estimated?: boolean
 }
 
 export type AiModel = { id: string; name: string }
@@ -81,6 +122,21 @@ export const AI_TILES: readonly AiTile[] = [
   { id: 'ollama', name: 'Ollama', api: 'openai', url: 'http://ollama:11434/v1/', keys: null },
 ]
 
+/** The host of an address, lower case; "" when it is none. */
+export function hostOfUrl(url: string): string {
+  try {
+    return new URL(url.trim()).hostname.toLowerCase()
+  } catch {
+    return ''
+  }
+}
+
+/** Since 0.2.0 (K41): the model the app suggests for an address (its purposes' default at that host), else "". */
+export function suggestedModel(suggested: Record<string, string> | undefined, url: string): string {
+  const host = hostOfUrl(url)
+  return (host && suggested?.[host]) || ''
+}
+
 /** The tile an address belongs to, if any. */
 export function tileOf(url: string): AiTile | undefined {
   const bare = url.trim().replace(/\/?$/, '/')
@@ -88,7 +144,7 @@ export function tileOf(url: string): AiTile | undefined {
 }
 
 export type KiTexts = typeof de
-export const KI_TEXTS: Record<'de' | 'en' | 'fr', KiTexts> = { de, en, fr }
+export const KI_TEXTS: Record<'de' | 'en' | 'fr' | 'it', KiTexts> = { de, en, fr, it }
 
 /** `{name}` in a text, from `values`; an unknown name stays as it is. */
 export function fillKi(text: string, values: Record<string, string | number>): string {
@@ -117,10 +173,10 @@ export function refusalText(texts: KiTexts, error: unknown, app = ''): string {
 }
 
 /** The module's words in the kit's language (or the one given). */
-export function useKiTexts(language?: string): { texts: KiTexts; code: 'de' | 'en' | 'fr' } {
+export function useKiTexts(language?: string): { texts: KiTexts; code: 'de' | 'en' | 'fr' | 'it' } {
   // Since ui 1.4.0: the kit's language, and the operator's own words over the table (sprachen 1.1.0).
-  const kitCode = useNexuiLanguage()
-  const code = language ? languageOf(language) : kitCode
+  const kitCode = useKitLanguage()
+  const code = language ? kitLanguageOf(language) : kitCode
   return { texts: ownTexts('ki', KI_TEXTS[code], language), code }
 }
 

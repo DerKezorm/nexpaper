@@ -34,7 +34,7 @@ FEATURE_AI = "ai"
 FEATURE_IMMICH = "immich"
 FEATURES: Mapping[str, frozenset[str]] = {
     FEATURE_STORAGE_LIMIT: frozenset({"nexnotes", "nexpaper", "nexdiary", "nexlore"}),
-    FEATURE_AI: frozenset({"nexmail", "nexpaper", "nexdiary", "nexlore", "nexdesign"}),
+    FEATURE_AI: frozenset({"nexmail", "nexpaper", "nexdiary", "nexlore", "nexdesign", "nexnews"}),
     FEATURE_IMMICH: frozenset(
         {"nexdiary", "nexnotes", "nexlore", "nexfolk", "nextasks", "nexmail", "nexcanvas", "nexdesign"}
     ),

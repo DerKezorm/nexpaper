@@ -1,0 +1,12 @@
+{
+  "whatGoesOut": "Verso l'esterno parte una sola richiesta: a {host}, per sapere qual è l'ultima versione pubblicata di {app}, senza nomi, contenuti, impostazioni né la versione di questo server.",
+  "otherCalls": "Di sua iniziativa, {app} contatta anche: {others}.",
+  "noOtherCalls": "Per il resto, {app} non contatta nessuno di sua iniziativa.",
+  "setupLabel": "Cerca nuove versioni",
+  "setupHint": "Una volta al giorno {app} chiede a {host} se è uscita una versione più recente e te lo segnala nella campanella. Puoi cambiarlo in seguito in Impostazioni › Informazioni su {app}.",
+  "setupHintNoBell": "Quando apri Impostazioni › Informazioni su {app}, {app} chiede a {host}, al massimo una volta al giorno, se è uscita una versione più recente e lo mostra lì. Puoi cambiarlo in seguito in Impostazioni › Informazioni su {app}.",
+  "setupHintDevices": "Quando apri Impostazioni › Informazioni su {app}, {app} chiede a {host}, al massimo una volta al giorno, se è uscita una versione più recente e lo mostra lì; inoltre una volta al giorno, finché il dispositivo di un operatore vuole essere avvisato delle nuove versioni. Puoi cambiarlo in seguito in Impostazioni › Informazioni su {app}.",
+  "dailyHintNoBell": "Chiede a {host} quando un operatore apre questa pagina, al massimo una volta al giorno. Disattivato: solo quando premi il pulsante.",
+  "dailyHintDevices": "Chiede a {host} quando un operatore apre questa pagina e una volta al giorno, finché il dispositivo di un operatore vuole essere avvisato delle nuove versioni. Disattivato: solo quando premi il pulsante.",
+  "failed": "Operazione non riuscita. Riprova tra poco."
+}

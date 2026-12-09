@@ -54,6 +54,17 @@ def test_the_messages_api(app: Any) -> None:
     assert listed.status_code == 200 and {"id": "plain", "name": "Plain"} in listed.json()
 
 
+def test_a_thinking_model_on_the_messages_api_gets_room_for_its_thoughts(app: Any) -> None:
+    """K37: newer models of the Messages API think first; without room the answer would be cut off empty."""
+    remote = ReferenceService(key=KEY)
+    with internet(app, remote):
+        shared(app, "https://api.example.com/v1/", api="messages", model="thinking", key=KEY)
+        done = task(app, "owner", "Please tidy this text up")
+    assert done.status_code == 200, done.text
+    sent = [one for one in remote.seen if one.path.endswith("/messages")][-1]
+    assert sent.body["max_tokens"] >= 4_000 + 10
+
+
 def test_used_up_empty_and_fenced_answers(app: Any, service: Any) -> None:
     shared(app, service.base, model="spend")
     assert said(app, task(app, "owner", "Please tidy this text up"), "ai_used_up")

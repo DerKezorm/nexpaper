@@ -460,6 +460,42 @@ class ReferenceApp:
                     {"id": index, "name": title, "emails": [f"{title.lower()}@example.com"]}
                     for index, (_, title) in enumerate(seen, 1)
                 ]
+            elif purpose == "cards.read":
+                # V64 (since 0.3.0): a business card names only name, company, telephone numbers, mail addresses and
+                # whether there is a photo, with the path that opens the contact.
+                items = [
+                    {"id": index, "name": title, "company": "Example Ltd", "phones": [{"value": "+49 30 000000"}],
+                     "emails": [{"value": f"{title.lower()}@example.com"}], "photo": None, "open": f"/?k={index}"}
+                    for index, (_, title) in enumerate(seen, 1)
+                ]
+            elif purpose == "notes.read":
+                # V66 (since 0.4.0): a note for a board names only its title, its text as plain text, its checklist,
+                # its folder, when it changed and the path that opens it.
+                items = [
+                    {"id": index, "title": title, "text": f"{title} as plain text",
+                     "checklist": [{"text": "first", "checked": False}],
+                     "folder": {"name": f"Folder {area}", "symbol": "folder", "color": "#d9a21b"},
+                     "updated": "2026-12-03T10:00:00+00:00", "open": f"/note/{index}"}
+                    for index, (area, title) in enumerate(seen, 1)
+                ]
+            elif purpose == "boards.read":
+                # V66 (since 0.4.0): a board for a note names only its title, its space, when it changed, the way to
+                # its preview picture and the path that opens it.
+                items = [
+                    {"id": index, "title": title,
+                     "space": {"name": f"Space {area}", "symbol": "layout-dashboard", "color": "#f2643f"},
+                     "updated": "2026-12-03T10:00:00+00:00", "picture": f"/api/v1/boards/{index}/picture.svg",
+                     "open": f"/board/{index}"}
+                    for index, (area, title) in enumerate(seen, 1)
+                ]
+            elif purpose == "designs.read":
+                # V67 (since 0.5.0): a design for a note or a page names only its name, when it changed, the way to
+                # the picture of its first page and the path that opens it.
+                items = [
+                    {"id": index, "name": title, "updated": "2026-12-07T10:00:00+00:00",
+                     "picture": f"/api/v1/design-cards/{index}/picture", "open": f"/d/{index}"}
+                    for index, (_, title) in enumerate(seen, 1)
+                ]
             else:
                 items = [{"area": area, "title": title, "phone": "+49 30 000000"} for area, title in seen]
             return {"purpose": purpose, "items": items, "areas": sorted({area for area, _ in seen})}

@@ -8,6 +8,7 @@ import { formatMoment, type IconName } from '../nexui'
 import de from './geraete.de.json'
 import en from './geraete.en.json'
 import fr from './geraete.fr.json'
+import it from './geraete.it.json'
 
 /** `ios` (iPhone), `ipados` (iPad), `mac` (the app on a Mac). An older app may send something else. */
 export type DeviceKind = 'ios' | 'ipados' | 'mac'
@@ -171,7 +172,7 @@ export function kindIcon(kind: string): IconName {
 }
 
 export type DeviceTexts = typeof de
-export const DEVICE_TEXTS: Record<'de' | 'en' | 'fr', DeviceTexts> = { de, en, fr }
+export const DEVICE_TEXTS: Record<'de' | 'en' | 'fr' | 'it', DeviceTexts> = { de, en, fr, it }
 
 /** Fills `{app}`, `{name}`, `{count}`, `{when}` … */
 export function fillDevices(text: string, values: Record<string, string | number>): string {

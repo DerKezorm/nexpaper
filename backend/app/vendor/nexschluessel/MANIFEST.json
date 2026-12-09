@@ -1,6 +1,6 @@
 {
   "files": {
-    "backend/app/vendor/nexschluessel/__init__.py": "sha256-NkyUxZ6yrYqzXczsJQvrrqjRS+z9BNVRDv+ZUXh3Hpk=",
+    "backend/app/vendor/nexschluessel/__init__.py": "sha256-cpj2Mhsvpt8vBE370AJFEuEii2bRifBoXeMgCI+Ywtk=",
     "backend/app/vendor/nexschluessel/api.py": "sha256-v5K+51/ZKbsgcFd2hGVGvz9g8JBv0GadOy8pDn2Zx2s=",
     "backend/app/vendor/nexschluessel/config.py": "sha256-qsBbeiv3pJS5ntbCCVIWCTGbfThlegs46sx012ots4Y=",
     "backend/app/vendor/nexschluessel/errors.py": "sha256-M0tQyKh5Sxg7OLdwrXLo6Yrb+5fgXZszdUj2tOxdxlc=",
@@ -19,18 +19,19 @@
     "frontend/src/vendor/nexschluessel/ApiKeysCard.tsx": "sha256-Aqw6i25qRvKVpHr/k5xJsHCBT/9f0cfkI1ke9f3OXg4=",
     "frontend/src/vendor/nexschluessel/InterfacesCard.tsx": "sha256-LLCEQbxwTypMZyK/UZO/fWUG4lEfxoeB5QtEmg036x0=",
     "frontend/src/vendor/nexschluessel/ToolsCard.tsx": "sha256-u58L44o5m+/CyVKodXHIdKnoKXVymI1yjY97s+i9XEc=",
-    "frontend/src/vendor/nexschluessel/hooks.ts": "sha256-TO2UkoHj1O4jmtWAnRq8U/iWcugHRtZ2w5hvLPfA2dE=",
+    "frontend/src/vendor/nexschluessel/hooks.ts": "sha256-95WdOoyBO+TcpkY/3WTuUTarw63xg9DMWEzs71izTho=",
     "frontend/src/vendor/nexschluessel/index.ts": "sha256-/9LKooIjfM/8AGM9wJCGqFeqsEA4ey9xBa9NIHjSodI=",
-    "frontend/src/vendor/nexschluessel/parts.tsx": "sha256-BAdlOweZRywKcTETzApPaeQU9HD14MPxZTpjfJLENTU=",
+    "frontend/src/vendor/nexschluessel/parts.tsx": "sha256-sAnM+FCiw9ieeCtUzXy4oqrsoEWczH6+PGWrJQArMls=",
     "frontend/src/vendor/nexschluessel/schluessel.de.json": "sha256-MTrQFtafFpD/HC8aVCt0F/r95O7azJsKUfpzru5iNW4=",
     "frontend/src/vendor/nexschluessel/schluessel.en.json": "sha256-LLDerCb8I1C3z9rKxS3dOSgyqTStubcOV/jM12CGxfQ=",
     "frontend/src/vendor/nexschluessel/schluessel.fr.json": "sha256-vn3HWXuIlfbj2yN/iXDjpppog3vnwII+vRcybwQ+Vu0=",
-    "frontend/src/vendor/nexschluessel/schluessel.ts": "sha256-P7AhmwROAZdxTCFx4uvzhLTpLBb4o+FyijQFdmpCfKU="
+    "frontend/src/vendor/nexschluessel/schluessel.it.json": "sha256-wWPkZ1za9JVswP/K7Xp5+RwuETUwJnEG0Xuik7olubc=",
+    "frontend/src/vendor/nexschluessel/schluessel.ts": "sha256-HekRhPEAE7yOErU/HZzlh853OZ0SkQJzdouhxsT9ykM="
   },
   "module": "schluessel",
   "requires": {
     "fastapi": ">=0.121.0"
   },
   "vendor_path": "backend/app/vendor/nexschluessel",
-  "version": "1.2.2"
+  "version": "1.2.3"
 }

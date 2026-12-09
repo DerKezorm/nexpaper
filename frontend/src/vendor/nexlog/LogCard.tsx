@@ -14,7 +14,7 @@
 import { Search } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
-import { Badge, Button, Buttons, Card, ConfirmDialog, Field, Notice, Segment, SelectField, Table, languageOf, ownTexts, useNexuiLanguage, useNexuiTexts } from '../nexui'
+import { Badge, Button, Buttons, Card, ConfirmDialog, Field, Notice, Segment, SelectField, Table, kitLanguageOf, ownTexts, useKitLanguage, useNexuiTexts } from '../nexui'
 import {
   DEEP_MODES,
   LEVEL_FILTERS,
@@ -38,8 +38,8 @@ import {
 /** The module's words in the kit's language (or the one given). */
 function useLogTexts(language?: string): LogTexts {
   // Since ui 1.4.0: the kit's language, and the operator's own words over the table (sprachen 1.1.0).
-  const kitCode = useNexuiLanguage()
-  return ownTexts('log', LOG_TEXTS[language ? languageOf(language) : kitCode], language)
+  const kitCode = useKitLanguage()
+  return ownTexts('log', LOG_TEXTS[language ? kitLanguageOf(language) : kitCode], language)
 }
 
 function defaultWhen(line: LogLine, language: string): string {
@@ -64,7 +64,7 @@ export type LogCardProps = {
   things: string
   /** Since E34: the same after "von" in the hint ("Kalendern"); default `things`. */
   thingsDative?: string
-  /** `de`, `en` or `fr`; default the kit's. */
+  /** `de`, `en`, `fr` or `it`; default the kit's. */
   language?: string
   /** How a line's time is written (the app's own, in the account's zone); default the browser's. */
   when?: (line: LogLine, language: string) => string
@@ -86,7 +86,7 @@ export function LogCard({
 }: LogCardProps) {
   const texts = useLogTexts(language)
   const kit = useNexuiTexts()
-  const kitCode = useNexuiLanguage()
+  const kitCode = useKitLanguage()
   const shownIn = language ?? kitCode
   const [lines, setLines] = useState<LogLine[] | null>(null)
   const [more, setMore] = useState(false)

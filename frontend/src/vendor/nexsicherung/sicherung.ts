@@ -3,17 +3,18 @@
 //
 // Copied unchanged into frontend/src/vendor/nexsicherung/ by bauplaene/sicherung/tools/sync.py; changed only there.
 
-import { formatMoment, ownTexts, useNexuiLanguage } from '../nexui'
+import { formatMoment, ownTexts, useKitLanguage } from '../nexui'
 
 import de from './sicherung.de.json'
 import en from './sicherung.en.json'
 import fr from './sicherung.fr.json'
+import it from './sicherung.it.json'
 
 export type Every = 'off' | 'daily' | 'weekly' | 'monthly'
 export const EVERY: readonly Every[] = ['off', 'daily', 'weekly', 'monthly']
 
 /** The languages of the page (the kit's). */
-export type Language = 'de' | 'en' | 'fr'
+export type Language = 'de' | 'en' | 'fr' | 'it'
 
 export type Schedule = { every: Every; time: string; keep: number }
 
@@ -209,15 +210,15 @@ export function makeSicherungApi(fetcher: Fetcher, prefix: string = PREFIX): Sic
 // --- Words ------------------------------------------------------------------------------------------------------------
 
 export type SicherungTexts = (typeof de)['sicherung']
-export const SICHERUNG_TEXTS: Record<Language, SicherungTexts> = { de: de.sicherung, en: en.sicherung, fr: fr.sicherung }
+export const SICHERUNG_TEXTS: Record<Language, SicherungTexts> = { de: de.sicherung, en: en.sicherung, fr: fr.sicherung, it: it.sicherung }
 
 /** The module's words in the kit's language (`NexuiLanguage`, else `<html lang>`): German, English or French. */
 export function useSicherungTexts(): SicherungTexts {
   // Since ui 1.4.0: the kit's language, and the operator's own words over the table (sprachen 1.1.0).
-  return ownTexts('sicherung', SICHERUNG_TEXTS[useNexuiLanguage()])
+  return ownTexts('sicherung', SICHERUNG_TEXTS[useKitLanguage()])
 }
 
-const LOCALES: Record<Language, string> = { de: 'de-DE', en: 'en-GB', fr: 'fr-FR' }
+const LOCALES: Record<Language, string> = { de: 'de-DE', en: 'en-GB', fr: 'fr-FR', it: 'it-IT' }
 
 /** Fills `{name}` and the like. */
 export function fill(text: string, values: Record<string, string | number>): string {

@@ -5,13 +5,14 @@
 
 import { useSyncExternalStore } from 'react'
 
-import { formatDay, formatMoment, languageOf, ownTexts, useNexuiLanguage } from '../nexui'
+import { formatDay, formatMoment, kitLanguageOf, ownTexts, useKitLanguage } from '../nexui'
 
 import { APP_MARKS } from './logos'
 
 import de from './verbinden.de.json'
 import en from './verbinden.en.json'
 import fr from './verbinden.fr.json'
+import it from './verbinden.it.json'
 
 /** Where the module's routes are mounted (the same in every app). */
 export const VERBINDEN_BASE = '/api/connect'
@@ -176,7 +177,7 @@ export const STATE_TONES = {
 } as const
 
 export type VerbindenTexts = typeof de
-export const VERBINDEN_TEXTS: Record<'de' | 'en' | 'fr', VerbindenTexts> = { de, en, fr }
+export const VERBINDEN_TEXTS: Record<'de' | 'en' | 'fr' | 'it', VerbindenTexts> = { de, en, fr, it }
 
 /** Fills `{partner}`, `{app}`, `{when}` … */
 export function fillVerbinden(text: string, values: Record<string, string | number>): string {
@@ -319,10 +320,10 @@ export function defaultDay(iso: string, language: string): string {
 }
 
 /** The module's words in the kit's language (or the one given). */
-export function useVerbindenTexts(language?: string): { texts: VerbindenTexts; code: 'de' | 'en' | 'fr' } {
+export function useVerbindenTexts(language?: string): { texts: VerbindenTexts; code: 'de' | 'en' | 'fr' | 'it' } {
   // Since ui 1.4.0: the kit's language, and the operator's own words over the table (sprachen 1.1.0).
-  const kitCode = useNexuiLanguage()
-  const code = language ? languageOf(language) : kitCode
+  const kitCode = useKitLanguage()
+  const code = language ? kitLanguageOf(language) : kitCode
   return { texts: ownTexts('verbinden', VERBINDEN_TEXTS[code], language), code }
 }
 

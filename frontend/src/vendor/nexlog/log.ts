@@ -5,6 +5,7 @@
 import de from './log.de.json'
 import en from './log.en.json'
 import fr from './log.fr.json'
+import it from './log.it.json'
 
 /** One line as `GET <base>` gives it (newest first). `at`: the moment with its offset; `time`: the server's clock. */
 export type LogLine = {
@@ -68,7 +69,7 @@ export function modeChange(mode: string): { mode: string; minutes: number } {
 }
 
 export type LogTexts = typeof de
-export const LOG_TEXTS: Record<'de' | 'en' | 'fr', LogTexts> = { de, en, fr }
+export const LOG_TEXTS: Record<'de' | 'en' | 'fr' | 'it', LogTexts> = { de, en, fr, it }
 
 /** Fills `{things}`, `{thingsDative}` (since E34), `{time}`, `{variable}`. */
 export function fillLog(text: string, values: Record<string, string>): string {

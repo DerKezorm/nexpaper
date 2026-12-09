@@ -8,7 +8,7 @@ The module brings the way two apps connect (one click, the other app asks once, 
 the tokens between them, the state of a connection and the card; the app brings its tables behind the ``Store``, the
 check of a token at its own routes (``authenticate``, ``require``) and what it does with a partner (``call``):
 
-- ``catalog``: which app connects with which, and the purposes each grants (the 14 pairs);
+- ``catalog``: which app connects with which, and the purposes each grants (the 21 pairs of ten apps);
 - ``config``: the app's settings (``AppConfig``) and the places that are the same everywhere;
 - ``model``: the connection, a started one, a code, an older connection, the caller, and the ``Store``;
 - ``connect``: start, consent, token, refresh, revoke, call, check, end, the card's view;
@@ -39,7 +39,7 @@ from .errors import CODES, GrantError, Refused
 from .model import Caller, Code, Connection, Legacy, Pending, Store, Waiting
 from .persons import Person, about
 
-__version__ = "0.2.2"
+__version__ = "0.5.1"
 
 __all__ = [
     "APPS",

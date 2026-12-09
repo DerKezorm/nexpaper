@@ -5,7 +5,7 @@ limits from what it had before (nexpaper 200 a day on the server, nexdiary 6 a m
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -20,6 +20,11 @@ MESSAGES_VERSION = "2023-06-01"
 MESSAGES_URL = "https://api.anthropic.com/v1/"
 
 _NAME = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
+_HOST = re.compile(r"^[a-z0-9.-]+$")
+#: The languages a purpose names itself in (K26: "Wort DE/EN"); French takes the English word.
+PURPOSE_LANGUAGES = ("de", "en")
+#: The highest price per million tokens the module takes, in US dollars (K27; a typing error, not a model).
+MAX_PRICE = 10_000.0
 
 
 def _account_context(account_id: Any) -> str:
@@ -33,13 +38,20 @@ class Task:
     ``manual``: a person pressed a button for it (kept word for word in "what went out", K5); automatic tasks (a
     proposal for every new document, writing in the morning) are kept as a line without content. ``temperature`` None
     leaves it to the service. ``max_out`` is the room for the answer in the model's units; a thinking model gets
-    ``AppConfig.thinking_out`` on top. ``seconds`` is the deadline of the whole request, the answer read included."""
+    ``AppConfig.thinking_out`` on top. ``seconds`` is the deadline of the whole request, the answer read included.
+    ``effort`` (since 0.2.0, K37): how hard a thinking model thinks, ``low``, ``medium`` or ``high``; ``None`` leaves it
+    to the model (on the Messages API) or ``low`` (a thinking OpenAI model)."""
 
     id: str
     manual: bool = True
     temperature: float | None = 0.3
     max_out: int = 1_200
     seconds: float = 180.0
+    #: Since 0.2.0 (K26): the purpose whose model this task goes out with (``AppConfig.purposes``). ``None``: the
+    #: purpose of the same id, if there is one, else the model of the card "KI-Dienst". Two tasks may share one purpose
+    #: (a button and an automatic task of the same kind, nexnews "Das Wichtigste heute").
+    purpose: str | None = None
+    effort: str | None = None
 
     def __post_init__(self) -> None:
         if not _NAME.match(self.id):
@@ -48,6 +60,36 @@ class Task:
             raise ValueError(f"task {self.id}: max_out and seconds must be positive")
         if self.temperature is not None and not 0 <= self.temperature <= 2:
             raise ValueError(f"task {self.id}: temperature between 0 and 2")
+        if self.effort not in (None, "low", "medium", "high"):
+            raise ValueError(f"task {self.id}: effort is low, medium or high")
+
+
+@dataclass(frozen=True)
+class Purpose:
+    """Since 0.2.0 (K26): one thing the operator chooses a model for, in the card "Modell je Aufgabe" (nexnews
+    "Einordnen", "Zusammenfassen" …).
+
+    ``words`` names it for the card, at least in German and English (``{"de": "Einordnen", "en": "Sort"}``; French takes
+    the English word). ``defaults`` is the app's default model by the host of the service
+    (``{"ai.example.com": "small"}``); for a service whose host is not named (a model in the own network), the model of
+    the card "KI-Dienst" counts."""
+
+    id: str
+    words: Mapping[str, str] = field(default_factory=dict, hash=False)
+    defaults: Mapping[str, str] = field(default_factory=dict, hash=False)
+
+    def __post_init__(self) -> None:
+        if not _NAME.match(self.id):
+            raise ValueError(f"a purpose's id is lower case letters, digits and _: {self.id!r}")
+        for language in PURPOSE_LANGUAGES:
+            if not str(self.words.get(language) or "").strip():
+                raise ValueError(f"purpose {self.id}: a word in {language!r} is needed")
+        for host, model in self.defaults.items():
+            if not _HOST.match(host) or not str(model or "").strip():
+                raise ValueError(f"purpose {self.id}: defaults are lower case host -> model: {host!r}")
+
+    def word(self, language: str) -> str:
+        return str(self.words.get(language) or self.words.get("en") or self.id)
 
 
 @dataclass(frozen=True)
@@ -86,6 +128,17 @@ class AppConfig:
     probe_text: str = "Answer with the single word OK."
     #: The address the interface fills in for the Messages API (its tile).
     messages_url: str = MESSAGES_URL
+    # Since 0.2.0 (K26 to K28); every one optional, an app of 0.1 sets none of them and notices nothing.
+    #: K26: what the operator chooses a model for (card "Modell je Aufgabe", ``/api/server/ai/purposes``).
+    purposes: tuple[Purpose, ...] = ()
+    #: K27: the app keeps prices per model: its prices from the works, model -> (input, output) in US dollars per
+    #: million tokens (``{}``: none from the works, the operator types them). ``None``: no prices (no route, no card).
+    prices: Mapping[str, tuple[float, float]] | None = field(default=None, hash=False)
+    #: K28: the way fixed to ``"shared"`` (one service of the operator for all): no choice of the way, no own accesses,
+    #: the card "Wer KI nutzen darf" says so. ``modes`` becomes ``("shared",)``.
+    fixed_mode: str | None = None
+    #: K28: ``False``: no switch "KI für mich"; the chain asks main switch, "KI erlaubt" and the app's check only.
+    person_switch: bool = True
 
     def __post_init__(self) -> None:
         if not self.app_name:
@@ -93,6 +146,24 @@ class AppConfig:
         ids = [task.id for task in self.tasks]
         if not ids or len(ids) != len(set(ids)):
             raise ValueError("tasks: at least one, each id once")
+        if self.fixed_mode is not None:
+            if self.fixed_mode != "shared":
+                raise ValueError("fixed_mode is \"shared\" or None (K28)")
+            if self.modes not in (MODES, ("shared",)):
+                raise ValueError("a fixed way offers no other ways")
+            object.__setattr__(self, "modes", ("shared",))
+        purposes = [purpose.id for purpose in self.purposes]
+        if len(purposes) != len(set(purposes)):
+            raise ValueError("purposes: each id once")
+        for task in self.tasks:
+            if task.purpose is not None and task.purpose not in purposes:
+                raise ValueError(f"task {task.id}: no purpose {task.purpose!r}")
+        for model, price in (self.prices or {}).items():
+            if not str(model).strip() or len(price) != 2:
+                raise ValueError(f"prices: model -> (input, output): {model!r}")
+            if any(not isinstance(value, int | float) or isinstance(value, bool) or not 0 <= value <= MAX_PRICE
+                   for value in price):
+                raise ValueError(f"prices of {model}: between 0 and {MAX_PRICE:g} dollars per million tokens")
         if not self.modes or set(self.modes) - set(MODES) or len(set(self.modes)) != len(self.modes):
             raise ValueError(f"modes is a choice of {MODES}")
         if "shared" not in self.modes:
@@ -107,6 +178,11 @@ class AppConfig:
             raise ValueError("list_seconds, connect_seconds and events_days must be positive")
         if self.operator_key_context == self.account_key_context(1):
             raise ValueError("the operator's key and an account's key need contexts of their own")
+
+    def purpose_of(self, task: Task) -> Purpose | None:
+        """The purpose a task goes out for (K26): its ``purpose``, else the purpose of its own id, else none."""
+        wanted = task.purpose or task.id
+        return next((purpose for purpose in self.purposes if purpose.id == wanted), None)
 
     def task(self, task_id: str) -> Task:
         for task in self.tasks:

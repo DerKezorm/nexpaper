@@ -15,15 +15,15 @@
  */
 import { useEffect, useState, type FormEvent } from 'react'
 
-import { Button, Buttons, Card, Field, Notice, SelectField, languageOf, ownTexts, useNexuiLanguage } from '../nexui'
+import { Button, Buttons, Card, Field, Notice, SelectField, kitLanguageOf, ownTexts, useKitLanguage } from '../nexui'
 import { POST_TEXTS, errorCodeOf, errorText, fillPost, mailChange, statusLines, type MailView, type PostRequest, type PostTexts } from './mailserver'
 import { SECURITY, SECURITY_LABELS, portFor, warnUnencrypted, type Security } from './post'
 
 /** The module's words in the kit's language (or the one given), and that language. */
 function usePostTexts(language?: string): [PostTexts, string] {
   // Since ui 1.4.0: the kit's language, and the operator's own words over the table (sprachen 1.1.0).
-  const kitCode = useNexuiLanguage()
-  const code = language ? languageOf(language) : kitCode
+  const kitCode = useKitLanguage()
+  const code = language ? kitLanguageOf(language) : kitCode
   return [ownTexts('post', POST_TEXTS[code], language), code]
 }
 
@@ -56,7 +56,7 @@ export type MailCardProps = {
   senderPlaceholder?: string
   /** The app's older error codes, mapped to the module's (`AppConfig.error_codes` the other way round). */
   appCodes?: Readonly<Record<string, string>>
-  /** `de`, `en` or `fr`; default the kit's. */
+  /** `de`, `en`, `fr` or `it`; default the kit's. */
   language?: string
   /** How a moment is written (the app's own, in the account's zone); default the browser's. */
   when?: (iso: string, language: string) => string

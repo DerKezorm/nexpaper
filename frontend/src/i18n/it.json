@@ -859,7 +859,7 @@
   "storage": {
     "limits": {
       "title": "Limiti",
-      "text": "Ciò che nexpaper accetta. Vale per browser, telefono e app, a partire dal prossimo file. Il limite di un singolo account si imposta in Server › Account › Gestione.",
+      "text": "Ciò che nexpaper accetta. Vale per browser, telefono e app, a partire dal prossimo file. Il limite di un singolo account si imposta in Server › Account › Gestisci.",
       "maxFile": "Dimensione di un file (MB)",
       "maxFileHint": "I file più grandi vengono rifiutati. I file oltre 8 MB vengono inviati a pezzi e, dopo un'interruzione di rete, riprendono da dove si erano fermati.",
       "maxPages": "Pagine per documento",

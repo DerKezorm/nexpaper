@@ -4,7 +4,7 @@ saving. In this order, the first no is the reason given (``errors.CHAIN``):
 1. the main switch of the server "KI auf diesem Server erlaubt" (K3) and, in mode "shared", the operator's service:
    ``ai_off``;
 2. "KI erlaubt" of the account (module konten) and the account neither blocked nor deleted: ``ai_not_allowed``;
-3. the person's own switch: ``ai_switched_off``;
+3. the person's own switch: ``ai_switched_off`` (not with ``AppConfig.person_switch=False``, K28: there is none);
 4. the app's own check for this one request (nexmail: received mail; nexpaper: a personal vault; nexdiary: writing in
    the morning): ``ai_app_refused``;
 5. in mode "own": the account's own service, complete: ``ai_incomplete``.
@@ -36,7 +36,7 @@ def usable(store: Store, config: AppConfig, account_id: AccountId, *, app_ok: bo
         raise AiRefused("ai_off")
     if not for_programs(store, account_id):
         raise AiRefused("ai_not_allowed")
-    if not store.person_on(account_id):
+    if config.person_switch and not store.person_on(account_id):
         raise AiRefused("ai_switched_off")
     if not app_ok:
         raise AiRefused("ai_app_refused")
@@ -72,13 +72,16 @@ def state(store: Store, config: AppConfig, account_id: AccountId, *, local: bool
         "reason": why,
         "enabled": settings.enabled(store),
         "allowed": for_programs(store, account_id),
-        "mine": bool(store.person_on(account_id)),
+        # K28: without a switch of the person's own the AI is "for me" whenever the rest allows it.
+        "mine": bool(store.person_on(account_id)) if config.person_switch else True,
         "mode": way,
         "api": found.api if found else "",
         "model": found.model if found else "",
         "local": bool(local),
         "to": "" if (local or found is None or not found.url) else settings.host_of(found.url),
     }
+    if not config.person_switch:
+        out["switch"] = False  # since 0.2.0: the interface shows no switch "KI für mich"
     if way == "own":
         # The own access is the person's own; the operator's list of hosts in the own network is not told.
         out["own"] = settings.own_view(store, config, account_id)

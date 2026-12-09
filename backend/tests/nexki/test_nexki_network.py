@@ -13,6 +13,7 @@ from ki_contract import (
     PUBLIC,
     code,
     fast_clock,
+    has_own,
     internet,
     last_body,
     operator_puts,
@@ -35,6 +36,7 @@ def test_the_operators_service_may_lie_in_the_own_network(app: Any, service: Any
     assert last_body(service)["reasoning_effort"] == "none"
 
 
+@pytest.mark.own_way
 def test_an_own_service_in_the_home_network_needs_the_operators_list(app: Any, service: Any) -> None:
     own(app)
     owner = app.client("owner")
@@ -69,6 +71,8 @@ def test_the_metadata_address_and_link_local_are_never_reached(app: Any, url: st
     with resolving(app, names):
         for_operator = operator_puts(app, api="openai", url=url, model="x")
         assert for_operator.status_code == 422 and code(for_operator) == "ai_address_refused", for_operator.text
+        if not has_own(app):  # since 0.2.0 (K28): a fixed way has no own accesses to try
+            return
         own(app, hosts=["169.254.169.254", "metadata.example.com", "[fe80::1]", "100.100.100.200"])
         for_account = app.client("owner").put(app.me_prefix, json={"url": url, "model": "x"})
         assert code(for_account) == "ai_address_refused", for_account.text
@@ -131,6 +135,7 @@ def test_the_key_does_not_go_to_a_new_host(app: Any) -> None:
         assert seen.via.startswith(PUBLIC)
 
 
+@pytest.mark.own_way
 def test_the_own_access_forgets_its_key_on_a_new_host_too(app: Any) -> None:
     from nexki_service import ReferenceService
 
@@ -206,4 +211,20 @@ def test_a_connection_that_never_came_is_not_reached_and_a_late_one_is_late(
 
     monkeypatch.setattr(nexki.net, "send", late)
     assert said(app, task(app, "owner", "Please tidy this text up"), "ai_timeout")
+
+
+def test_a_request_broken_off_on_its_way_is_cut_off_not_unreachable(app: Any, service: Any, monkeypatch: Any) -> None:
+    """K39 (0.2.0): broken off after the request went out (read, write, the protocol), the service may have billed it:
+    ``ai_cut_off``, never "not reached"."""
+    import httpx
+
+    nexki = package(app)
+    shared(app, service.base)
+    for error in (httpx.ReadError("connection reset"), httpx.RemoteProtocolError("peer closed the connection")):
+
+        def broken(*args: Any, error: Exception = error, **kwargs: Any) -> Any:
+            raise error
+
+        monkeypatch.setattr(nexki.net, "send", broken)
+        assert said(app, task(app, "owner", "Please tidy this text up"), "ai_cut_off")
 

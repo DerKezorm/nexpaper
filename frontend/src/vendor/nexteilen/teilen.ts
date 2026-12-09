@@ -3,10 +3,11 @@
 // ShareDialog.tsx (built from the ui kit). Copied unchanged into frontend/src/vendor/nexteilen/ by
 // bauplaene/teilen/tools/sync.py; changed only there.
 
-import { languageOf, ownTexts, useNexuiLanguage } from '../nexui'
+import { kitLanguageOf, ownTexts, useKitLanguage } from '../nexui'
 import de from './teilen.de.json'
 import en from './teilen.en.json'
 import fr from './teilen.fr.json'
+import it from './teilen.it.json'
 
 /** The levels of a share, the same names in every app, weakest first. */
 export const LEVELS = ['busy', 'read', 'edit', 'manage'] as const
@@ -214,12 +215,12 @@ export function problemCode(error: unknown): string {
 }
 
 export type ShareTexts = typeof de
-export const SHARE_TEXTS: Record<'de' | 'en' | 'fr', ShareTexts> = { de, en, fr }
+export const SHARE_TEXTS: Record<'de' | 'en' | 'fr' | 'it', ShareTexts> = { de, en, fr, it }
 
 /** The module's words in the kit's language (or the one given), with the operator's own words over them (ui 1.4.0). */
 export function useShareTexts(language?: string): ShareTexts {
-  const kitCode = useNexuiLanguage()
-  return ownTexts('teilen', SHARE_TEXTS[language ? languageOf(language) : kitCode], language)
+  const kitCode = useKitLanguage()
+  return ownTexts('teilen', SHARE_TEXTS[language ? kitLanguageOf(language) : kitCode], language)
 }
 
 /** Fills `{name}`. */

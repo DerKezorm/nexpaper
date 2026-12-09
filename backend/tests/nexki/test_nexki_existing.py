@@ -1,7 +1,8 @@
 """Bestand: an installation updated from the older version notices nothing. The same service, the same model, the same
 key (sealed the old way, read in the old place), the same way of setting up; the main switch on where the operator's
 service was set up (K3); an own access in the own network on the operator's list (K4); a second start changes
-nothing. One test per older form of the app (``older_forms``). Copied unchanged into every app."""
+nothing. One test per older form of the app (``older_forms``); since 0.2.0 an app without AI before (``older_forms``
+empty, nexnews) has these cases deselected. Copied unchanged into every app."""
 
 from __future__ import annotations
 
@@ -32,6 +33,7 @@ def older(request: Any) -> Iterator[tuple[Any, ReferenceService, str]]:
         found.stop()
 
 
+@pytest.mark.older
 def test_the_older_installation_keeps_working(older: tuple[Any, ReferenceService, str]) -> None:
     app, service, form = older
     done = task(app, "owner", "Please tidy this text up")
@@ -49,6 +51,7 @@ def test_the_older_installation_keeps_working(older: tuple[Any, ReferenceService
         assert view["mode"] == "shared" and view["key_set"] is True and view["api"] == "openai"
 
 
+@pytest.mark.older
 def test_a_second_start_changes_nothing(older: tuple[Any, ReferenceService, str]) -> None:
     app, _, _ = older
     nexki = package(app)

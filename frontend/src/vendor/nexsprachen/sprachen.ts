@@ -3,11 +3,12 @@
 //
 // Copied unchanged into frontend/src/vendor/nexsprachen/ by bauplaene/sprachen/tools/sync.py; changed only there.
 
-import { languageOf, ownTexts, setOwnModuleTexts, useNexuiLanguage } from '../nexui'
+import { kitLanguageOf, ownTexts, setOwnModuleTexts, useKitLanguage } from '../nexui'
 
 import de from './sprachen.de.json'
 import en from './sprachen.en.json'
 import fr from './sprachen.fr.json'
+import it from './sprachen.it.json'
 
 /** One entry of `GET <base>`: a built-in language, the operator's file, or both (a file over a built-in language). */
 export type LanguageEntry = { code: string; name: string; keys: number; built_in: boolean; own: boolean }
@@ -193,13 +194,13 @@ export function makeSprachenApi(fetcher: Fetcher = plainFetch, base: string = BA
 // --- Words ------------------------------------------------------------------------------------------------------------
 
 export type SprachenTexts = typeof de
-export const SPRACHEN_TEXTS: Record<'de' | 'en' | 'fr', SprachenTexts> = { de, en, fr }
+export const SPRACHEN_TEXTS: Record<'de' | 'en' | 'fr' | 'it', SprachenTexts> = { de, en, fr, it }
 
 /** The module's words in the kit's language (`NexuiLanguage`, else `<html lang>`) or in the one given. */
 export function useSprachenTexts(language?: string): SprachenTexts {
   // Since ui 1.4.0: the kit's language, and the operator's own words over the table (sprachen 1.1.0).
-  const kitCode = useNexuiLanguage()
-  return ownTexts('sprachen', SPRACHEN_TEXTS[language ? languageOf(language) : kitCode], language)
+  const kitCode = useKitLanguage()
+  return ownTexts('sprachen', SPRACHEN_TEXTS[language ? kitLanguageOf(language) : kitCode], language)
 }
 
 /** Fills `{builtIn}`, `{count}`, `{reason}`, `{max_kb}`. */
@@ -243,7 +244,7 @@ export function builtInNames(entries: readonly LanguageEntry[], language: string
 export function hintOf(texts: SprachenTexts, entries: readonly LanguageEntry[], language: string): string {
   const count = entries.filter((entry) => entry.built_in).length
   const names = builtInNames(entries, language)
-  const shown = language.startsWith('fr') ? names : names.charAt(0).toUpperCase() + names.slice(1)
+  const shown = language.startsWith('fr') || language.startsWith('it') ? names : names.charAt(0).toUpperCase() + names.slice(1)
   return fill(count === 1 ? texts.hintOne : texts.hint, { builtIn: shown })
 }
 

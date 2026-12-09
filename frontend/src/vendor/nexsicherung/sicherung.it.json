@@ -1,0 +1,155 @@
+{
+  "sicherung": {
+    "storage": {
+      "title": "Spazio di archiviazione",
+      "uses": "{app} occupa",
+      "part": "{name} {size}",
+      "parts": {
+        "database": "Database",
+        "attachments": "Allegati",
+        "documents": "Documenti",
+        "media": "Foto e file",
+        "files": "File",
+        "vault": "Note e file",
+        "index": "Indice di ricerca",
+        "cache": "Cache",
+        "exports": "Esportazioni",
+        "backups": "Backup",
+        "other": "Log e altro"
+      },
+      "within": "di cui {name} {size}",
+      "bar": "{app} occupa {own}; sul disco sono in uso {used} su {total}",
+      "free": "{free} liberi su {total}",
+      "partial": "Il conteggio non è ancora completo: i valori sono troppo bassi.",
+      "network": "La cartella dei dati si trova su una condivisione di rete (NFS o SMB). Ciò può danneggiare {things}. È meglio un disco locale.",
+      "networkPlace": "Su una condivisione di rete: {places}.",
+      "places": {
+        "data": "cartella dei dati",
+        "database": "database",
+        "documents": "documenti",
+        "media": "foto e file",
+        "vault": "note"
+      }
+    },
+    "backup": {
+      "title": "Backup",
+      "schedule": "Automatico",
+      "every": {
+        "off": "Disattivato",
+        "daily": "Ogni notte",
+        "weekly": "Ogni settimana",
+        "monthly": "Ogni mese"
+      },
+      "time": "Ora",
+      "timeHint": "Nel fuso orario del server ({zone}).",
+      "keep": "Da conservare (numero)",
+      "keepHint": "Viene conservato questo numero di backup automatici; quelli più vecchi vengono eliminati. I backup creati a mano o caricati restano finché non li elimini.",
+      "save": "Salva",
+      "saved": "Salvato.",
+      "last": "Ultimo: {when}, {size}",
+      "never": "Ancora nessun backup.",
+      "running": "Backup in corso…",
+      "failed": "Il backup non è riuscito ({when}): {reason}. I backup precedenti restano.",
+      "reasons": {
+        "disk_full": "il disco è pieno",
+        "write_failed": "non è stato possibile scriverlo",
+        "backup_disk_full": "il disco è pieno",
+        "backup_write_failed": "non è stato possibile scriverlo"
+      },
+      "restoreFailed": "Il ripristino non è riuscito ({when}). {app} continua a funzionare con i dati precedenti.",
+      "restoreFailedSeen": "Ho capito",
+      "now": "Esegui backup ora",
+      "made": "Backup creato.",
+      "note": "Nota",
+      "noteHint": "Facoltativa, al massimo 200 caratteri. Compare nell'elenco accanto al backup.",
+      "upload": "Carica un backup",
+      "uploadedHint": "Caricato. Ora è nell'elenco: prima verificalo, poi ripristinalo.",
+      "list": "Backup",
+      "kinds": {
+        "manual": "manuale",
+        "scheduled": "pianificato",
+        "update": "prima di una modifica"
+      },
+      "uploaded": "caricato",
+      "locked": "cifrato",
+      "unreadable": "illeggibile",
+      "check": "Verifica",
+      "download": "Scarica",
+      "restore": "Ripristina",
+      "delete": "Elimina",
+      "forBackup": "{action}: backup ({when})",
+      "brief": "Verifica del backup ({when})",
+      "briefOk": "Completo",
+      "briefBad": "Danneggiato",
+      "checkOk": "Il backup è completo e leggibile.",
+      "checkBad": "Danneggiato: questo backup non può essere ripristinato.",
+      "checkDamaged": "Elementi danneggiati: {names}",
+      "checkNewer": "Questo backup proviene da {app} {version}, una versione più recente di quella installata. Aggiorna prima {app}, poi ripristinalo.",
+      "restoreChanges": "Il ripristino aggiunge {add}, modifica {change} e rimuove {remove}.",
+      "files": "{count} file",
+      "restarting": "{app} si riavvia con il backup. La pagina verrà ricaricata tra un momento.",
+      "restoredNow": "Ripristino completato. Tutti devono accedere di nuovo.",
+      "password": "La tua password",
+      "archivePassword": "Password del backup",
+      "archivePasswordHint": "La password con cui è stato cifrato questo backup.",
+      "cancel": "Annulla",
+      "close": "Chiudi",
+      "confirm": {
+        "restore": {
+          "title": "Ripristinare questo backup?",
+          "text": "Prima viene eseguito un backup dello stato attuale, poi {app} si riavvia e ripristina il backup. Al termine tutti dovranno accedere di nuovo.",
+          "textNow": "Prima viene eseguito un backup dello stato attuale, poi {app} ripristina il backup. Al termine tutti dovranno accedere di nuovo.",
+          "button": "Ripristina"
+        },
+        "download": {
+          "title": "Scaricare questo backup?",
+          "text": "Contiene tutto ciò che {app} conosce, compresi gli account e la chiave del server. Non è cifrato.",
+          "button": "Scarica"
+        },
+        "delete": {
+          "title": "Eliminare questo backup?",
+          "text": "L'operazione non può essere annullata.",
+          "button": "Elimina"
+        },
+        "upload": {
+          "title": "Caricare un backup?",
+          "text": "Il file viene aggiunto all'elenco dei backup. Non viene ripristinato nulla finché non lo confermi lì.",
+          "button": "Carica"
+        },
+        "make": {
+          "title": "Esegui backup ora",
+          "button": "Esegui backup"
+        },
+        "check": {
+          "title": "Verifica un backup cifrato",
+          "button": "Verifica"
+        }
+      },
+      "timeHintMonthly": "Il giorno 1 di ogni mese, nel fuso orario del server ({zone}).",
+      "downloadPassword": "Password per il file",
+      "downloadPasswordHint": "Almeno 8 caratteri. Senza questa password il file non può essere aperto, nemmeno da noi.",
+      "downloadPasswordAgain": "Ripeti la password",
+      "downloadPasswordMismatch": "Le due password non coincidono."
+    },
+    "error": {
+      "not_found": "Questo backup non esiste più.",
+      "empty": "Il file è vuoto.",
+      "backup_invalid": "Questo file non è un backup di {app}.",
+      "backup_damaged": "Il backup è danneggiato. Non è stato modificato nulla.",
+      "backup_too_new": "Il backup proviene da una versione più recente di {app}. Non è stato modificato nulla.",
+      "backup_too_large": "Il file supera la dimensione massima consentita.",
+      "backup_running": "È già in corso un backup.",
+      "backup_disk_full": "Il disco è pieno. I backup precedenti restano.",
+      "backup_write_failed": "Impossibile scrivere il backup. I backup precedenti restano.",
+      "archive_password_needed": "Questo backup è cifrato. Inserisci la sua password.",
+      "archive_password_wrong": "La password del backup non è corretta.",
+      "schedule_invalid": "Disattivato, ogni notte, ogni settimana oppure ogni mese.",
+      "time_invalid": "Inserisci un orario come 03:00.",
+      "keep_invalid": "Tra 1 e 365.",
+      "wrong_password": "La password non è corretta.",
+      "unknown": "Operazione non riuscita.",
+      "archive_password_short": "La password del file deve avere almeno 8 caratteri.",
+      "restore_options_invalid": "Queste risposte non corrispondono alle domande del ripristino."
+    }
+  }
+}

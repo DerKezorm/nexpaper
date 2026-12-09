@@ -1,0 +1,34 @@
+{
+  "title": "Log",
+  "hint": "Quattro livelli. I due più dettagliati si disattivano da soli dopo un'ora. Mai contenuti di {thingsDative}, password o chiavi.",
+  "level": "Livello",
+  "all": "Tutti",
+  "levelHint": "Un filtro mostra sempre anche i livelli superiori: “WARNING” include quindi gli errori.",
+  "search": "Cerca",
+  "searchPlaceholder": "Cerca nel testo…",
+  "detail": "Dettaglio",
+  "modes": {
+    "quiet": "Silenzioso",
+    "normal": "Normale",
+    "detailed": "Dettagliato (1 ora)",
+    "trace": "Tutto (1 ora)"
+  },
+  "until": "Torna al livello normale alle {time}.",
+  "fixed": "Il livello è impostato in {variable} e non può essere modificato qui.",
+  "refresh": "Aggiorna",
+  "download": "Scarica",
+  "clear": "Svuota log",
+  "clearText": "Tutte le righe vengono rimosse. Quelle nuove continuano ad arrivare come prima.",
+  "cancel": "Annulla",
+  "empty": "Il log è vuoto.",
+  "columns": {
+    "time": "Ora",
+    "level": "Livello",
+    "source": "Origine",
+    "request": "Richiesta / account",
+    "message": "Messaggio"
+  },
+  "requestHint": "Mostra solo questa richiesta",
+  "more": "Carica righe precedenti",
+  "failed": "Operazione non riuscita. Riprova tra poco."
+}

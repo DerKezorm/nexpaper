@@ -1,4 +1,4 @@
-// Vorlage nexverbinden 0.2.0
+// Vorlage nexverbinden 0.3.0
 // @vitest-environment jsdom
 /**
  * The parts of the module in the app: the card of a partner app in each state, the cards of all partners, the consent
@@ -251,7 +251,8 @@ describe('the card of a partner app', () => {
     if (ids.length > 0) {
       const levels = Object.fromEntries(ids.map((id) => [id, 'read']))
       expect(await ask('own', levels)).toBe(`Wo darf ${PARTNER} ${areaActions(VERBINDEN_TEXTS.de, APP, ids, levels)}?`)
-      expect(byTest('connection-areas-question')?.textContent).not.toContain(VERBINDEN_TEXTS.de.card.actionRead + '?')
+      // Not the words of the level alone ("Wo darf … lesen?"); a purpose's own words may end in "lesen" (cards.read, 0.3.0).
+      expect(byTest('connection-areas-question')?.textContent).not.toBe(`Wo darf ${PARTNER} ${VERBINDEN_TEXTS.de.card.actionRead}?`)
     }
   })
 

@@ -13,7 +13,8 @@
  *   asking person's own row only reads ("You", its level) and offers "Leave" where the server says it may (since 0.1.1:
  *   in a thing without an owner the asking person is among the people; the last manager stays, see `me.leave_refused`);
  * - the hint that the operator invites new people under Settings › Server › Accounts, for an operator with the link;
- * - where the app switches it on: "Link for guests" (create, copy, last day, revoke, new address);
+ * - where the app switches it on: "Link for guests" (create, copy, last day, revoke, new address), with the app's own
+ *   sentence of what a guest gets where it gives one (`guestText`, since 0.1.4);
  * - "Done".
  *
  * Every change goes to the server at once and the dialog shows its answer: what stands there is what the server holds.
@@ -44,7 +45,7 @@ import {
   SelectField,
   TextLink,
   iconOf,
-  useNexuiLanguage,
+  useKitLanguage,
   useNexuiTexts,
 } from '../nexui'
 import {
@@ -70,6 +71,9 @@ export type ShareDialogProps = {
   name: string
   /** A short sentence of the app under the title (since 0.1.2): what the people see, what stays one's own. */
   hint?: string
+  /** The app's sentence under "Link for guests" (since 0.1.4): what a guest can do with the link, where the module's
+   * "can read" says too little (nexdesign: all pages, download). Else the module's sentence. */
+  guestText?: string
   /** The app's client (its headers, its errors). */
   request: ShareRequest
   /** Where the routes are mounted (`/api/sharing`). */
@@ -123,10 +127,10 @@ function PersonTile({ person, has, onPick, texts, busy }: { person: SharePerson;
   )
 }
 
-export function ShareDialog({ kind, id, name, hint, request, base = '/api/sharing', accountsHref = '/settings/accounts', language, onClose, onChange, onLeave, testId = 'share-dialog' }: ShareDialogProps) {
+export function ShareDialog({ kind, id, name, hint, guestText, request, base = '/api/sharing', accountsHref = '/settings/accounts', language, onClose, onChange, onLeave, testId = 'share-dialog' }: ShareDialogProps) {
   const texts = useShareTexts(language)
   const kit = useNexuiTexts()
-  const kitLanguage = useNexuiLanguage()
+  const kitLanguage = useKitLanguage()
   const wordsIn = language ?? kitLanguage
   const api = useMemo(() => makeShareApi(request, base), [request, base])
   const [sharing, setSharing] = useState<Sharing | null>(null)
@@ -395,7 +399,9 @@ export function ShareDialog({ kind, id, name, hint, request, base = '/api/sharin
             {sharing.guest.offered && (
               <section className="flex flex-col gap-3 border-0 border-t border-solid border-[var(--nexui-line)] pt-4" aria-label={texts.guestTitle} data-testid="share-guest">
                 <h3 className="m-0 text-sm leading-5 font-semibold text-[var(--nexui-text)]">{texts.guestTitle}</h3>
-                <p className="m-0 text-sm leading-5 text-[var(--nexui-text-muted)]">{fillShare(texts.guestText, { name: sharing.thing.name })}</p>
+                <p className="m-0 text-sm leading-5 text-[var(--nexui-text-muted)]" data-testid="share-guest-text">
+                  {guestText ?? fillShare(texts.guestText, { name: sharing.thing.name })}
+                </p>
                 {!sharing.guest.allowed ? (
                   <Notice tone="warn" testId="share-guest-off">
                     {texts.guestOff}

@@ -10,6 +10,7 @@ import { formatDay, formatMoment } from '../nexui'
 import de from './schluessel.de.json'
 import en from './schluessel.en.json'
 import fr from './schluessel.fr.json'
+import it from './schluessel.it.json'
 
 export type AreaRef = { id: number | string; name?: string | null }
 
@@ -187,7 +188,7 @@ export function newClientRef(): string {
 }
 
 export type KeyTexts = typeof de
-export const KEY_TEXTS: Record<'de' | 'en' | 'fr', KeyTexts> = { de, en, fr }
+export const KEY_TEXTS: Record<'de' | 'en' | 'fr' | 'it', KeyTexts> = { de, en, fr, it }
 
 /** Fills `{things}`, `{thingsDative}` (since E34), `{name}`, `{count}` … */
 export function fillKeys(text: string, values: Record<string, string | number>): string {

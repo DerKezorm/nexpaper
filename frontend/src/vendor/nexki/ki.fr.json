@@ -21,7 +21,10 @@
     "probeOk": "Réponse après {seconds} s.",
     "local": "Dans le réseau local",
     "internet": "Sur Internet",
-    "remove": "Retirer l’accès"
+    "remove": "Retirer l’accès",
+    "modelHint": "Sert à « Vérifier la connexion » et à toute tâche sans réglage par défaut propre (par exemple un service sur ton réseau). Pour un service que {app} connaît, le modèle de son réglage par défaut est déjà indiqué.",
+    "off": "Le service est configuré, mais l’IA est encore désactivée sur ce serveur : aucun texte n’est envoyé au service et aucune tâche ne tourne.",
+    "turnOn": "Activer l’IA"
   },
   "who": {
     "title": "Qui peut utiliser l’IA",
@@ -35,7 +38,9 @@
     "hosts": "Ordinateurs du réseau local pour les accès propres",
     "hostsHint": "Séparés par des virgules, par exemple ollama.example.com:11434. Les autres adresses du réseau local restent fermées aux comptes.",
     "perAccount": "Tu autorises l’IA pour chaque compte sous Serveur › Comptes › Gérer.",
-    "save": "Enregistrer"
+    "save": "Enregistrer",
+    "textFixed": "L’interrupteur principal. Dans cette application, un seul service sert toujours tout le monde.",
+    "fixed": "Dans {app}, tous les comptes utilisent le service du serveur. Exclus des comptes sous Serveur › Comptes › Gérer avec « IA autorisée »."
   },
   "limits": {
     "title": "Limites",
@@ -46,6 +51,31 @@
     "none": "0 signifie sans limite.",
     "today": "Aujourd’hui : {count}",
     "save": "Enregistrer"
+  },
+  "purposes": {
+    "title": "Modèle par tâche",
+    "text": "Sans choix, le réglage par défaut s’applique. Un choix vaut pour les tâches à partir de maintenant.",
+    "byDefault": "Par défaut ({model})",
+    "byDefaultNone": "Par défaut",
+    "load": "Charger les modèles",
+    "save": "Enregistrer",
+    "gone": "Le service ne propose plus le modèle « {model} ». « {purpose} » utilise maintenant le réglage par défaut."
+  },
+  "prices": {
+    "title": "Prix par modèle",
+    "text": "Par million de jetons en dollars US, repris du fournisseur au départ. Les modèles locaux coûtent 0.",
+    "input": "Lus (US$ par million de jetons)",
+    "output": "Écrits (US$ par million de jetons)",
+    "save": "Enregistrer",
+    "reset": "Comme à la livraison",
+    "remove": "Retirer le prix",
+    "works": "À la livraison",
+    "own": "Prix propre",
+    "none": "Sans prix",
+    "missing": "Il manque un prix pour « {model} ».",
+    "missingStrict": "Sans prix, aucune tâche ne part avec ce modèle.",
+    "local": "Le service est dans ton propre réseau ; chaque modèle coûte 0.",
+    "empty": "Aucun modèle configuré pour l’instant."
   },
   "me": {
     "title": "IA",
@@ -117,7 +147,12 @@
     "ai_day_used": "Les demandes à l’IA sont épuisées pour aujourd’hui.",
     "ai_busy": "L’IA travaille déjà sur une de tes demandes.",
     "ai_server_busy": "L’IA est occupée en ce moment. Réessaie dans un instant.",
-    "ai_task_unknown": "Cette tâche n’existe pas."
+    "ai_task_unknown": "Cette tâche n’existe pas.",
+    "ai_purpose_unknown": "Cette tâche n’existe pas.",
+    "ai_price_invalid": "Un prix est un nombre de dollars US par million de jetons, 0 ou plus.",
+    "ai_no_switch": "Sur ce serveur, il n’y a pas d’interrupteur propre pour l’IA.",
+    "ai_cut_off": "La connexion au service d’IA s’est interrompue après l’envoi de la demande.",
+    "ai_no_price": "Le modèle par défaut de cette tâche n’a pas de prix. Sans prix, aucune demande ne part avec lui."
   },
   "said": "Le service dit : {said}",
   "failed": "Cela n’a pas fonctionné."

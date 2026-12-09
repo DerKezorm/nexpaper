@@ -11,7 +11,11 @@ the four apps, each measured there in use:
   that cannot think turns it down, Ollama with "does not support thinking" (nexmail): once more without.
 * A service that does not take tools turns them down: once more without.
 * Every field is left out or renamed at most once, and only when that changes the request: asking again always ends.
-* The Messages API keeps ``max_tokens`` whatever its refusal says, and knows no ``reasoning_effort``.
+* The Messages API keeps ``max_tokens`` whatever its refusal says, and knows no ``reasoning_effort``. Its newer models
+  (all three sizes since 11/2026) think before they answer and cannot all be told not to; the thoughts count against
+  ``max_tokens``. So the Messages API gets the room for them on top as well, and a task's ``effort`` as
+  ``output_config.effort`` (nexnews, reference of the provider of 03.11.2026). An older model that knows no effort
+  turns it down: once more without.
 """
 
 from __future__ import annotations
@@ -26,6 +30,7 @@ from .errors import AiRefused
 OPTIONAL_FIELDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("temperature", ("temperature",)),
     ("reasoning_effort", ("reasoning", "think")),
+    ("output_config", ("effort", "output_config")),
     ("max_tokens", ("max_completion_tokens",)),
     ("tools", ("tool",)),
 )
@@ -43,12 +48,15 @@ def body(
     thinking_out: int,
     left_out: frozenset[str] = frozenset(),
     tools: list[dict[str, Any]] | None = None,
+    effort: str | None = None,
 ) -> dict[str, Any]:
     """The request, without the fields in ``left_out`` (``max_tokens`` there means: renamed)."""
     made: dict[str, Any] = {"model": model}
     renamed = api == "openai" and "max_tokens" in left_out
     if renamed:
         made["max_completion_tokens"] = max_out + thinking_out
+    elif api == "messages":
+        made["max_tokens"] = max_out + thinking_out
     else:
         made["max_tokens"] = max_out
     if temperature is not None and "temperature" not in left_out:
@@ -57,7 +65,9 @@ def body(
         if local:
             made["reasoning_effort"] = "none"
         elif renamed:
-            made["reasoning_effort"] = "low"
+            made["reasoning_effort"] = effort or "low"
+    if api == "messages" and effort and "output_config" not in left_out:
+        made["output_config"] = {"effort": effort}
     if tools and "tools" not in left_out:
         made["tools"] = tools
     if api == "messages":
@@ -138,6 +148,28 @@ def tool_calls_of(api: str, data: Any) -> list[dict[str, Any]]:
     except (AttributeError, KeyError, IndexError, TypeError):
         return []
     return found
+
+
+def usage_of(api: str, data: Any) -> tuple[int, int] | None:
+    """The tokens a service counted for an answer, read and written (since 0.2.0, K27): the OpenAI form's
+    ``usage.prompt_tokens`` and ``completion_tokens`` (thoughts included), the Messages form's ``usage.input_tokens``
+    (with what it read from or wrote to its cache) and ``output_tokens``. ``None`` when it names none."""
+    found = data.get("usage") if isinstance(data, dict) else None
+    if not isinstance(found, dict):
+        return None
+    if api == "messages":
+        parts = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
+        read = [found.get(name) for name in parts]
+        written = found.get("output_tokens")
+    else:
+        read = [found.get("prompt_tokens")]
+        written = found.get("completion_tokens")
+    numbers = [value for value in (*read, written) if value is not None]
+    if read[0] is None or written is None or any(
+        not isinstance(value, int) or isinstance(value, bool) or value < 0 for value in numbers
+    ):
+        return None
+    return sum(value for value in read if value is not None), int(written)
 
 
 _FENCE = re.compile(r"\A`{3,}[a-zA-Z]*[ \t]*\n(.*?)\n?`{3,}\Z", re.DOTALL)

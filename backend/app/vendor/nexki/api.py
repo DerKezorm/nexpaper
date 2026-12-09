@@ -11,6 +11,10 @@ the app's older routes stay in the app and call the same functions, with their o
 | ``PUT /api/me/ai`` | account | my own switch; in mode "own" my own service |
 | ``POST /api/me/ai/models`` | account | models of my own service (mode "own") |
 | ``GET /api/me/ai/events`` / ``DELETE`` | account | what went out, 14 days / clear it now |
+| ``GET``/``PUT /api/server/ai/purposes`` | operator | since 0.2.0, with ``AppConfig.purposes``: model per purpose |
+| ``GET``/``PUT /api/server/ai/prices`` | operator | since 0.2.0, only with ``AppConfig.prices``: prices per model |
+
+An app of 0.1 (no purposes, no prices) gets exactly the routes and the description it had.
 
 Refusals: ``{"detail": {"code", "message", …}}`` with the status of ``errors.CODES``.
 """
@@ -23,7 +27,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, create_model
 
-from . import chain, client, net, settings
+from . import chain, client, costs, settings
 from .config import AppConfig
 from .errors import AiRefused
 
@@ -47,6 +51,25 @@ class ModelsIn(BaseModel):
     key: str | None = Field(default=None, max_length=500)
 
 
+class PurposesIn(BaseModel):
+    """Since 0.2.0 (K26): ``{purpose: model}``; ``null`` or ``""`` goes back to the default."""
+
+    models: dict[str, str | None] = Field(max_length=50)
+
+
+class PriceIn(BaseModel):
+    """US dollars per million tokens; a number or a text with a point or a comma (``"1,25"``)."""
+
+    input: float | str
+    output: float | str
+
+
+class PricesIn(BaseModel):
+    """Since 0.2.0 (K27): ``{model: {input, output}}``; ``null`` takes the operator's price away."""
+
+    prices: dict[str, PriceIn | None] = Field(max_length=200)
+
+
 class MineIn(BaseModel):
     mine: bool | None = None
     api: str | None = Field(default=None, max_length=20)
@@ -67,9 +90,14 @@ SUMMARIES: dict[str, str] = {
     "mine_models": "The models of my own service (way \"own\")",
     "mine_events": "What went out to the AI, newest first (14 days)",
     "mine_clear": "Clear what went out, now",
+    # since 0.2.0, only where the app uses them
+    "operator_purposes": "The model per purpose of the app (only with purposes)",
+    "operator_purposes_save": "Choose the model of a purpose; null goes back to the default",
+    "operator_prices": "The prices of the models the tasks take, per million tokens in US dollars",
+    "operator_prices_save": "Change the prices of models; null takes the operator's price away",
 }
 ROUTES = tuple(SUMMARIES)
-SCHEMAS = ("OperatorIn", "ModelsIn", "MineIn")
+SCHEMAS = ("OperatorIn", "ModelsIn", "MineIn", "PurposesIn", "PricesIn")
 _models: dict[str, type[BaseModel]] = {}
 
 
@@ -104,13 +132,7 @@ def local_of(store: Any, config: AppConfig, account_id: Any) -> bool | None:
     found = settings.operator_service(store, config) if way == "shared" else settings.own_service(
         store, config, account_id
     )
-    if found is None or not found.url:
-        return None
-    try:
-        _, local = net.place(found.url, operator=found.operator, listed=settings.hosts(store), resolver=client.resolver)
-    except AiRefused:
-        return None
-    return local
+    return client.local_now(store, config, found)
 
 
 def router(
@@ -135,6 +157,8 @@ def router(
     operator_in = _named(OperatorIn, names.get("OperatorIn"))
     models_in = _named(ModelsIn, names.get("ModelsIn"))
     mine_in = _named(MineIn, names.get("MineIn"))
+    purposes_in = _named(PurposesIn, names.get("PurposesIn"))
+    prices_in = _named(PricesIn, names.get("PricesIn"))
     made = APIRouter(tags=["ai"])
     Data = Annotated[Any, Depends(store)]
     Account = Annotated[Any, Depends(account)]
@@ -188,6 +212,8 @@ def router(
                 settings.save_own(data, config, who, resolver=client.resolver, api=body.api, url=body.url,
                                   model=body.model, key=body.key)
             if body.mine is not None:
+                if not config.person_switch:
+                    raise AiRefused("ai_no_switch")  # K28: there is no switch "KI für mich"
                 data.set_person_on(who, body.mine)
                 data.commit()
         except AiRefused as refused:
@@ -214,5 +240,38 @@ def router(
         cleared = data.clear_events(account_id(found))
         data.commit()
         return {"cleared": cleared}
+
+    # Since 0.2.0: only where the app uses them, so that the description of an app of 0.1 stays as it was.
+    if config.purposes:
+
+        @made.get(f"{server_prefix}/purposes", summary=said["operator_purposes"],
+                  operation_id=ids.get("operator_purposes"))
+        def operator_purposes(_operator: Operator, data: Data) -> dict[str, Any]:
+            return settings.purposes_view(data, config)
+
+        @made.put(f"{server_prefix}/purposes", summary=said["operator_purposes_save"],
+                  operation_id=ids.get("operator_purposes_save"))
+        def operator_purposes_save(body: purposes_in, _operator: Operator, data: Data) -> dict[str, Any]:
+            try:
+                return settings.save_purposes(data, config, dict(body.models))
+            except AiRefused as refused:
+                raise refusal(refused) from None
+
+    if config.prices is not None:
+
+        @made.get(f"{server_prefix}/prices", summary=said["operator_prices"], operation_id=ids.get("operator_prices"))
+        def operator_prices(_operator: Operator, data: Data) -> dict[str, Any]:
+            return client.prices_view(data, config)
+
+        @made.put(f"{server_prefix}/prices", summary=said["operator_prices_save"],
+                  operation_id=ids.get("operator_prices_save"))
+        def operator_prices_save(body: prices_in, _operator: Operator, data: Data) -> dict[str, Any]:
+            changes = {model: (price.model_dump() if price is not None else None)
+                       for model, price in body.prices.items()}
+            try:
+                costs.save_prices(data, config, changes)
+            except AiRefused as refused:
+                raise refusal(refused) from None
+            return client.prices_view(data, config)
 
     return made

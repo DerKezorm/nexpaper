@@ -7,7 +7,7 @@
  */
 import { useState, type ReactNode } from 'react'
 
-import { Badge, Button, Buttons, Checkbox, CheckboxRow, ConfirmDialog, CopyRow, Dialog, Field, Notice, Segment, SelectField, Table, TextLink, inSentence, useNexuiLanguage, useNexuiTexts } from '../nexui'
+import { Badge, Button, Buttons, Checkbox, CheckboxRow, ConfirmDialog, CopyRow, Dialog, Field, Notice, Segment, SelectField, Table, TextLink, inSentence, useKitLanguage, useNexuiTexts } from '../nexui'
 import {
   BUTTONS,
   COLUMN_WIDTHS,
@@ -242,7 +242,7 @@ export function KeyDialog({
   const kit = useNexuiTexts()
   const { kind } = state
   // M-19 (1.1.2): the app's word for its areas inside the sentence, small in English and French.
-  const kitCode = useNexuiLanguage()
+  const kitCode = useKitLanguage()
   const code = (['de', 'en', 'fr'] as const).find((found) => KEY_TEXTS[found] === texts) ?? kitCode
   const areasInline = inSentence(words?.areas ?? texts.areaWord, code)
   const editing = state.mode === 'edit' ? state.key : null

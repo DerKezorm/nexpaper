@@ -21,7 +21,10 @@
     "probeOk": "Antwort nach {seconds} s.",
     "local": "Im eigenen Netz",
     "internet": "Im Internet",
-    "remove": "Zugang entfernen"
+    "remove": "Zugang entfernen",
+    "modelHint": "Gilt für „Verbindung prüfen“ und für jede Aufgabe ohne eigene Voreinstellung (etwa bei einem Dienst im eigenen Netz). Bei einem Dienst, den {app} kennt, steht hier schon das Modell seiner Voreinstellung.",
+    "off": "Der Dienst ist eingerichtet, aber die KI ist auf diesem Server noch aus: Es geht kein Text an den Dienst, keine Aufgabe läuft.",
+    "turnOn": "KI einschalten"
   },
   "who": {
     "title": "Wer KI nutzen darf",
@@ -35,7 +38,9 @@
     "hosts": "Rechner im eigenen Netz für eigene Zugänge",
     "hostsHint": "Durch Komma getrennt, etwa ollama.example.com:11434. Andere Adressen im eigenen Netz bleiben für Konten gesperrt.",
     "perAccount": "Die KI für einzelne Konten erlaubst du unter Server › Konten › Verwalten.",
-    "save": "Speichern"
+    "save": "Speichern",
+    "textFixed": "Der Hauptschalter. Bei dieser App gilt immer einer für alle.",
+    "fixed": "Bei {app} nutzen alle Konten den Zugang des Servers. Einzelne Konten schließt du unter Konten › Verwalten mit „KI erlaubt“ aus."
   },
   "limits": {
     "title": "Grenzen",
@@ -46,6 +51,31 @@
     "none": "0 heißt ohne Grenze.",
     "today": "Heute bisher: {count}",
     "save": "Speichern"
+  },
+  "purposes": {
+    "title": "Modell je Aufgabe",
+    "text": "Ohne Wahl gilt die Voreinstellung. Eine Wahl gilt für Aufträge ab jetzt.",
+    "byDefault": "Voreinstellung ({model})",
+    "byDefaultNone": "Voreinstellung",
+    "load": "Modelle laden",
+    "save": "Speichern",
+    "gone": "Das Modell „{model}“ gibt es beim Dienst nicht mehr. Für „{purpose}“ gilt jetzt die Voreinstellung."
+  },
+  "prices": {
+    "title": "Preise je Modell",
+    "text": "Je Million Token, ab Werk vom Anbieter übernommen. Lokale Modelle kosten 0.",
+    "input": "Gelesen (US-$ je Million Token)",
+    "output": "Geschrieben (US-$ je Million Token)",
+    "save": "Speichern",
+    "reset": "Wie ab Werk",
+    "remove": "Preis entfernen",
+    "works": "Ab Werk",
+    "own": "Eigener Preis",
+    "none": "Kein Preis",
+    "missing": "Für „{model}“ fehlt ein Preis.",
+    "missingStrict": "Ohne Preis geht mit diesem Modell kein Auftrag hinaus.",
+    "local": "Der Dienst liegt im eigenen Netz; jedes Modell kostet 0.",
+    "empty": "Noch kein Modell eingerichtet."
   },
   "me": {
     "title": "KI",
@@ -117,7 +147,12 @@
     "ai_day_used": "Die Anfragen an die KI sind für heute verbraucht.",
     "ai_busy": "Die KI arbeitet schon an einer Anfrage von dir.",
     "ai_server_busy": "Die KI ist gerade ausgelastet. Gleich noch einmal.",
-    "ai_task_unknown": "Diesen Auftrag gibt es nicht."
+    "ai_task_unknown": "Diesen Auftrag gibt es nicht.",
+    "ai_purpose_unknown": "Diese Aufgabe gibt es nicht.",
+    "ai_price_invalid": "Ein Preis ist eine Zahl in US-Dollar je Million Token, 0 oder mehr.",
+    "ai_no_switch": "Auf diesem Server gibt es keinen eigenen Schalter für die KI.",
+    "ai_cut_off": "Die Verbindung zum KI-Dienst brach ab, nachdem der Auftrag hinausgegangen war.",
+    "ai_no_price": "Die Voreinstellung dieser Aufgabe hat keinen Preis. Ohne Preis geht mit ihr kein Auftrag hinaus."
   },
   "said": "Der Dienst sagt: {said}",
   "failed": "Das ging nicht."

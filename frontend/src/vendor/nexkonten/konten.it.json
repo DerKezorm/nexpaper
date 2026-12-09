@@ -302,7 +302,7 @@
       "ownAccount": {
         "title": "Il tuo account",
         "ok": "Ha un secondo fattore.",
-        "bad": "Non ha ancora un secondo fattore e può gestire tutte le impostazioni. Configurane uno in Il mio account › Sicurezza."
+        "bad": "Non ha ancora un secondo fattore e può gestire tutte le impostazioni. Configurane uno nella sezione Il mio account › Sicurezza."
       },
       "brake": {
         "title": "Protezione dai tentativi di accesso",

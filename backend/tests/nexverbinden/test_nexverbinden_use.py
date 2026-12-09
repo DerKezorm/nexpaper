@@ -297,7 +297,11 @@ def test_people_for_an_entry_or_an_event_show_only_id_name_and_mail_addresses(wo
         assert "people.read" in uses and "contacts.read" not in uses, reader
     if "people.read" not in world.pkg.PURPOSES[app_name]:
         return
-    assert "people.read" in catalog.uses(world.partner.name, app_name), "APP: the partner of the test reads people"
+    if "people.read" not in catalog.uses(world.partner.name, app_name):
+        # Since 0.3.0: nexfolk may play its part with nexnotes (since 0.4.0 also nexcanvas), which reads business
+        # cards there, not people (the module's fourth reference); nexfolk's own partner of the test (nextime) reads
+        # people.
+        return
     assert world.connect("partner").status_code == 200
     answer = world.partner_calls_app(world.app.probe("people.read"))
     assert getattr(answer, "status", None) == 200, answer
@@ -305,3 +309,133 @@ def test_people_for_an_entry_or_an_event_show_only_id_name_and_mail_addresses(wo
     assert persons, "APP: the owner has at least one person"
     for person in persons:
         assert set(person) <= {"id", "name", "emails"} and {"id", "name"} <= set(person), person
+
+
+#: V64 (since 0.3.0): what a business card may name; never an address, a birthday, notes, relations or labels.
+CARD_FIELDS = {"id", "name", "company", "phones", "emails", "photo", "open"}
+
+
+def test_business_cards_for_a_note_show_only_what_a_card_holds(world: Any) -> None:
+    """V64 (since 0.3.0): the narrow purpose ``cards.read`` (nexfolk for nexnotes, "Einfügen › Kontakt") gives a
+    contact's id, name, company, telephone numbers, mail addresses, a tag of its photo and the path that opens it,
+    never address, birthday or notes; nexnotes gets neither ``contacts.read`` nor anything else at nexfolk. V65 (since
+    0.4.0): nexcanvas reads the same for "a contact as a card on the board", nothing more."""
+    app_name = world.app.config().app_name
+    catalog = world.pkg.CATALOG
+    assert catalog.uses("nexnotes", "nexfolk") == ("cards.read",)
+    assert catalog.uses("nexfolk", "nexnotes") == ()
+    assert catalog.uses("nexcanvas", "nexfolk") == ("cards.read",)
+    assert catalog.uses("nexfolk", "nexcanvas") == ()
+    assert not world.pkg.PURPOSES["nexfolk"]["cards.read"].person
+    granted = world.pkg.PURPOSES[app_name]
+    if "cards.read" not in granted or "cards.read" not in catalog.uses(world.partner.name, app_name):
+        # Only nexfolk grants it, and only its partners nexnotes and nexcanvas read it; elsewhere the catalog lines
+        # above suffice.
+        return
+    assert world.connect("partner").status_code == 200
+    answer = world.partner_calls_app(world.app.probe("cards.read"))
+    assert getattr(answer, "status", None) == 200, answer
+    cards = world.app.cards(answer.data)
+    assert cards, "APP: the owner has at least one contact"
+    for card in cards:
+        assert set(card) <= CARD_FIELDS and {"id", "name"} <= set(card), card
+
+
+#: V66 (since 0.4.0): what a note for a board may name; never attachments, shares or members.
+NOTE_FIELDS = {"id", "title", "text", "checklist", "folder", "updated", "open"}
+#: V66 (since 0.4.0): what a board for a note may name.
+BOARD_FIELDS = {"id", "title", "space", "updated", "picture", "open"}
+#: V66: a folder of nexnotes or a space of nexcanvas, as the card shows it.
+PLACE_FIELDS = {"name", "symbol", "color"}
+#: V66: one entry of a note's checklist.
+CHECK_FIELDS = {"text", "checked"}
+
+
+def _only_a_place(place: Any) -> None:
+    assert place is None or (isinstance(place, dict) and set(place) <= PLACE_FIELDS), place
+
+
+def test_notes_for_a_board_show_only_title_text_checklist_and_folder(world: Any) -> None:
+    """V66 (since 0.4.0): the narrow purpose ``notes.read`` (nexnotes for nexcanvas, a note as a card on the board)
+    gives a note's id, title, text as plain text, its checklist, its folder (name, symbol, colour), when it changed and
+    the path that opens it, never attachments, shares or members; only nexcanvas reads it, nothing writes back (N1)."""
+    app_name = world.app.config().app_name
+    catalog = world.pkg.CATALOG
+    assert catalog.uses("nexcanvas", "nexnotes") == ("notes.read",)
+    notes = world.pkg.PURPOSES["nexnotes"]["notes.read"]
+    assert notes.level == "read" and notes.areas and not notes.person
+    readers = sorted(app for pair in catalog.pairs for app, uses in pair.uses.items() if "notes.read" in uses)
+    assert readers == ["nexcanvas"], readers
+    granted = world.pkg.PURPOSES[app_name]
+    if "notes.read" not in granted or "notes.read" not in catalog.uses(world.partner.name, app_name):
+        # Only nexnotes grants it, and only its partner nexcanvas reads it; elsewhere the catalog lines above suffice.
+        return
+    assert world.connect("partner").status_code == 200
+    answer = world.partner_calls_app(world.app.probe("notes.read"))
+    assert getattr(answer, "status", None) == 200, answer
+    found = world.app.notes(answer.data)
+    assert found, "APP: the owner has at least one note"
+    for note in found:
+        assert set(note) <= NOTE_FIELDS and {"id", "title"} <= set(note), note
+        assert isinstance(note.get("text", ""), str), note
+        _only_a_place(note.get("folder"))
+        for entry in note.get("checklist") or []:
+            assert isinstance(entry, dict) and set(entry) <= CHECK_FIELDS, entry
+
+
+def test_boards_for_a_note_show_only_title_space_and_picture(world: Any) -> None:
+    """V66 (since 0.4.0): the narrow purpose ``boards.read`` (nexcanvas for nexnotes, "Einfügen › Board") gives a
+    board's id, title, space (name, symbol, colour), when it changed, the way to its preview picture and the path that
+    opens it, never what lies on it; only nexnotes reads it, a board goes into a note as a link with a picture (N4)."""
+    app_name = world.app.config().app_name
+    catalog = world.pkg.CATALOG
+    assert catalog.uses("nexnotes", "nexcanvas") == ("boards.read",)
+    assert set(world.pkg.PURPOSES["nexcanvas"]) == {"boards.read"}
+    boards = world.pkg.PURPOSES["nexcanvas"]["boards.read"]
+    assert boards.level == "read" and boards.areas and not boards.person
+    granted = world.pkg.PURPOSES[app_name]
+    if "boards.read" not in granted or "boards.read" not in catalog.uses(world.partner.name, app_name):
+        # Only nexcanvas grants it, and only its partner nexnotes reads it; elsewhere the catalog lines above suffice.
+        return
+    assert world.connect("partner").status_code == 200
+    answer = world.partner_calls_app(world.app.probe("boards.read"))
+    assert getattr(answer, "status", None) == 200, answer
+    found = world.app.boards(answer.data)
+    assert found, "APP: the owner has at least one board"
+    for board in found:
+        assert set(board) <= BOARD_FIELDS and {"id", "title"} <= set(board), board
+        assert board.get("picture") is None or isinstance(board["picture"], str), board
+        _only_a_place(board.get("space"))
+
+
+#: V67 (since 0.5.0): what a design for a note or a page may name; never what lies on it, its folder or its shares.
+DESIGN_FIELDS = {"id", "name", "updated", "picture", "open"}
+
+
+def test_designs_for_a_note_show_only_name_and_the_picture_of_the_first_page(world: Any) -> None:
+    """V67 (since 0.5.0): the narrow purpose ``designs.read`` (nexdesign for nexnotes and nexlore, "Einfügen ›
+    Design") gives a design's id, name, when it changed, the way to the picture of its first page and the path that
+    opens it, never its texts, folder or shares; nexnotes and nexlore read it, nexdesign uses nothing at them (a design
+    goes into a note or a page as a picture with "Auffrischen", DESIGN-23)."""
+    app_name = world.app.config().app_name
+    catalog = world.pkg.CATALOG
+    assert catalog.uses("nexnotes", "nexdesign") == ("designs.read",)
+    assert catalog.uses("nexlore", "nexdesign") == ("designs.read",)
+    assert catalog.uses("nexdesign", "nexnotes") == () and catalog.uses("nexdesign", "nexlore") == ()
+    assert set(world.pkg.PURPOSES["nexdesign"]) == {"designs.read"}
+    designs = world.pkg.PURPOSES["nexdesign"]["designs.read"]
+    assert designs.level == "read" and designs.areas and not designs.person
+    readers = sorted(app for pair in catalog.pairs for app, uses in pair.uses.items() if "designs.read" in uses)
+    assert readers == ["nexlore", "nexnotes"], readers
+    granted = world.pkg.PURPOSES[app_name]
+    if "designs.read" not in granted or "designs.read" not in catalog.uses(world.partner.name, app_name):
+        # Only nexdesign grants it, and only its partners nexnotes and nexlore read it; elsewhere the catalog suffices.
+        return
+    assert world.connect("partner").status_code == 200
+    answer = world.partner_calls_app(world.app.probe("designs.read"))
+    assert getattr(answer, "status", None) == 200, answer
+    found = world.app.designs(answer.data)
+    assert found, "APP: the owner has at least one design"
+    for design in found:
+        assert set(design) <= DESIGN_FIELDS and {"id", "name"} <= set(design), design
+        assert design.get("picture") is None or isinstance(design["picture"], str), design

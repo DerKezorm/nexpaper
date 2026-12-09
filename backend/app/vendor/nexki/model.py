@@ -26,6 +26,10 @@ SETTINGS = (
     "server_day",
     "day",  # {"day": "YYYY-MM-DD", "count": n}: today's requests on the server
     "hosts_adopted",  # bool: the hosts of older own accesses were taken onto the list once (K4)
+    # Since 0.2.0, asked only of an app that uses them (an app of 0.1 is never asked these names):
+    "models",  # {purpose: model}: the operator's choice per purpose (K26), only with AppConfig.purposes
+    "models_gone",  # {purpose: model}: a chosen model the service no longer offers (K26, EC-8 of nexnews)
+    "prices",  # {model: {"input": $, "output": $}}: prices the operator typed (K27), only with AppConfig.prices
 )
 
 
@@ -56,8 +60,21 @@ class Service:
 
 
 @dataclass(frozen=True)
+class Usage:
+    """Since 0.2.0 (K27): the tokens of one task, read (``input``) and written (``output``, thoughts included), as the
+    service counted them; ``estimated`` when the service named none and the module counted four characters a token."""
+
+    input: int
+    output: int
+    estimated: bool = False
+
+
+@dataclass(frozen=True)
 class Event:
-    """One line of "what went out" (K5). ``sent`` is the sealed text of a manual task, "" for an automatic one."""
+    """One line of "what went out" (K5). ``sent`` is the sealed text of a manual task, "" for an automatic one.
+
+    Since 0.2.0 (K27) the tokens of the task (``None`` where nothing was counted, and in a store that does not keep
+    them: an app of 0.1 keeps its table as it is)."""
 
     account_id: AccountId
     at: datetime
@@ -69,6 +86,9 @@ class Event:
     outcome: str
     sent: str = ""
     id: Any = None
+    tokens_in: int | None = None
+    tokens_out: int | None = None
+    estimated: bool = False
 
 
 class Store(Protocol):
@@ -91,13 +111,14 @@ class Store(Protocol):
 
     def person_on(self, account_id: AccountId) -> bool:
         """The person's own switch "KI für mich" (nexpaper, nexdiary profile ``ai``; nexmail ``ki_aktiv``; nexlore
-        ``ai_active``)."""
+        ``ai_active``). Never asked of an app with ``person_switch=False`` (K28)."""
         ...
 
     def set_person_on(self, account_id: AccountId, on: bool) -> None: ...
 
     def own_access(self, account_id: AccountId) -> OwnAccess | None:
-        """The account's own service, ``None`` when it never set one up."""
+        """The account's own service, ``None`` when it never set one up. Never asked of an app with ``fixed_mode``
+        (K28), nor ``set_own_access`` and ``own_access_urls``."""
         ...
 
     def set_own_access(self, account_id: AccountId, access: OwnAccess | None) -> None: ...

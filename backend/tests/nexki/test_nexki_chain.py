@@ -3,6 +3,7 @@ says no, at every request; switched off deletes nothing. Copied unchanged into e
 
 from __future__ import annotations
 
+from contextlib import ExitStack
 from typing import Any
 
 import pytest
@@ -55,6 +56,7 @@ def test_a_blocked_account_sends_nothing_and_its_ai_programs_rest(app: Any, serv
     assert nexki.chain.for_programs(app.store(), owner) is True
 
 
+@pytest.mark.person_switch
 def test_the_persons_own_switch_alone_says_no(app: Any, service: Any) -> None:
     shared(app, service.base)
     owner = app.client("owner")
@@ -74,6 +76,7 @@ def test_the_apps_own_check_says_no_for_one_request(app: Any, service: Any) -> N
     assert len(service.seen) == 0
 
 
+@pytest.mark.own_way
 def test_own_accesses_only_in_the_way_own(app: Any, service: Any) -> None:
     shared(app, service.base)
     refused = app.client("owner").put(app.me_prefix, json={"url": service.base, "model": "plain"})
@@ -123,3 +126,41 @@ def test_the_brakes_per_minute_and_per_day_on_the_server(app: Any, service: Any)
     used = task(app, "other", "Please tidy this text up")
     assert said(app, used, "ai_day_used")
     assert app.client("operator").get(app.server_prefix).json()["used_today"] == 2
+
+
+@pytest.mark.automatic_only
+def test_the_apps_own_tasks_never_use_up_what_a_person_may_ask_per_minute(app: Any, service: Any) -> None:
+    """Since 0.2.0 (K44): the minute of an account's automatic tasks counts apart from the person's requests; each
+    keeps the operator's limit for itself."""
+    nexki = package(app)
+    shared(app, service.base)
+    operator_puts(app, per_minute=1)
+    app.automatic("owner", "Please tidy this text up")
+    with pytest.raises(nexki.AiRefused) as slowed:
+        app.automatic("owner", "Please tidy this text up")
+    assert slowed.value.code == "ai_too_often"
+    if app.has_manual:
+        assert task(app, "owner", "Please tidy this text up").status_code == 200
+        assert said(app, task(app, "owner", "Please tidy this text up"), "ai_too_often")
+    nexki.brake.BRAKE.forget()
+
+
+@pytest.mark.automatic_only
+def test_an_automatic_task_takes_no_persons_place_and_leaves_one_on_the_server(app: Any, service: Any) -> None:
+    """Since 0.2.0 (K40): a request a person started holds that person's place; an automatic task of the app goes all
+    the same (the app may work several at once for one account), and takes at most all but one place on the server, so
+    a person's button still goes."""
+    nexki = package(app)
+    shared(app, service.base)
+    held = nexki.brake.BRAKE
+    at_once = app.config().at_once
+    with held.one_at_a_time(("account", app.account_id("owner")), at_once):
+        app.automatic("owner", "Please tidy this text up")
+    with ExitStack() as places:
+        for number in range(max(1, at_once - 1)):
+            places.enter_context(held.one_at_a_time(("contract", number), at_once, manual=False))
+        with pytest.raises(nexki.AiRefused) as busy:
+            app.automatic("other", "Please tidy this text up")
+        assert busy.value.code == "ai_server_busy"
+        if app.has_manual and at_once > 1:
+            assert task(app, "owner", "Please tidy this text up").status_code == 200

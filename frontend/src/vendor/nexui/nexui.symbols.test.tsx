@@ -96,8 +96,8 @@ describe('the catalogue of symbols (since 1.6.0)', () => {
     expect(symbolFromAppName('key', 'nexnotes')).toBe('key-round')
   })
 
-  it('names every symbol and group in German, English and French', () => {
-    for (const language of ['de', 'en', 'fr'] as const) {
+  it('names every symbol and group in German, English, French and Italian', () => {
+    for (const language of ['de', 'en', 'fr', 'it'] as const) {
       const words = NEXUI_TEXTS[language].symbols
       expect(Object.keys(words.names).sort()).toEqual(SYMBOLS.map((entry) => entry.name).sort())
       for (const [name, text] of Object.entries(words.names)) expect(text.trim(), `${language}.${name}`).not.toBe('')

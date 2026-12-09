@@ -1,8 +1,8 @@
 {
   "files": {
-    "backend/app/vendor/nexverbinden/__init__.py": "sha256-iq2S5giDWoT1JHaKSBjDq+btRaVnvzFbDY0Pvnzz0Es=",
+    "backend/app/vendor/nexverbinden/__init__.py": "sha256-JX9MA/rbsyC29d6HlDkJhsCopR/HRoLL9jKxhH9UUqo=",
     "backend/app/vendor/nexverbinden/api.py": "sha256-pYugFx0sAlCKBC3rrgGhP9uJdm6zDRUXRcpiPWtT4CA=",
-    "backend/app/vendor/nexverbinden/catalog.py": "sha256-JMbMPcf+VF1hPI6p3902ywZO0jGcFSIK/o7EwWM7u4Q=",
+    "backend/app/vendor/nexverbinden/catalog.py": "sha256-FSrTMD8wsYf7dCQNeZWK3n9lQIKaCglvKsdxaL+CMVc=",
     "backend/app/vendor/nexverbinden/config.py": "sha256-t/EI2xPt6gI4s475Rt76shfricgrIZGHWfSVDaM4QQ4=",
     "backend/app/vendor/nexverbinden/connect.py": "sha256-GfWJQO96gAIqO7uxplq7Puuz8ZE5WvF9kl+ExjZsZr0=",
     "backend/app/vendor/nexverbinden/errors.py": "sha256-KsSWVmCcxFOCk+gN+R8ebUf3DZgr1loTvTt2VW1XbkQ=",
@@ -18,21 +18,22 @@
     "backend/tests/nexverbinden/test_nexverbinden_existing.py": "sha256-48paVtSMAKmbN3Tx+M2KzWWt+CvG3xPUjiEzM7iNyzA=",
     "backend/tests/nexverbinden/test_nexverbinden_operator.py": "sha256-1VdNdzw4Toh6ZQ0FOp+kPBnneA4WrxAR1Ckvus1uIgk=",
     "backend/tests/nexverbinden/test_nexverbinden_secrets.py": "sha256-cTo+glWMK4Rqm5+lDattW4DVv5Wqsfk8fDmIZdvb84c=",
-    "backend/tests/nexverbinden/test_nexverbinden_use.py": "sha256-k1p+1XCxRR/AILS0xqBlkynFZdL83cLLGvLNeky/xUQ=",
+    "backend/tests/nexverbinden/test_nexverbinden_use.py": "sha256-SKXxid2IM/YXrJpm/zwERWl29wZwvZJWFfE37g0l+8I=",
     "backend/tests/nexverbinden/test_nexverbinden_vendored.py": "sha256-kvTRwh+aVZVwFjE23KPugX/9FZSRHRvoOevElyQM/vE=",
-    "backend/tests/nexverbinden/verbinden_contract.py": "sha256-gYDeSKu/kFnuCkqpoK4R1BOOEhdTBrkzM4p97UOH+GM=",
-    "backend/tests/nexverbinden/verbinden_partner.py": "sha256-LlsmKSxq9TlNFKA0xmPxn/TVcoA7R7TubAMS4vH69ko=",
+    "backend/tests/nexverbinden/verbinden_contract.py": "sha256-bV7Fgrp6qWwlbDHHDlECVlc5f8dDN6YWsQ+ppwxP4ts=",
+    "backend/tests/nexverbinden/verbinden_partner.py": "sha256-6iracYqR63SqgPLSSuj2C0CY9aIlny/HSw6w3a46Oh8=",
     "frontend/src/vendor/nexverbinden/ConnectionCard.tsx": "sha256-ZeKkvRn8ZRAEwovG59o33QeYED8cXcaI8A5KcfQgcT8=",
     "frontend/src/vendor/nexverbinden/ConnectionsArea.tsx": "sha256-wE1T/DzaMPvoSPY3BrwCPBL+cmadXL+W9r9I7kKPIl4=",
     "frontend/src/vendor/nexverbinden/ConnectionsOperatorCard.tsx": "sha256-XvzsI1+W8OwMw4kbZ9+VQ1MXkGeBXXlSd+oDuIBlzjA=",
     "frontend/src/vendor/nexverbinden/ConsentPage.tsx": "sha256-fVRae3SWgQrht2330reK94jWakvy3TxtOWnOOB3w75Y=",
     "frontend/src/vendor/nexverbinden/ReturnPage.tsx": "sha256-7aSriicaVRSaSaPQcoju5cNWUlfri4CHoLJTm26EXv4=",
     "frontend/src/vendor/nexverbinden/index.ts": "sha256-lhmebq0dsrkMYsxrROv7nhUEpBnkh40VEULM/CPpKSg=",
-    "frontend/src/vendor/nexverbinden/logos.ts": "sha256-Qyf6CIYPCC4Tdh9ySvkALKEMPDvRwfHE1nZ/qebNFSg=",
-    "frontend/src/vendor/nexverbinden/verbinden.de.json": "sha256-YBNDKup6gmIxc/+ubpQot2CxqjgGfL5U+pei+NZRqPI=",
-    "frontend/src/vendor/nexverbinden/verbinden.en.json": "sha256-JrwFN+evha8oeqOBeE+UuyX54fB3vZMXLY7q9MbwUII=",
-    "frontend/src/vendor/nexverbinden/verbinden.fr.json": "sha256-UQcjpxEX0MAHC02Objlyhx9/esSy7VRUe+avLj232b8=",
-    "frontend/src/vendor/nexverbinden/verbinden.ts": "sha256-ffPenPugSTwkIG3s2EuGBMYqiIWq8y8Th2W05zkZIkM="
+    "frontend/src/vendor/nexverbinden/logos.ts": "sha256-0IWm8A7F4NSepbXsFBTyBYOTy15rdUAigVLEkRh14nI=",
+    "frontend/src/vendor/nexverbinden/verbinden.de.json": "sha256-EUlqcRL536xDmpgE6FJgnVVPbHtMergZ5ikbAVqIN5Q=",
+    "frontend/src/vendor/nexverbinden/verbinden.en.json": "sha256-KeH8G1mdupQPAa06O2PPl2v6y7WJ8HY/9/gzZ/B2550=",
+    "frontend/src/vendor/nexverbinden/verbinden.fr.json": "sha256-PUjuflT8PmPk+3BDyoLnkROFmFF8D/tk9PK5e3MZVW4=",
+    "frontend/src/vendor/nexverbinden/verbinden.it.json": "sha256-gak2nbFXyFVgZHTflW/48cBr1aoy6A8QQkCW9blnPhk=",
+    "frontend/src/vendor/nexverbinden/verbinden.ts": "sha256-rVtnzpJ8XQtfWVZkFbbSQ2dWI/f/rCAdOTD8B4l5+Ck="
   },
   "module": "verbinden",
   "modules": {
@@ -43,5 +44,5 @@
     "httpx": ">=0.28.1"
   },
   "vendor_path": "backend/app/vendor/nexverbinden",
-  "version": "0.2.2"
+  "version": "0.5.1"
 }

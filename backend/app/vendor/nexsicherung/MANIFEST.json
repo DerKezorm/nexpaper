@@ -1,6 +1,6 @@
 {
   "files": {
-    "backend/app/vendor/nexsicherung/__init__.py": "sha256-BQ6E8VDFJoQJI33hE+nOAcl4nCwfZyz5v4GNVkjzTdA=",
+    "backend/app/vendor/nexsicherung/__init__.py": "sha256-FILJoHybR3iwOsKvrFuNpTvM2zkrMMXzSFGbeWIvQ8o=",
     "backend/app/vendor/nexsicherung/archives.py": "sha256-0IMglwuo0xsixYCovOkJWo24S2aSyP/+4Y7As5ZN0Qw=",
     "backend/app/vendor/nexsicherung/config.py": "sha256-NjOI2ciR9xZcgMsvvzflkDlXrsTG9za1QidH0ssbx4w=",
     "backend/app/vendor/nexsicherung/errors.py": "sha256-voQIqfWrHk5OX57dMPJmVjTsaZPRmHnkQI9ZRth+v3w=",
@@ -25,8 +25,9 @@
     "frontend/src/vendor/nexsicherung/sicherung.de.json": "sha256-O2JImfZkAIZtNL8OPXt4GThStNRKjOXQnwc+MKMfE1k=",
     "frontend/src/vendor/nexsicherung/sicherung.en.json": "sha256-SZNvJ1wNaEHER+GTxGdUZP1Kpja6krtlUh7+GmNIdPM=",
     "frontend/src/vendor/nexsicherung/sicherung.fr.json": "sha256-9/4H2oDrfT82djFazobPjS3JJL8t0m9JCgNYto/PnqA=",
-    "frontend/src/vendor/nexsicherung/sicherung.test.tsx": "sha256-Cc3/IfeeAP+TWT1ko5kWJpO8rP5Bp8Ro8E2JXtFQ8FI=",
-    "frontend/src/vendor/nexsicherung/sicherung.ts": "sha256-eZOvnfU8bWzHuyfx7+snFoXfBPZmF+2iiZs/rS+2FkM=",
+    "frontend/src/vendor/nexsicherung/sicherung.it.json": "sha256-4piz/wmD1qHmNhi5yHlDlHrVBVhFsYzTovdkM7YR5Hk=",
+    "frontend/src/vendor/nexsicherung/sicherung.test.tsx": "sha256-trxHLxoJ/HwDIyw1x4ix9CZX2rnZJV8fZKEPIwW+wt8=",
+    "frontend/src/vendor/nexsicherung/sicherung.ts": "sha256-ppRqOLzb4GI1LJBq51xxxO4KRk9wqzIvwIZJTtM2fDY=",
     "frontend/src/vendor/nexsicherung/storage.ts": "sha256-BtAMoURHWaTECFXZCKbPUvPieBvux1Q/cNykT4F3OHg="
   },
   "module": "sicherung",
@@ -34,5 +35,5 @@
     "fastapi": ">=0.121.0"
   },
   "vendor_path": "backend/app/vendor/nexsicherung",
-  "version": "1.0.6"
+  "version": "1.0.7"
 }

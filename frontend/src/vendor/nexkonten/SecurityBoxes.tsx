@@ -23,7 +23,7 @@
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
-import { Badge, Box, Button, ConfirmDialog, Field, Notice, Row, Rows, formatDay, formatMoment, useNexuiLanguage, useNexuiTexts } from '../nexui'
+import { Badge, Box, Button, ConfirmDialog, Field, Notice, Row, Rows, formatDay, formatMoment, useKitLanguage, useNexuiTexts } from '../nexui'
 import { PasskeyAddition } from './AccountCards'
 import { BUTTONS, CODE_DIGITS, FIELDS, PAGES, SECOND_FACTOR_STATE, buttonSize, confirmLine, type ButtonName } from './konten'
 import type { Translate } from './SignInPage'
@@ -135,7 +135,7 @@ interface Common {
 
 /** ``when``/``day`` of the app, else the kit's in the language. */
 function useDates({ language, when, day }: Pick<Common, 'language' | 'when' | 'day'>) {
-  const kitLanguage = useNexuiLanguage()
+  const kitLanguage = useKitLanguage()
   const lang = language ?? kitLanguage
   return {
     moment: when ?? ((iso: string) => formatMoment(iso, lang)),

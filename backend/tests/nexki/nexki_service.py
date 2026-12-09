@@ -4,11 +4,17 @@ OpenAI form (``/chat/completions``, ``/models``) and the Messages form (``/messa
 
 Models (by name): ``plain`` answers ``Done: <the first words>``; ``thinking`` is a newer OpenAI model, it turns down
 ``max_tokens`` (naming ``max_completion_tokens``) and ``temperature`` and spends 4,000 on thoughts, so less room gives
-an empty answer cut at the length; ``no-think`` is a local model that cannot think and turns ``reasoning_effort`` down
+an empty answer cut at the length (on the Messages form it is a newer thinking model: no refusals, but the same 4,000 of
+thoughts against ``max_tokens``); ``no-think`` is a local model that cannot think and turns ``reasoning_effort`` down
 the way Ollama does ("does not support thinking"); ``spend`` always stops at the length with nothing written;
 ``empty`` answers with nothing; ``fenced`` wraps its answer in a code fence; ``tools`` answers with a tool call;
 ``fail`` is 500 with its own words; ``busy`` is 429; ``slow`` sends its head, then a byte now and then (only as a real
 server: ``serve``); ``huge`` is an answer of 3 MB; ``redirect`` is 307 to ``redirect_to``.
+
+Since 0.2.0 (K26, K27): every answer counts its tokens (``USAGE``: 120 read, 30 written), ``nousage`` answers like
+``plain`` without counting; a name that starts with ``gone`` is a model the service no longer offers (404
+``model_not_found``, as the services answer it, and not in ``/models``); any other name not in ``MODELS`` answers like
+``plain``.
 
 Two faces: ``transport()`` is an ``httpx`` transport (for names on the internet, which the tests resolve to a public
 address), ``serve()`` a real server on 127.0.0.1 (sockets, deadline, proxy and redirect as in production). Every
@@ -27,7 +33,9 @@ from typing import Any
 import httpx
 
 MODELS = ("plain", "thinking", "no-think", "spend", "empty", "fenced", "tools", "fail", "busy", "slow", "huge",
-          "redirect")
+          "redirect", "nousage")
+#: Since 0.2.0 (K27): the tokens every answer counts, read and written.
+USAGE = (120, 30)
 
 
 @dataclass
@@ -95,6 +103,9 @@ class ReferenceService:
 
     def _answer(self, body: dict[str, Any], messages_form: bool) -> Reply:
         model = str(body.get("model") or "")
+        if model.startswith("gone"):
+            return _json(404, {"error": {"message": f"The model `{model}` does not exist.", "type": "not_found_error",
+                                         "code": "model_not_found"}})
         if model == "redirect":
             return Reply(307, b"", {"location": self.redirect_to})
         if model == "fail":
@@ -128,7 +139,7 @@ class ReferenceService:
         words = " ".join(user.split()[:6])
         text, stop = f"Done: {words}", False
         if model == "thinking":
-            room = int(body.get("max_completion_tokens") or 0)
+            room = int(body.get("max_tokens" if messages_form else "max_completion_tokens") or 0)
             if room < 4_000 + 10:
                 text, stop = "", True
         if model == "spend":
@@ -137,18 +148,25 @@ class ReferenceService:
             text = ""
         if model == "fenced":
             text = f"```markdown\n{text}\n```"
+        counted = model != "nousage"
         if messages_form:
             content: list[dict[str, Any]] = [{"type": "text", "text": text}] if text else []
             if model == "tools" and body.get("tools"):
                 content = [{"type": "tool_use", "id": "call-1", "name": "find_notes", "input": {"q": "x"}}]
-            return _json(200, {"type": "message", "content": content,
-                               "stop_reason": "max_tokens" if stop else "end_turn"})
+            answer: dict[str, Any] = {"type": "message", "content": content,
+                                      "stop_reason": "max_tokens" if stop else "end_turn"}
+            if counted:
+                answer["usage"] = {"input_tokens": USAGE[0], "output_tokens": USAGE[1]}
+            return _json(200, answer)
         message: dict[str, Any] = {"role": "assistant", "content": text}
         if model == "tools" and body.get("tools"):
             message = {"role": "assistant", "content": None, "tool_calls": [
                 {"id": "call-1", "type": "function", "function": {"name": "find_notes", "arguments": '{"q": "x"}'}}]}
-        return _json(200, {"choices": [{"index": 0, "message": message,
-                                        "finish_reason": "length" if stop else "stop"}]})
+        answer = {"choices": [{"index": 0, "message": message, "finish_reason": "length" if stop else "stop"}]}
+        if counted:
+            answer["usage"] = {"prompt_tokens": USAGE[0], "completion_tokens": USAGE[1],
+                               "total_tokens": USAGE[0] + USAGE[1]}
+        return _json(200, answer)
 
     # --- As an httpx transport ------------------------------------------------------------------------------------
 

@@ -680,7 +680,8 @@ describe('the parts of the settings (since 1.1.0)', () => {
     const german = keys(NEXUI_TEXTS.de).sort()
     expect(keys(NEXUI_TEXTS.en).sort()).toEqual(german)
     expect(keys(NEXUI_TEXTS.fr).sort()).toEqual(german)
-    for (const language of ['de', 'en', 'fr'] as const) {
+    expect(keys(NEXUI_TEXTS.it).sort()).toEqual(german)
+    for (const language of ['de', 'en', 'fr', 'it'] as const) {
       for (const [key, text] of Object.entries(NEXUI_TEXTS[language])) if (typeof text === 'string') expect(text, `${language}.${key}`).not.toBe('')
       expect(NEXUI_TEXTS[language].areas.profile.text).not.toBe('')
     }
@@ -921,7 +922,7 @@ describe('the parts of the settings (since 1.1.0)', () => {
     })
     expect(areaText(NEXUI_TEXTS.en, 'server-connections', { app: 'nextime' })).toEqual({ title: 'Connections', text: 'How other nex apps, programs and AI tools connect with nextime.' })
     expect(areaText(NEXUI_TEXTS.fr, 'server-connections', { app: 'nexlore' })?.title).toBe('Connexions')
-    for (const language of ['de', 'en', 'fr'] as const) {
+    for (const language of ['de', 'en', 'fr', 'it'] as const) {
       expect(NEXUI_TEXTS[language].areas.general.text).not.toMatch(/Schnittstellen|interfaces|nex/i)
       expect(NEXUI_TEXTS[language].areas['server-connections'].text).toContain('nex')
     }

@@ -14,7 +14,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { Button, Buttons, Card, Chip, ConfirmDialog, Field, Notice, useNexuiLanguage, useNexuiTexts } from '../nexui'
+import { Button, Buttons, Card, Chip, ConfirmDialog, Field, Notice, useKitLanguage, useNexuiTexts } from '../nexui'
 import {
   BASE,
   CODE,
@@ -52,7 +52,7 @@ export type LanguagesCardProps = {
 export function LanguagesCard({ fetcher = plainFetch, base = BASE, app, template, onChange, language, testId = 'languages-card' }: LanguagesCardProps) {
   const texts = useSprachenTexts(language)
   const kit = useNexuiTexts()
-  const kitCode = useNexuiLanguage()
+  const kitCode = useKitLanguage()
   const shownIn = language ?? kitCode
   const api = useMemo(() => makeSprachenApi(fetcher, base), [fetcher, base])
   const [list, setList] = useState<LanguageEntry[] | null>(null)

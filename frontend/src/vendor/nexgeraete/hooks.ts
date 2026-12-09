@@ -2,14 +2,14 @@
 // frontend/src/vendor/nexgeraete/ by bauplaene/geraete/tools/sync.py; changed only there.
 import { useEffect, useState } from 'react'
 
-import { languageOf, ownTexts, useNexuiLanguage } from '../nexui'
+import { kitLanguageOf, ownTexts, useKitLanguage } from '../nexui'
 import { DEVICES_BASE, DEVICE_TEXTS, asListing, devicesWay, type DeviceListing, type DeviceRequest, type DeviceTexts } from './geraete'
 
 /** The module's words in the kit's language (or the one given). */
-export function useDeviceTexts(language?: string): { texts: DeviceTexts; code: 'de' | 'en' | 'fr' } {
+export function useDeviceTexts(language?: string): { texts: DeviceTexts; code: 'de' | 'en' | 'fr' | 'it' } {
   // Since ui 1.4.0: the kit's language, and the operator's own words over the table (sprachen 1.1.0).
-  const kitCode = useNexuiLanguage()
-  const code = language ? languageOf(language) : kitCode
+  const kitCode = useKitLanguage()
+  const code = language ? kitLanguageOf(language) : kitCode
   return { texts: ownTexts('geraete', DEVICE_TEXTS[code], language), code }
 }
 

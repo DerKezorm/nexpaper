@@ -21,7 +21,10 @@
     "probeOk": "Answer after {seconds} s.",
     "local": "In the own network",
     "internet": "On the internet",
-    "remove": "Remove the access"
+    "remove": "Remove the access",
+    "modelHint": "Used for “Check connection” and for every task without a default of its own (such as a service in your own network). For a service {app} knows, the model of its default is already filled in.",
+    "off": "The service is set up, but AI is still off on this server: no text goes to the service and no task runs.",
+    "turnOn": "Turn AI on"
   },
   "who": {
     "title": "Who may use AI",
@@ -35,7 +38,9 @@
     "hosts": "Computers in the own network for own accesses",
     "hostsHint": "Separated by commas, such as ollama.example.com:11434. Other addresses in the own network stay closed to accounts.",
     "perAccount": "You allow the AI for single accounts under Server › Accounts › Manage.",
-    "save": "Save"
+    "save": "Save",
+    "textFixed": "The main switch. In this app one service always serves everyone.",
+    "fixed": "In {app} all accounts use the server's service. Leave single accounts out under Accounts › Manage with \"AI allowed\"."
   },
   "limits": {
     "title": "Limits",
@@ -46,6 +51,31 @@
     "none": "0 means no limit.",
     "today": "Today so far: {count}",
     "save": "Save"
+  },
+  "purposes": {
+    "title": "Model per task",
+    "text": "Without a choice the default applies. A choice counts for tasks from now on.",
+    "byDefault": "Default ({model})",
+    "byDefaultNone": "Default",
+    "load": "Load models",
+    "save": "Save",
+    "gone": "The service no longer offers the model \"{model}\". \"{purpose}\" now uses the default."
+  },
+  "prices": {
+    "title": "Prices per model",
+    "text": "Per million tokens, taken from the provider at first. Local models cost 0.",
+    "input": "Read (US$ per million tokens)",
+    "output": "Written (US$ per million tokens)",
+    "save": "Save",
+    "reset": "As delivered",
+    "remove": "Remove price",
+    "works": "As delivered",
+    "own": "Own price",
+    "none": "No price",
+    "missing": "There is no price for \"{model}\".",
+    "missingStrict": "Without a price no task goes out with this model.",
+    "local": "The service is in your own network; every model costs 0.",
+    "empty": "No model set up yet."
   },
   "me": {
     "title": "AI",
@@ -117,7 +147,12 @@
     "ai_day_used": "The requests to the AI for today are used up.",
     "ai_busy": "The AI is already working on a request of yours.",
     "ai_server_busy": "The AI is busy right now. Try again in a moment.",
-    "ai_task_unknown": "There is no such task."
+    "ai_task_unknown": "There is no such task.",
+    "ai_purpose_unknown": "This task does not exist.",
+    "ai_price_invalid": "A price is a number of US dollars per million tokens, 0 or more.",
+    "ai_no_switch": "On this server there is no switch of your own for the AI.",
+    "ai_cut_off": "The connection to the AI service broke off after the request had gone out.",
+    "ai_no_price": "The default model of this purpose has no price. Without a price no task goes out with it."
   },
   "said": "The service says: {said}",
   "failed": "That did not work."

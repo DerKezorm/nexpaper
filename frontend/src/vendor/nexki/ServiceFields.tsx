@@ -3,12 +3,13 @@
  * account's own (Mein Konto › KI, card "Eigener Zugang"): interface (`Segment`), template (`Segment` of the tiles,
  * fills in address and interface), address, key (never shown, "Bleibt; nur zum Ändern tippen."), model with "Modelle
  * laden" as the field's own button and the models found as a choice. Saving is the caller's (`onSave` gets only what
- * changed). Copied unchanged into frontend/src/vendor/nexki/ by bauplaene/ki/tools/sync.py; changed only there.
+ * changed). Since 0.2.0 (K41), with the app's `suggested` models: an empty model is filled in with the suggestion for
+ * the address, a tile brings its own, and the field says what the model is for. Copied unchanged into frontend/src/vendor/nexki/ by bauplaene/ki/tools/sync.py; changed only there.
  */
 import { useState, type ReactNode } from 'react'
 
 import { Button, Buttons, Field, Segment, SelectField, TextLink } from '../nexui'
-import { AI_TILES, fillKi, refusalText, tileOf, type AiApi, type AiModel, type KiTexts } from './ki'
+import { AI_TILES, fillKi, refusalText, suggestedModel, tileOf, type AiApi, type AiModel, type KiTexts } from './ki'
 
 export type ServiceValues = { api: AiApi | ''; url: string; model: string; key_set: boolean }
 export type ServiceChange = Partial<{ api: AiApi; url: string; model: string; key: string }>
@@ -23,13 +24,15 @@ export type ServiceFieldsProps = {
   busy?: boolean
   /** Further buttons in the same row, after "Speichern" (the operator's "Verbindung prüfen"). */
   more?: ReactNode
+  /** Since 0.2.0 (K41), the operator's service in an app with purposes: per host the model to fill in. */
+  suggested?: Record<string, string>
   testId?: string
 }
 
-export function ServiceFields({ texts, app, value, loadModels, onSave, busy = false, more, testId = 'ki-service' }: ServiceFieldsProps) {
+export function ServiceFields({ texts, app, value, loadModels, onSave, busy = false, more, suggested, testId = 'ki-service' }: ServiceFieldsProps) {
   const [api, setApi] = useState<AiApi>(value.api || 'openai')
   const [url, setUrl] = useState(value.url)
-  const [model, setModel] = useState(value.model)
+  const [model, setModel] = useState(value.model || suggestedModel(suggested, value.url))
   const [key, setKey] = useState('')
   const [models, setModels] = useState<AiModel[]>([])
   const [problem, setProblem] = useState<string>()
@@ -74,6 +77,8 @@ export function ServiceFields({ texts, app, value, loadModels, onSave, busy = fa
           setApi(chosen.api)
           setUrl(chosen.url)
           setModels([])
+          // K41: an empty model, or the suggestion of the address before, becomes the suggestion of the tile.
+          if (!model.trim() || model === suggestedModel(suggested, url)) setModel(suggestedModel(suggested, chosen.url))
         }}
         options={AI_TILES.map((one) => ({ value: one.id, label: one.name, testId: `${testId}-tile-${one.id}` }))}
         testId={`${testId}-tiles`}
@@ -110,6 +115,7 @@ export function ServiceFields({ texts, app, value, loadModels, onSave, busy = fa
       />
       <Field
         label={texts.service.model}
+        hints={suggested ? [fillKi(texts.service.modelHint, { app })] : []}
         value={model}
         onChange={(event) => setModel(event.target.value)}
         mono

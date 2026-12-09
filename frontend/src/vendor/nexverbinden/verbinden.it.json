@@ -1,0 +1,391 @@
+{
+  "states": {
+    "none": "Non collegato",
+    "connected": "Collegato",
+    "unreachable": "Non raggiungibile",
+    "refused": "Scollegato",
+    "resting": "In pausa",
+    "off": "Disattivato",
+    "legacy": "Collegato",
+    "expiring": "In scadenza",
+    "tooOld": "Troppo vecchio",
+    "usesUs": "Usa {app}"
+  },
+  "card": {
+    "appMay": "In {partner}, {app} può",
+    "partnerMay": "In {app}, {partner} può",
+    "wouldFlow": "Cosa verrebbe scambiato",
+    "onlyCheck": "solo verificare la connessione",
+    "address": "Indirizzo di {partner}",
+    "addressHint": "ad es. https://{partner}.example.com",
+    "fromOperator": "Inserito dall'operatore. Puoi usare un altro indirizzo.",
+    "how": "“Collega” apre {partner}. Lì accedi, vedi cosa si scambiano le due app e dai il tuo consenso. Poi torni qui.",
+    "account": "Account in {partner}",
+    "areasThere": "{areas} in {partner}",
+    "areasHere": "{areas} qui",
+    "allAreas": "accesso completo, anche in futuro",
+    "lastOk": "Ultimo contatto",
+    "lastUsed": "Ultimo utilizzo da parte di {partner}",
+    "since": "Collegato dal",
+    "viaKey": "Collegato con",
+    "key": "chiave API {shown}",
+    "byHand": "inserita a mano",
+    "until": "Valida fino al",
+    "unreachableTitle": "{partner} al momento non risponde",
+    "unreachableText": "Stai vedendo lo stato di {when}. {app} riprova da solo; la connessione resta com'è.",
+    "refusedTitle": "{partner} non accetta più la connessione",
+    "refusedText": "È stata chiusa in {partner}. Finché non ti ricolleghi, a {app} manca ciò che arriva da lì.",
+    "restingTitle": "La connessione è in pausa",
+    "restingText": "Il tuo account in {partner} è in pausa, oppure la connessione non è stata usata per sei mesi. “Rinnova” la riattiva.",
+    "offTitle": "Disattivato in {partner}",
+    "offText": "L'operatore di {partner} ha disattivato le connessioni con altre app nex. Non è stato eliminato nulla.",
+    "expiringTitle": "La chiave API scade il {day}",
+    "expiringText": "Collegati ancora una volta. Dopo, la connessione si rinnova da sola e non dovrai più inserire chiavi.",
+    "legacyText": "Collegato con una chiave API inserita a mano. Continua a funzionare come prima.",
+    "tooOld": "{partner} a questo indirizzo non può ancora collegarsi in questo modo. Collegalo a mano o chiedi un aggiornamento all'operatore.",
+    "areasChoice": "Dove può {partner} {actions}?",
+    "areasChoiceAll": "Accesso completo a {areasInline}, attuali e a venire",
+    "actionRead": "leggere",
+    "actionWrite": "leggere e modificare",
+    "and": " e ",
+    "actionOrder": "{verbs} {object}",
+    "notSetUpTitle": "{partner} non è configurato su questo server",
+    "notSetUpText": "L'operatore inserisce una sola volta l'indirizzo di {partner} in Server › Connessioni › Altre app nex. Dopo ti colleghi qui con un clic.",
+    "notSetUpOperator": "Inserisci l'indirizzo di {partner} in Server › Connessioni › Altre app nex. Dopo ogni account si collega qui con un clic.",
+    "localOffTitle": "{app} non contatta indirizzi della rete locale",
+    "localOffText": "{partner} si trova a un indirizzo della rete locale. Prima l'operatore deve consentirlo: Server › Connessioni › Altre app nex, “Connessioni verso la rete locale”.",
+    "otherApp": "l'altra app",
+    "tooOldMember": "{partner} a questo indirizzo non può ancora collegarsi in questo modo. Chiedi all'operatore di aggiornare {partner}.",
+    "sendsPerson": "Per questo, {app} invia a {partner} il nome, gli indirizzi e-mail e i numeri di telefono del contatto che stai guardando in {app}, solo quando lo apri.",
+    "receivesPerson": "Per questo, {partner} invia a {app} il nome, gli indirizzi e-mail e i numeri di telefono del contatto che stai guardando in {partner}, solo quando lo apri.",
+    "aborted": "Operazione annullata. La connessione con {partner} non è stata stabilita; puoi riprovare.",
+    "timedOut": "Nessuna risposta da {partner}. Riprova."
+  },
+  "buttons": {
+    "connect": "Collega a {partner}",
+    "manual": "Collega a mano",
+    "renew": "Rinnova",
+    "check": "Verifica ora",
+    "disconnect": "Scollega",
+    "endAccess": "Revoca l'accesso",
+    "reconnect": "Ricollega",
+    "remove": "Rimuovi",
+    "allow": "Consenti il collegamento",
+    "decline": "Rifiuta",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "back": "Torna alle connessioni",
+    "setUp": "Configura",
+    "setUpThere": "Configura in {partner}",
+    "goBack": "Indietro",
+    "take": "Usa",
+    "dropSuggestion": "Ignora"
+  },
+  "disconnect": {
+    "title": "Scollegare {partner}?",
+    "text": "Si chiudono entrambe le direzioni, in {app} e in {partner}. Ciò che hai creato tu resta in entrambe le app.",
+    "legacyText": "La connessione tramite chiave API si chiude in {app}. Puoi eliminare la chiave stessa in {partner}."
+  },
+  "consent": {
+    "title": "{partner} vuole collegarsi a {app}",
+    "subtitle": "Dopo, {partner} su {host} e {app} avranno ciascuno un proprio accesso all'altro.",
+    "areas": "Quali {areas}",
+    "allAreas": "Accesso completo a {areasInline}, attuali e a venire",
+    "replaces": "Una connessione precedente con {partner} viene sostituita.",
+    "footer": "Puoi scollegarti in qualsiasi momento dalla sezione Il mio account › Connessioni, qui o in {partner}.",
+    "loading": "Caricamento…",
+    "failed": "Operazione non riuscita",
+    "broken": "Questa richiesta è incompleta. Riavvia il collegamento dall'altra app.",
+    "account": "Accesso effettuato come"
+  },
+  "return": {
+    "working": "Completamento della connessione…",
+    "failed": "La connessione non è stata stabilita",
+    "declined": "Hai rifiutato il collegamento."
+  },
+  "operator": {
+    "title": "Altre app nex",
+    "subtitle": "Come le app di questo server si collegano tra loro.",
+    "switch": "Connessioni con altre app nex",
+    "switchHint": "Disattivato: nessuno può più collegarsi, le connessioni esistenti restano in pausa. Non viene eliminato nulla.",
+    "addressesHint": "Con un indirizzo qui, ogni account si collega con un clic. Al salvataggio, {app} verifica cosa risponde a ogni nuovo indirizzo.",
+    "address": "Indirizzo di {partner}",
+    "saved": "Salvato.",
+    "local": "Connessioni verso la rete locale",
+    "localHint": "Altre app nex e indirizzi inseriti dagli account stessi (ad esempio fonti di calendari o contatti) possono trovarsi anche nella rete locale (LAN, VPN). Così ogni account può far contattare a {app} indirizzi di quella rete.",
+    "titleBefore": "Altre ",
+    "savedWhat": "Salvato: {what}.",
+    "nothingChanged": "Nessuna modifica.",
+    "notSaved": "Non salvato. Controlla i campi evidenziati.",
+    "suggestion": "{from} conosce {partner} all'indirizzo {address}. Usarlo?",
+    "notTaken": "Non applicato: {reason}",
+    "checks": {
+      "found": "Trovato: {found} {version}",
+      "partner_off": "Trovato: {found} {version}. Lì l'operatore ha disattivato le connessioni.",
+      "name_unknown": "Salvato, ma il nome non viene risolto. L'indirizzo è corretto?",
+      "unreachable": "Salvato, ma al momento lì non risponde nulla. Forse {partner} è spento.",
+      "wrong_app": "Salvato, ma lì risponde {found}, non {partner}.",
+      "local_off": "Salvato, ma l'indirizzo si trova nella rete locale. Attiva qui sopra “Connessioni verso la rete locale”.",
+      "address_refused": "Salvato, ma {app} non contatta mai questo indirizzo.",
+      "partner_too_old": "Salvato, ma lì non risponde nessuna app nex in grado di collegarsi in questo modo (troppo vecchia o un'altra pagina)."
+    }
+  },
+  "areaWord": "aree",
+  "failed": "Operazione non riuscita. Riprova tra poco.",
+  "errors": {
+    "partner_unknown": "{app} non si collega con questa app.",
+    "not_connected": "Non collegato.",
+    "address_invalid": "Questo non è l'indirizzo di un'app nex.",
+    "address_port": "{app} contatta solo le porte 80 e 443 o dalla 1024 in su.",
+    "address_refused": "{app} non contatta mai questo indirizzo.",
+    "wrong_app": "A questo indirizzo risponde un'altra app.",
+    "partner_too_old": "L'app a questo indirizzo non può ancora collegarsi in questo modo. Collegala a mano.",
+    "partner_off": "L'operatore dell'altra app ha disattivato le connessioni.",
+    "unreachable": "Al momento l'altra app non è raggiungibile.",
+    "refused": "L'altra app non accetta più la connessione.",
+    "resting": "L'altra app ha messo in pausa la connessione.",
+    "consent_failed": "L'altra app non ha confermato la connessione. Riprova a collegarti.",
+    "slow_down": "Troppi tentativi. Attendi un minuto.",
+    "return_invalid": "Questo ritorno non appartiene a nessun collegamento avviato qui. Riprova a collegarti.",
+    "connections_off": "L'operatore ha disattivato le connessioni con altre app nex.",
+    "client_invalid": "Impossibile verificare l'app che fa la richiesta.",
+    "redirect_invalid": "Questo indirizzo di ritorno non appartiene all'app che fa la richiesta.",
+    "pkce_required": "L'app che fa la richiesta deve usare PKCE con S256.",
+    "areas_invalid": "Una delle voci scelte non è tua.",
+    "local_off": "{app} contatta indirizzi della rete locale solo dopo che l'operatore lo ha consentito in {app}: Server › Connessioni › Altre app nex, “Connessioni verso la rete locale”.",
+    "partner_not_set_up": "{partner} non è configurato su questo server. L'operatore può configurarlo in Server › Connessioni › Altre app nex.",
+    "declined": "Hai rifiutato il collegamento in {partner}.",
+    "partner_local_off": "{partner} non contatta {app}, perché l'indirizzo di {app} si trova nella rete locale. Prima l'operatore deve consentirlo in {partner}: Server › Connessioni › Altre app nex, “Connessioni verso la rete locale”.",
+    "partner_cannot_reach": "Al momento {partner} non riesce a raggiungere {app}. Se il problema persiste, l'operatore deve controllare l'indirizzo di {app} in {partner}, in Server › Connessioni › Altre app nex.",
+    "about_unknown": "Per questo, questa app non fornisce informazioni sulle persone.",
+    "person_invalid": "Indica una persona per nome, indirizzo e-mail o numero, entro i limiti consentiti.",
+    "suggestion_unknown": "Questo suggerimento non esiste più."
+  },
+  "purposes": {
+    "nextasks": {
+      "tasks.read": "Leggere le tue attività e quelle assegnate a te",
+      "tasks.write": "Creare e modificare attività",
+      "tasks.complete": "Spuntare attività",
+      "members.read": "Vedere i membri dei tuoi spazi",
+      "tasks.about": "Trovare le attività aperte relative a un contatto (solo titolo e scadenza)"
+    },
+    "nextime": {
+      "calendars.read": "Leggere i tuoi calendari ed eventi",
+      "events.write": "Creare, modificare ed eliminare eventi",
+      "invitations.answer": "Rispondere agli inviti",
+      "events.about": "Trovare gli eventi con un contatto (solo titolo e ora)"
+    },
+    "nexpaper": {
+      "deadlines.read": "Leggere le scadenze dei tuoi documenti",
+      "documents.add": "Inserire documenti nella Posta in arrivo",
+      "documents.about": "Trovare i documenti di un contatto (solo titolo e data)"
+    },
+    "nexnotes": {
+      "notes.add": "Creare note",
+      "notes.read": "Leggere le note (titolo, testo, checklist)"
+    },
+    "nexlore": {
+      "notes.add": "Inserire note nei tuoi spazi"
+    },
+    "nexfolk": {
+      "birthdays.read": "Leggere compleanni e anniversari",
+      "contacts.read": "Leggere i contatti",
+      "contacts.write": "Creare e modificare contatti",
+      "people.read": "Trovare persone (nome e indirizzo e-mail)",
+      "cards.read": "Leggere i biglietti da visita (nome, azienda, telefono, e-mail, foto)"
+    },
+    "nexmail": {
+      "mails.about": "Contare le e-mail con un contatto (mai il loro contenuto)"
+    },
+    "nexcanvas": {
+      "boards.read": "Vedere le lavagne (titolo e anteprima)"
+    },
+    "nexdesign": {
+      "designs.read": "Vedere i design (nome e immagine della prima pagina)"
+    }
+  },
+  "about": {
+    "nexnotes+nextasks": "Le righe di una nota come attività, con un link di ritorno.",
+    "nexmail+nextasks": "E-mail come attività; spunte e scadenze vengono riportate.",
+    "nextasks+nextime": "Le attività con scadenza nel calendario, da spuntare nel calendario.",
+    "nexpaper+nextime": "Le scadenze dei documenti come eventi di un'intera giornata.",
+    "nexmail+nextime": "Calendari in nexmail, eventi dalle e-mail, risposte agli inviti.",
+    "nexfolk+nextime": "Compleanni come calendario, invitati dai contatti, il prossimo evento nel contatto.",
+    "nexfolk+nexmail": "Contatti mentre scrivi, nuovi indirizzi nella rubrica, il numero di e-mail nel contatto.",
+    "nexmail+nexpaper": "Gli allegati delle e-mail come documenti nella Posta in arrivo.",
+    "nexpaper+nextasks": "Attività dai documenti, con un link di ritorno.",
+    "nexlore+nexnotes": "Note nella base di conoscenza di nexlore.",
+    "nexdiary+nextime": "Gli eventi del giorno nel riepilogo della giornata.",
+    "nexdiary+nextasks": "Le attività completate del giorno nel riepilogo della giornata.",
+    "nexdiary+nexfolk": "Persone dei tuoi contatti nella voce del diario.",
+    "nexnotes+nextime": "Una nota per l'evento nella tua cartella In arrivo.",
+    "nexfolk+nextasks": "Le attività aperte relative alla persona nel contatto.",
+    "nexfolk+nexpaper": "I documenti della persona nel contatto.",
+    "nexfolk+nexnotes": "Contatti nelle note, come nome o come scheda con foto.",
+    "nexcanvas+nexfolk": "Contatti come scheda con foto sulla lavagna.",
+    "nexcanvas+nexnotes": "Note sulle lavagne, lavagne nelle note.",
+    "nexdesign+nexnotes": "Design come immagine nelle note.",
+    "nexdesign+nexlore": "Design come immagine nelle pagine."
+  },
+  "areaActions": {
+    "nextasks": {
+      "tasks.read": {
+        "object": "le attività",
+        "verbs": [
+          "leggere"
+        ]
+      },
+      "tasks.write": {
+        "object": "le attività",
+        "verbs": [
+          "creare",
+          "modificare"
+        ]
+      },
+      "tasks.complete": {
+        "object": "le attività",
+        "verbs": [
+          "spuntare"
+        ]
+      },
+      "members.read": {
+        "object": "i membri",
+        "verbs": [
+          "vedere"
+        ]
+      },
+      "tasks.about": {
+        "object": "le attività relative a un contatto",
+        "verbs": [
+          "trovare"
+        ]
+      }
+    },
+    "nextime": {
+      "calendars.read": {
+        "object": "gli eventi",
+        "verbs": [
+          "leggere"
+        ]
+      },
+      "events.write": {
+        "object": "gli eventi",
+        "verbs": [
+          "creare",
+          "modificare"
+        ]
+      },
+      "invitations.answer": {
+        "object": "agli inviti",
+        "verbs": [
+          "rispondere"
+        ]
+      },
+      "events.about": {
+        "object": "gli eventi con un contatto",
+        "verbs": [
+          "trovare"
+        ]
+      }
+    },
+    "nexpaper": {
+      "deadlines.read": {
+        "object": "le scadenze",
+        "verbs": [
+          "leggere"
+        ]
+      },
+      "documents.add": {
+        "object": "documenti",
+        "verbs": [
+          "inserire"
+        ]
+      },
+      "documents.about": {
+        "object": "i documenti di un contatto",
+        "verbs": [
+          "trovare"
+        ]
+      }
+    },
+    "nexnotes": {
+      "notes.add": {
+        "object": "note",
+        "verbs": [
+          "inserire"
+        ]
+      },
+      "notes.read": {
+        "object": "note",
+        "verbs": [
+          "leggere"
+        ]
+      }
+    },
+    "nexlore": {
+      "notes.add": {
+        "object": "note",
+        "verbs": [
+          "inserire"
+        ]
+      }
+    },
+    "nexfolk": {
+      "birthdays.read": {
+        "object": "i compleanni",
+        "verbs": [
+          "leggere"
+        ]
+      },
+      "contacts.read": {
+        "object": "i contatti",
+        "verbs": [
+          "leggere"
+        ]
+      },
+      "contacts.write": {
+        "object": "i contatti",
+        "verbs": [
+          "creare",
+          "modificare"
+        ]
+      },
+      "people.read": {
+        "object": "persone",
+        "verbs": [
+          "trovare"
+        ]
+      },
+      "cards.read": {
+        "object": "i biglietti da visita",
+        "verbs": [
+          "leggere"
+        ]
+      }
+    },
+    "nexmail": {
+      "mails.about": {
+        "object": "le e-mail con un contatto",
+        "verbs": [
+          "contare"
+        ]
+      }
+    },
+    "nexcanvas": {
+      "boards.read": {
+        "object": "le lavagne",
+        "verbs": [
+          "vedere"
+        ]
+      }
+    },
+    "nexdesign": {
+      "designs.read": {
+        "object": "i design",
+        "verbs": [
+          "vedere"
+        ]
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 /**
  * Mein Konto › KI, the same in every app with AI (K6, E61): cards from the ui kit.
  *
- * 1. "KI" (Sparkles): "KI für mich" (`CheckboxRow`), the state, where the text goes ("bleibt im eigenen Netz" or the
+ * 1. "KI" (Sparkles): "KI für mich" (`CheckboxRow`; since 0.2.0 not in an app without the person's switch, K28), the state, where the text goes ("bleibt im eigenen Netz" or the
  *    host on the internet, never a host of the own network), the model; the reason when it does not work.
  * 2. "Eigener Zugang" (KeyRound): only in the way "Jedes Konto selbst", the person's own service (`ServiceFields`).
  * 3. "Was ging hinaus" (ScrollText): the last 14 days as a `Table`; a task the person started opens word for word,
@@ -79,7 +79,7 @@ export function AiAccountArea({ request, app, base = KI_ME_BASE, language, tasks
     <div className="flex flex-col gap-6" data-testid="ki-me">
       <Card id="ai-me" icon="Sparkles" title={texts.me.title} subtitle={fillKi(texts.me.text, { app })} testId="ki-card-me">
         <div className="flex flex-col gap-4">
-          <CheckboxRow label={texts.me.mine} hint={texts.me.mineHint} checked={state.mine} disabled={busy} onChange={(on) => void save({ mine: on }).catch(() => undefined)} testId="ki-me-mine" />
+          {state.switch !== false && <CheckboxRow label={texts.me.mine} hint={texts.me.mineHint} checked={state.mine} disabled={busy} onChange={(on) => void save({ mine: on }).catch(() => undefined)} testId="ki-me-mine" />}
           <Facts
             label={texts.me.title}
             items={[

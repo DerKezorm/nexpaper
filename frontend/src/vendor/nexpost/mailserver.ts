@@ -8,6 +8,7 @@ import { mailErrorKey } from './post'
 import de from './post.de.json'
 import en from './post.en.json'
 import fr from './post.fr.json'
+import it from './post.it.json'
 
 /** `GET <base>`: the mail server as the page shows it (never the password). */
 export type MailView = {
@@ -46,7 +47,7 @@ export type PostRequest = <T>(path: string, init?: { method?: 'GET' | 'PUT' | 'P
 
 export type PostTexts = (typeof de)['mail']
 
-export const POST_TEXTS: Record<'de' | 'en' | 'fr', PostTexts> = { de: de.mail, en: en.mail, fr: fr.mail }
+export const POST_TEXTS: Record<'de' | 'en' | 'fr' | 'it', PostTexts> = { de: de.mail, en: en.mail, fr: fr.mail, it: it.mail }
 
 /** Fills `{{name}}` in one of the module's sentences. */
 export function fillPost(text: string, values: Record<string, string | number>): string {

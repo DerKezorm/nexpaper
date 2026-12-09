@@ -2,10 +2,16 @@
  * Server › KI-Anbieter, the same in every app with AI (E10): three cards from the ui kit.
  *
  * 1. "KI-Dienst" (Sparkles): the operator's service for all (`ServiceFields`), "Verbindung prüfen"; shown while the
- *    way is "Einer für alle".
+ *    way is "Einer für alle". Since 0.2.0 (K43): a service set up while the main switch is off says so at its top,
+ *    with "KI einschalten"; (K41) the app's suggested model for the address fills an empty model.
  * 2. "Wer KI nutzen darf" (ShieldCheck): the main switch "KI auf diesem Server erlaubt" (K3), the way (K2), the hosts in
  *    the own network accounts may use for their own service (K4), the sentence where "KI erlaubt" per account lives.
  * 3. "Grenzen" (Gauge): per person and minute, per person and day, on the server per day, today's count.
+ *
+ * Since 0.2.0, where the app has purposes: "Modell je Aufgabe" (`AiPurposesCard`, K26) after "KI-Dienst"; in an app with
+ * one fixed way (K28) "Wer KI nutzen darf" holds only the main switch and the sentence that all accounts use the
+ * server's service. "Preise je Modell" (`AiPricesCard`, K27) is not part of this area: the app puts it where its costs
+ * are (nexnews: Server › Kosten und Budget).
  *
  * The app may put its own cards after them (`children`: nexpaper "Eigene Anweisungen", nexmail "Eingegangene Post").
  * Copied unchanged into frontend/src/vendor/nexki/ by bauplaene/ki/tools/sync.py; changed only there.
@@ -14,6 +20,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
 import { Badge, Button, Card, CheckboxRow, Field, Notice, Segment } from '../nexui'
 import { KI_SERVER_BASE, fillKi, refusalText, useKiTexts, type AiMode, type AiModel, type AiOperatorView, type AiRequest } from './ki'
+import { AiPurposesCard } from './AiPurposesCard'
 import { ServiceFields, type ServiceChange } from './ServiceFields'
 
 export type AiProviderAreaProps = {
@@ -21,12 +28,14 @@ export type AiProviderAreaProps = {
   app: string
   base?: string
   language?: string
+  /** Since 0.2.0: the app's sentence under "Modell je Aufgabe" (`AiPurposesCard`'s `text`). */
+  purposesText?: string
   children?: ReactNode
 }
 
-type Change = Partial<Omit<AiOperatorView, 'key_set' | 'complete' | 'used_today' | 'modes' | 'messages_url'>> & { key?: string }
+type Change = Partial<Omit<AiOperatorView, 'key_set' | 'complete' | 'used_today' | 'modes' | 'messages_url' | 'fixed_mode' | 'purposes' | 'prices'>> & { key?: string }
 
-export function AiProviderArea({ request, app, base = KI_SERVER_BASE, language, children }: AiProviderAreaProps) {
+export function AiProviderArea({ request, app, base = KI_SERVER_BASE, language, purposesText, children }: AiProviderAreaProps) {
   const { texts } = useKiTexts(language)
   const [view, setView] = useState<AiOperatorView | null>(null)
   const [problem, setProblem] = useState<string>()
@@ -90,8 +99,21 @@ export function AiProviderArea({ request, app, base = KI_SERVER_BASE, language, 
       )}
       {view.mode === 'shared' && (
         <Card id="ai-service" icon="Sparkles" title={texts.service.title} subtitle={fillKi(texts.service.text, { app })} testId="ki-card-service">
+          {view.complete && !view.enabled && (
+            <div className="mb-4 flex flex-col gap-2" data-testid="ki-operator-off">
+              <Notice tone="warn" testId="ki-operator-off-text">
+                {texts.service.off}
+              </Notice>
+              <div>
+                <Button kind="primary" icon="Check" busy={busy} onClick={() => void quietly({ enabled: true })} testId="ki-operator-turn-on">
+                  {texts.service.turnOn}
+                </Button>
+              </div>
+            </div>
+          )}
           <ServiceFields
             key={`${view.api}|${view.url}|${view.model}|${String(view.key_set)}`}
+            suggested={view.suggested}
             texts={texts}
             app={app}
             value={view}
@@ -114,7 +136,10 @@ export function AiProviderArea({ request, app, base = KI_SERVER_BASE, language, 
           )}
         </Card>
       )}
-      <Card id="ai-who" icon="ShieldCheck" title={texts.who.title} subtitle={texts.who.text} testId="ki-card-who">
+      {view.purposes && view.mode === 'shared' && (
+        <AiPurposesCard key={`${view.api}|${view.url}|${view.model}`} request={request} app={app} base={base} language={language} text={purposesText} />
+      )}
+      <Card id="ai-who" icon="ShieldCheck" title={texts.who.title} subtitle={view.fixed_mode ? texts.who.textFixed : texts.who.text} testId="ki-card-who">
         <div className="flex flex-col gap-4">
           <CheckboxRow
             label={texts.who.enabled}
@@ -138,7 +163,7 @@ export function AiProviderArea({ request, app, base = KI_SERVER_BASE, language, 
               testId="ki-operator-mode"
             />
           )}
-          {view.mode === 'own' && (
+          {view.mode === 'own' && !view.fixed_mode && (
             <Field
               label={texts.who.hosts}
               hints={[texts.who.hostsHint]}
@@ -153,7 +178,9 @@ export function AiProviderArea({ request, app, base = KI_SERVER_BASE, language, 
               }
             />
           )}
-          <p className="m-0 text-sm text-[var(--nexui-text-muted)]">{texts.who.perAccount}</p>
+          <p className="m-0 text-sm text-[var(--nexui-text-muted)]" data-testid="ki-operator-per-account">
+            {view.fixed_mode ? fillKi(texts.who.fixed, { app }) : texts.who.perAccount}
+          </p>
         </div>
       </Card>
       <Card id="ai-limits" icon="Gauge" title={texts.limits.title} subtitle={texts.limits.text} testId="ki-card-limits">

@@ -23,17 +23,17 @@
     "frontend/src/vendor/nexui/appLinks.ts": "sha256-sIi7m3qEIZVspYmBpzhFvuQy5U66dzXEDlm+8JJ4xbo=",
     "frontend/src/vendor/nexui/colors.ts": "sha256-2dkHdYkdBhXTrqDft2Qvmp7ljdLiRgVJ/aECUUA3EfY=",
     "frontend/src/vendor/nexui/icons.ts": "sha256-Pp+2gPW4lbFbX35apMrJ4iA+sKuQnqSgVIr3PmnxjP4=",
-    "frontend/src/vendor/nexui/index.ts": "sha256-nzT/DtZZeKeQsNi6qAzKxlc+IgD51E/P1QIyXbTD5AM=",
+    "frontend/src/vendor/nexui/index.ts": "sha256-4Z62Rm9ecriNPW9dCeRUHpvb5Hc1l8TMBhDNtC7pML0=",
     "frontend/src/vendor/nexui/nexBrand.ts": "sha256-g1kZkxm1ObzgpK+MQBVLRl+gFi2/n69wRR+IWmkAzUE=",
-    "frontend/src/vendor/nexui/nexui.symbols.test.tsx": "sha256-0GD8KK91eiroPi5+39BCeG9PUbCqmCynXPpS+b0VLVk=",
-    "frontend/src/vendor/nexui/nexui.test.tsx": "sha256-xZh2H4luZWArnmzklkvNEZtdN5AI3tB9FPTuypKPLiE=",
+    "frontend/src/vendor/nexui/nexui.symbols.test.tsx": "sha256-iktzPfMWlkH5JnFcoMw0xyU1Rojs591H8h30dT6luHk=",
+    "frontend/src/vendor/nexui/nexui.test.tsx": "sha256-fRb/iGl75kKaC8IRdrNTyf6lgINElbfgoJiJD77Ln18=",
     "frontend/src/vendor/nexui/searchKeys.ts": "sha256-oGs1VERARUjt3RyABTeAj7g6ryKjo4of3gTW45LYJbk=",
     "frontend/src/vendor/nexui/styles.ts": "sha256-8JqU6nYkFqI8KGmP77RpKR/eA0RbxATHHFRDAYPUKss=",
     "frontend/src/vendor/nexui/symbolCatalogue.ts": "sha256-k9V+pCgpruxrJOWJPRxe9euKpUuGOR9c37I8/otG1rY=",
-    "frontend/src/vendor/nexui/symbolWords.ts": "sha256-uScR/yMriHDGM8R51btr3UOXcTy1tAEcfQOu6lnLpfs=",
+    "frontend/src/vendor/nexui/symbolWords.ts": "sha256-jZeKb60n1xU7O1/KfaGN7MKY0ByiO1BS7pz9rOSrhx4=",
     "frontend/src/vendor/nexui/symbols.ts": "sha256-SazACk5l/Lq0gS5EED1a45ngupYQeVfh3br6ij6nGls=",
-    "frontend/src/vendor/nexui/texts.ts": "sha256-biQ7yoIwo/NKcWbPiXDbB6UW6c9KX04c/ptoplxjpOY=",
-    "frontend/src/vendor/nexui/when.ts": "sha256-b4oL+Jtc+T8e0l4FCw2sPAxnTx+c+20mvW+6bsnALvY="
+    "frontend/src/vendor/nexui/texts.ts": "sha256-+c/0akWusOndD3B2VmNrhdrPKjxHz2xpZ7Xy3MiJ0ec=",
+    "frontend/src/vendor/nexui/when.ts": "sha256-8ZWRQyqZvrAfi42QKxMMwbZy+Ob+YenFOmgZJs64wUM="
   },
   "module": "ui",
   "requires": {
@@ -43,5 +43,5 @@
     "tailwindcss": ">=4.1.0"
   },
   "vendor_path": "frontend/src/vendor/nexui",
-  "version": "1.7.0"
+  "version": "1.8.0"
 }

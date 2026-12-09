@@ -1,4 +1,4 @@
-// Vorlage nexteilen 0.1.3
+// Vorlage nexteilen 0.1.4
 // @vitest-environment jsdom
 /**
  * The dialog "Share" in the app (plan "Teilen – Modul"): every account of the server as a picture with its name, the
@@ -94,11 +94,11 @@ async function settle(): Promise<void> {
   }
 }
 
-async function open(hint?: string): Promise<void> {
+async function open(hint?: string, guestText?: string): Promise<void> {
   await act(async () => {
     root.render(
       <NexuiLanguage language="de">
-        <ShareDialog kind={KIND} id={7} name="Familie" hint={hint} request={request} base={BASE} accountsHref={ACCOUNTS} onClose={() => (closed += 1)} onLeave={() => (left += 1)} />
+        <ShareDialog kind={KIND} id={7} name="Familie" hint={hint} guestText={guestText} request={request} base={BASE} accountsHref={ACCOUNTS} onClose={() => (closed += 1)} onLeave={() => (left += 1)} />
       </NexuiLanguage>,
     )
   })
@@ -296,6 +296,15 @@ describe('nexteilen ShareDialog', () => {
     await open()
     expect(byTest('share-hint')).toBeNull()
     expect(byTest('share-row-options')).toBeNull()
+  })
+
+  it("puts the app's sentence under \"Link for guests\" where it gives one, else the module's (since 0.1.4)", async () => {
+    await open(undefined, 'Wer den Link hat, sieht alle Seiten.')
+    expect(byTest('share-guest-text')?.textContent?.trim()).toBe('Wer den Link hat, sieht alle Seiten.')
+    act(() => root.unmount())
+    root = createRoot(box)
+    await open()
+    expect(byTest('share-guest-text')?.textContent?.trim()).toBe('Wer den Link hat, kann „Familie“ ohne Konto lesen.')
   })
 
   it("sets the app's switches of one share in its row, keeping the level", async () => {

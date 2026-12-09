@@ -5,9 +5,9 @@
  * sentence takes in brackets). In the browser's time zone; an app with a clock and zone of its own per account passes
  * its own format to the parts as before (`when`). Something that is no date stays as it came.
  */
-import { NEXUI_TEXTS, languageOf, type NexuiLanguageCode } from './texts'
+import { NEXUI_TEXTS, kitLanguageOf, languageOf, type KitLanguageCode } from './texts'
 
-const LOCALES: Record<NexuiLanguageCode, string> = { de: 'de-DE', en: 'en-GB', fr: 'fr-FR' }
+const LOCALES: Record<KitLanguageCode, string> = { de: 'de-DE', en: 'en-GB', fr: 'fr-FR', it: 'it-IT' }
 
 function momentOf(value: string | Date): Date | null {
   const found = value instanceof Date ? value : new Date(value)
@@ -22,21 +22,21 @@ function sameDay(one: Date, other: Date): boolean {
 export function formatDay(value: string | Date, language: string): string {
   const found = momentOf(value)
   if (!found) return String(value)
-  return found.toLocaleDateString(LOCALES[languageOf(language)], { day: '2-digit', month: '2-digit', year: 'numeric' })
+  return found.toLocaleDateString(LOCALES[kitLanguageOf(language)], { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
 /** "14:05" in every language (24 hours). */
 export function formatTime(value: string | Date, language: string): string {
   const found = momentOf(value)
   if (!found) return String(value)
-  return found.toLocaleTimeString(LOCALES[languageOf(language)], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+  return found.toLocaleTimeString(LOCALES[kitLanguageOf(language)], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 }
 
 /** "heute, 14:05", "gestern, 14:05", else "24.02.2027, 14:05"; `now` for tests. */
 export function formatMoment(value: string | Date, language: string, now: Date = new Date()): string {
   const found = momentOf(value)
   if (!found) return String(value)
-  const code = languageOf(language)
+  const code = kitLanguageOf(language)
   const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
   const day = sameDay(found, now) ? NEXUI_TEXTS[code].today : sameDay(found, yesterday) ? NEXUI_TEXTS[code].yesterday : formatDay(found, code)
   return `${day}, ${formatTime(found, code)}`

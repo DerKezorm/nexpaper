@@ -16,7 +16,7 @@ from contextlib import contextmanager
 from types import ModuleType
 from typing import Any
 
-from nexki_service import ReferenceService
+from nexki_service import MODELS, ReferenceService
 
 #: The public address the tests give names on the internet (never connected to: the transport answers).
 PUBLIC = "93.184.215.14"
@@ -240,6 +240,28 @@ def fast_clock(adapter: Any, factor: float = 100.0) -> Iterator[None]:
         yield
     finally:
         found.ticks = before
+
+
+def price_the_reference(adapter: Any) -> None:
+    """Since 0.2.0 (K27): where the app keeps prices, the models of the reference service get the price 0 (the
+    operator's own), so that an app that sends nothing without a price runs every case."""
+    if adapter.config().prices is None:
+        return
+    done = operator_puts_prices(adapter, {model: {"input": 0, "output": 0} for model in MODELS})
+    assert done.status_code == 200, done.text
+
+
+def operator_puts_prices(adapter: Any, prices: dict[str, Any]) -> Any:
+    return adapter.client("operator").put(f"{adapter.server_prefix}/prices", json={"prices": prices})
+
+
+def operator_puts_purposes(adapter: Any, models: dict[str, Any]) -> Any:
+    return adapter.client("operator").put(f"{adapter.server_prefix}/purposes", json={"models": models})
+
+
+def has_own(adapter: Any) -> bool:
+    """Since 0.2.0 (K28): whether the app offers own accesses at all (a fixed way does not)."""
+    return "own" in adapter.config().modes
 
 
 def last_body(service: ReferenceService, path_end: str = "/chat/completions") -> dict[str, Any]:

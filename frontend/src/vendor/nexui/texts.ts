@@ -1,5 +1,5 @@
 /**
- * Since 1.1.0: the kit's own words, in German, English and French. Everything else (titles, labels, the app's sentences)
+ * Since 1.1.0: the kit's own words, in German, English and French (since 1.8.0 Italian too). Everything else (titles, labels, the app's sentences)
  * comes from the caller. Which language: the one a `NexuiLanguage` above says, else the page's (`<html lang>`), else
  * English. A caller may still hand over its own words for a part (`texts` on `AboutPage` and `NotifyWays`).
  *
@@ -12,9 +12,16 @@
  */
 import { createContext, createElement, useContext, type ReactNode } from 'react'
 
-import { SYMBOL_WORDS_DE, SYMBOL_WORDS_EN, SYMBOL_WORDS_FR } from './symbolWords'
+import { SYMBOL_WORDS_DE, SYMBOL_WORDS_EN, SYMBOL_WORDS_FR, SYMBOL_WORDS_IT } from './symbolWords'
 
 export type NexuiLanguageCode = 'de' | 'en' | 'fr'
+
+/**
+ * Since 1.8.0: the kit's words in Italian too (nexpaper). `NexuiLanguageCode`, `languageOf` and `useNexuiLanguage` stay
+ * with the three languages of before, Italian as English, so a module whose tables have no Italian builds and shows
+ * English as before; a module with Italian words takes `KitLanguageCode`, `kitLanguageOf` and `useKitLanguage`.
+ */
+export type KitLanguageCode = NexuiLanguageCode | 'it'
 
 const DE = {
   copy: 'Kopieren',
@@ -387,33 +394,169 @@ const FR: NexuiTexts = {
   },
 }
 
-export const NEXUI_TEXTS: Record<NexuiLanguageCode, NexuiTexts> = { de: DE, en: EN, fr: FR }
-
-const Chosen = createContext<NexuiLanguageCode | null>(null)
-
-/** Sets the kit's language for everything below it ("de", "en", "fr"; any other: English). */
-export function NexuiLanguage({ language, children }: { language: string; children: ReactNode }) {
-  return createElement(Chosen.Provider, { value: languageOf(language) }, children)
+const IT: NexuiTexts = {
+  copy: 'Copia',
+  copied: 'Copiato',
+  remove: 'Rimuovi',
+  removeName: 'Rimuovi {name}',
+  settings: 'Impostazioni',
+  groupAccount: 'Il mio account',
+  groupServer: 'Server',
+  aboutApp: 'Informazioni su {app}',
+  nexWordmark: 'app nex',
+  backToList: 'Impostazioni',
+  themeLabel: 'Chiaro o scuro',
+  themeLight: 'Chiaro',
+  themeDark: 'Scuro',
+  themeSystem: 'Come nel sistema',
+  themeHint: 'Vale su tutti i tuoi dispositivi. “Come nel sistema” segue il dispositivo.',
+  appearance: 'Aspetto',
+  aboutVersion: 'Versione',
+  aboutNewer: 'È uscita la versione {version}',
+  aboutWhatsNew: 'Novità',
+  aboutWhatsNewButton: 'Novità di {app} {version}',
+  aboutLicence: 'Licenza',
+  aboutSource: 'Codice sorgente',
+  aboutReleases: 'Versioni pubblicate',
+  aboutReleasesLink: 'Tutte le versioni e cosa è cambiato',
+  aboutProject: 'Pagina del progetto',
+  aboutReport: 'Hai trovato un problema?',
+  aboutReportLink: 'Segnalalo su GitHub',
+  updatesTitle: 'Aggiornamenti',
+  updatesText: 'Se è uscita una versione più recente di {app}.',
+  updatesDaily: 'Controlla una volta al giorno',
+  updatesDailyHint: 'Chiede a GitHub la versione più recente. Disattivato: solo quando premi il pulsante.',
+  updatesNow: 'Controlla ora',
+  updatesNotYet: 'Non ancora controllato.',
+  updatesOff: 'Il controllo giornaliero è disattivato.',
+  updatesCurrent: 'Questa è la versione più recente.',
+  updatesNone: 'Nessuna versione pubblicata trovata.',
+  updatesToRelease: 'Le novità',
+  updatesCheckedAt: 'ultimo controllo {when}',
+  updatesWhatGoesOut:
+    'Esce solo la domanda: una richiesta ad api.github.com per la versione più recente di {app}, senza nomi, contenuti o impostazioni. È l\'unica chiamata che {app} fa di sua iniziativa.',
+  builtWith: 'Realizzato con',
+  whatsNewWhere: 'Dove:',
+  whatsNewDone: 'Ho capito',
+  whatsNewBanner: 'È disponibile {app} {version}.',
+  whatsNewShow: 'Cosa c\'è di nuovo?',
+  whatsNewPutAway: 'Nascondi',
+  whatsNewSince: 'Novità di {app} dalla tua ultima visita',
+  whatsNewAll: 'Novità di {app}',
+  whatsNewVersion: 'Versione {version}',
+  whatsNewEarlier: 'Versioni precedenti',
+  whatsNewOperator: 'Per gli operatori',
+  close: 'Chiudi',
+  // Since 1.5.0 (nexmail issue #26): the X of the search field, and its shortcut (`{key}` Ctrl or ⌘).
+  searchClear: 'Cancella la ricerca',
+  searchCtrl: 'Ctrl',
+  searchShortcut: '{key} {letter}',
+  symbolLabel: 'Simbolo',
+  symbolSearch: 'Cerca un simbolo, ad esempio spesa o cane',
+  symbolNone: 'Nessun simbolo trovato.',
+  symbolWithout: 'Senza simbolo',
+  colorLabel: 'Colore',
+  colorNone: 'Senza colore',
+  colorOwn: 'Colore personalizzato {hex}',
+  colorPick: 'Scegli un colore',
+  colorCustom: 'Colore personalizzato',
+  colorHex: 'Colore nel formato #rrggbb',
+  colorHexWrong: 'Inserisci il colore nel formato #rrggbb: # e sei caratteri tra 0–9 e a–f.',
+  symbolColorTitle: 'Simbolo e colore',
+  cancel: 'Annulla',
+  save: 'Salva',
+  symbols: SYMBOL_WORDS_IT,
+  // Since 1.1.2 (E65): a moment of today or yesterday (`formatMoment`).
+  today: 'oggi',
+  yesterday: 'ieri',
+  notifyTitle: 'Tramite quale canale',
+  notifyMail: 'E-mail',
+  notifyConfirmed: 'confermato',
+  notifyUnconfirmed: 'non confermato',
+  notifyChangeInProfile: 'Modifica nel profilo',
+  notifyThisBrowser: 'Questo browser',
+  notifyOn: 'Attivo',
+  notifyOff: 'Disattivato',
+  notifyTurnOn: 'Attiva le notifiche',
+  notifyTurnOff: 'Disattiva',
+  notifyProbe: 'Invia una notifica di prova',
+  notifyBrowsers: 'Browser con notifiche',
+  notifyNoBrowsers: 'Ancora nessun browser.',
+  notifyCurrent: 'Questo browser',
+  notifyDevices: 'iPhone e iPad',
+  notifyDevicesHint: 'Le notifiche su iPhone e iPad arrivano tramite l\'app, che si collega in “Connessioni”.',
+  notifyToConnections: 'Vai alle connessioni',
+  // Since 1.1.3 (U-3): the parts of Server › General an app has, for its line (`areaText` with `parts`). Since 1.2.1
+  // `interfaces` and `nexApps` stand under Server › Verbindungen; they stay here only so an app not yet moved still builds.
+  generalParts: {
+    limits: 'limiti',
+    features: 'funzionalità disponibili per tutti gli account',
+    interfaces: 'interfacce',
+    nexApps: 'altre app nex',
+    webPush: 'Web Push',
+    languages: 'lingue aggiunte',
+  },
+  and: ' e ',
+  areas: {
+    'profile': { title: 'Profilo', text: 'Immagine, nome, indirizzo e-mail, lingua e ruolo del tuo account.' },
+    'security': { title: 'Sicurezza', text: 'Password, secondo fattore, passkey, provider di accesso e dove hai effettuato l\'accesso.' },
+    'appearance': { title: 'Aspetto', text: 'Chiaro o scuro e l\'aspetto di {app} per te.' },
+    'notifications': { title: 'Notifiche', text: 'Cosa ti raggiunge e tramite quale canale.' },
+    'connections': { title: 'Connessioni', text: 'Dispositivi, altre app, chiavi API e strumenti di IA che lavorano con {thingsDative} del tuo account.' },
+    'general': { title: 'Generale', text: 'Limiti, funzionalità disponibili per tutti gli account e lingue aggiunte.' },
+    'server-connections': { title: 'Connessioni', text: 'Come altre app nex, programmi e strumenti di IA si collegano a {app}.' },
+    'sign-in': { title: 'Accesso', text: 'Come accedono tutti: password, indirizzo pubblico, secondo fattore e provider.' },
+    'mail': { title: 'E-mail', text: 'Il server di posta tramite cui {app} invia inviti, link e notifiche.' },
+    'storage': { title: 'Archiviazione e backup', text: 'Lo spazio occupato e i backup del server.' },
+    'accounts': { title: 'Account', text: 'Chi usa {app}, con il ruolo, gli inviti in sospeso e le chiavi API di tutti gli account.' },
+    'log': { title: 'Log', text: 'Cosa registra il server, per indagare sugli errori.' },
+    'about': { title: 'Informazioni su {app}', text: 'Versione, licenza, provenienza e se è uscita una versione più recente.' },
+    'ai-provider': { title: 'Provider IA', text: '' },
+  },
 }
 
-/** "de-CH" -> "de"; a language the kit has no words for -> "en". */
+export const NEXUI_TEXTS: Record<KitLanguageCode, NexuiTexts> = { de: DE, en: EN, fr: FR, it: IT }
+
+const Chosen = createContext<KitLanguageCode | null>(null)
+
+/** Sets the kit's language for everything below it ("de", "en", "fr", since 1.8.0 "it"; any other: English). */
+export function NexuiLanguage({ language, children }: { language: string; children: ReactNode }) {
+  return createElement(Chosen.Provider, { value: kitLanguageOf(language) }, children)
+}
+
+/** "de-CH" -> "de"; a language the kit has no words for -> "en". Italian is English here: `languageOf` keeps the three
+ * languages of before 1.8.0, so a module whose tables know only those still finds its words (see `kitLanguageOf`). */
 export function languageOf(language: string | null | undefined): NexuiLanguageCode {
   const base = (language ?? '').toLowerCase().split(/[-_]/)[0]
   return base === 'de' || base === 'fr' ? base : 'en'
 }
 
-/** The kit's language that counts here: the one `NexuiLanguage` sets, else the page's (since 1.4.0; before, modules
- * found it by comparing `useNexuiTexts()` with the tables, which the operator's own words would break). */
-export function useNexuiLanguage(): NexuiLanguageCode {
+/** Since 1.8.0: as `languageOf`, with Italian. For the kit itself and for a module that has Italian words. */
+export function kitLanguageOf(language: string | null | undefined): KitLanguageCode {
+  const base = (language ?? '').toLowerCase().split(/[-_]/)[0]
+  return base === 'de' || base === 'fr' || base === 'it' ? base : 'en'
+}
+
+/** Since 1.8.0: the language that counts here (`NexuiLanguage`, else the page's), Italian included. */
+export function useKitLanguage(): KitLanguageCode {
   const chosen = useContext(Chosen)
   const page = typeof document === 'undefined' ? null : document.documentElement.lang
-  return chosen ?? languageOf(page)
+  return chosen ?? kitLanguageOf(page)
+}
+
+/** The kit's language that counts here: the one `NexuiLanguage` sets, else the page's (since 1.4.0; before, modules
+ * found it by comparing `useNexuiTexts()` with the tables, which the operator's own words would break). One of the
+ * three languages of before 1.8.0, Italian as English, for a module without Italian; one with it takes
+ * `useKitLanguage`. */
+export function useNexuiLanguage(): NexuiLanguageCode {
+  const language = useKitLanguage()
+  return language === 'it' ? 'en' : language
 }
 
 /** The kit's words in the language that counts here (since 1.4.0 with the operator's own words over them, see
  * `ownTexts`). */
 export function useNexuiTexts(): NexuiTexts {
-  return ownTexts('ui', NEXUI_TEXTS[useNexuiLanguage()])
+  return ownTexts('ui', NEXUI_TEXTS[useKitLanguage()])
 }
 
 /* --- The operator's own words for the modules (since 1.4.0, with sprachen 1.1.0) ------------------------------- *
