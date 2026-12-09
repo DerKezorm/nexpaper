@@ -10,16 +10,16 @@
     },
     "admin": {
       "signInTitle": "Accesso",
-      "password": "Accedi con una password",
+      "password": "Accesso con password",
       "passwordHint": "Disattivato: solo i provider consentono l'accesso alle persone. Tu, come operatore, puoi usare sempre la password.",
       "address": "Indirizzo pubblico",
-      "addressHint": "L'indirizzo usato dalle persone per raggiungere {{app}}. Gli inviti, i provider e i collegamenti nelle e-mail lo utilizzano.",
+      "addressHint": "L'indirizzo usato dalle persone per raggiungere {{app}}. Lo utilizzano gli inviti, i provider e i link nelle e-mail.",
       "addressChangeConfirm": "authentik conosce ancora l'indirizzo di reindirizzamento {{address}}. Dopo il salvataggio, l'accesso tramite authentik funzionerà di nuovo solo dopo aver premuto nuovamente il pulsante nella sezione “authentik in un passaggio”.",
-      "addressChangeHand_one": "Per {{count}} provider configurato manualmente, modifica autonomamente l'indirizzo di reindirizzamento.",
-      "addressChangeHand_other": "Per {{count}} provider configurati manualmente, modifica autonomamente l'indirizzo di reindirizzamento.",
+      "addressChangeHand_one": "Per {{count}} provider configurato manualmente, modifica tu stesso l'indirizzo di reindirizzamento presso il provider.",
+      "addressChangeHand_other": "Per {{count}} provider configurati manualmente, modifica tu stesso l'indirizzo di reindirizzamento presso i provider.",
       "providersTitle": "Provider di accesso",
-      "providersText": "Qualsiasi provider che supporta OpenID Connect: authentik, Microsoft Entra ID, Keycloak, Authelia, Pocket ID. Ciascuno mostra un pulsante nella pagina di accesso.",
-      "empty": "Nessun provider ancora. Configura authentik di seguito in un passaggio oppure aggiungi un provider manualmente.",
+      "providersText": "Qualsiasi provider che supporta OpenID Connect: authentik, Microsoft Entra ID, Keycloak, Authelia, Pocket ID. Ciascuno ha un proprio pulsante nella pagina di accesso.",
+      "empty": "Ancora nessun provider. Configura authentik qui sotto in un passaggio oppure aggiungi un provider manualmente.",
       "add": "Aggiungi un provider",
       "edit": "Modifica",
       "remove": "Rimuovi",
@@ -42,7 +42,7 @@
       "autoCreateHint": "Disattivato: solo le persone invitate e gli account collegati possono accedere tramite questo provider. Attivato: chi ha un account presso quel provider ne riceverà uno qui come membro.",
       "trustsSecondFactor": "Il provider verifica autonomamente il secondo fattore",
       "trustsSecondFactorHint": "Disattivato: chi dispone di un secondo fattore qui riceverà una richiesta del codice dopo aver effettuato l'accesso tramite il provider.",
-      "scopes": "Scopes",
+      "scopes": "Scope",
       "issuerChangeConfirm_one": "Un altro issuer è un altro provider. {{count}} account dovrà essere collegato di nuovo in seguito.",
       "issuerChangeConfirm_other": "Un altro issuer è un altro provider. {{count}} account dovranno essere collegati di nuovo in seguito.",
       "order": "Sposta {{name}}: trascinalo oppure usa i tasti freccia",
@@ -59,13 +59,13 @@
       "run": "Configura",
       "blueprint": "Scarica invece il blueprint",
       "asking": "Un momento, stiamo contattando authentik. L'operazione può richiedere fino a 20 secondi.",
-      "noAddress": "Nessun indirizzo pubblico ancora. Al momento raggiungi {{app}} a questo indirizzo e authentik ti reindirizza qui dopo l'accesso:",
+      "noAddress": "Ancora nessun indirizzo pubblico. Al momento raggiungi {{app}} a questo indirizzo e authentik ti riporta qui dopo l'accesso:",
       "adopt": "Usalo e configura",
       "adoptOnly": "Usalo soltanto",
       "proxyWarning": "Il server riceve questa richiesta come {{address}}. Se {{app}} è in esecuzione dietro un proxy, il proxy deve trasmettere lo schema (X-Forwarded-Proto) e {{app}} deve considerarlo attendibile (impostazione dei proxy attendibili, consulta la documentazione).",
       "stale": "authentik conosce ancora il vecchio indirizzo di reindirizzamento {{address}}. L'accesso tramite authentik non funziona fino a quando non premi di nuovo il pulsante con un token.",
       "step": {
-        "reached": "Connessione a authentik",
+        "reached": "Connessione ad authentik",
         "signingKey": "Chiave di firma",
         "mapping": "Mapping per nome e indirizzo",
         "provider": "Provider",
@@ -103,8 +103,8 @@
       "oidc_provider_error": "Il provider ha interrotto l'accesso.",
       "oidc_token_refused": "Il provider non ha accettato il codice.",
       "oidc_token_invalid": "La risposta del provider non era valida.",
-      "oidc_no_signing_key": "Il provider firma senza una chiave. Seleziona una chiave di firma per il provider.",
-      "oidc_no_account": "Non esiste un account associato a te qui. Chiedi un invito oppure accedi con la password e collega il tuo account nelle impostazioni dell'account.",
+      "oidc_no_signing_key": "Il provider firma senza chiave. Seleziona lì una chiave di firma per il provider.",
+      "oidc_no_account": "Qui non esiste un account per te. Chiedi un invito oppure accedi con la password e collega il tuo account nelle impostazioni dell'account.",
       "oidc_subject_taken": "Questa identità è già collegata a un altro account.",
       "oidc_only_account": "Questo account accede solo tramite questo provider. L'ultimo collegamento viene mantenuto.",
       "oidc_link_mismatch": "Questo collegamento appartiene a un altro account.",
@@ -119,7 +119,7 @@
       "issuer_invalid": "L'issuer deve iniziare con http:// o https://.",
       "client_id_required": "Inserisci il Client ID.",
       "client_secret_invalid": "Il client secret è troppo lungo.",
-      "scopes_invalid": "Gli scopes devono contenere openid.",
+      "scopes_invalid": "Gli scope devono contenere openid.",
       "provider_unknown": "Questo provider non esiste più."
     },
     "noInvitations": {
@@ -128,7 +128,7 @@
         "autoCreateHint": "Disattivato: solo gli account collegati possono accedere tramite questo provider. Attivato: chi ha un account presso quel provider ne riceverà uno qui come membro."
       },
       "error": {
-        "oidc_no_account": "Non esiste un account associato a te qui. Chiedi all'operatore di crearne uno oppure accedi con la password e collega il tuo account nelle impostazioni dell'account."
+        "oidc_no_account": "Qui non esiste un account per te. Chiedi all'operatore di crearne uno oppure accedi con la password e collega il tuo account nelle impostazioni dell'account."
       }
     },
     "single": {
