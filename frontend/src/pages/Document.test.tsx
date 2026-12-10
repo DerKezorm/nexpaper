@@ -10,6 +10,7 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import type { Me } from '../api/client'
 import { changeLanguage } from '../i18n'
 import { forgetPictures } from '../lib/pictures'
+import { INBOX_CHANGED } from '../lib/say'
 import { Page, Server, plain } from '../test/harness'
 import { idle, until } from '../test/wait'
 import { slots } from '../slots'
@@ -176,10 +177,34 @@ describe('a document for somebody who may change it', () => {
     expect(server.changes()).toEqual([])
   })
 
-  it('moves it to another vault', async () => {
-    await show()
-    await page.choose(page.select('Tresor'), '7')
-    expect(server.called('POST', '/api/v1/documents/7/move')!.body).toEqual({ vault_id: 7 })
+  it('moves it to another vault, and tells the sidebar to count its vaults anew (issue #16)', async () => {
+    const told = vi.fn()
+    window.addEventListener(INBOX_CHANGED, told)
+    try {
+      await show()
+      await page.choose(page.select('Tresor'), '7')
+      expect(server.called('POST', '/api/v1/documents/7/move')!.body).toEqual({ vault_id: 7 })
+      expect(told).toHaveBeenCalledTimes(1)
+    } finally {
+      window.removeEventListener(INBOX_CHANGED, told)
+    }
+  })
+
+  it('tells the sidebar after a move from the menu too', async () => {
+    const told = vi.fn()
+    window.addEventListener(INBOX_CHANGED, told)
+    try {
+      await show()
+      await page.click(page.button('Mehr'))
+      await page.click([...page.box.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find((b) => plain(b.textContent)?.includes('Verschieben')))
+      expect(told).not.toHaveBeenCalled()
+      await page.inDialog('Verschieben')
+      await until(() => !!server.called('POST', '/api/v1/documents/7/move'))
+      await idle()
+      expect(told).toHaveBeenCalledTimes(1)
+    } finally {
+      window.removeEventListener(INBOX_CHANGED, told)
+    }
   })
 
   it('offers the searchable PDF and the original, and puts it in the trash from the menu', async () => {

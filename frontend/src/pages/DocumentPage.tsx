@@ -583,12 +583,14 @@ function Doc({ document: d, setDocument, reload, slots, pane }: { document: Docu
           onMoved={(moved, name) => {
             setMoving(false)
             setDocument(moved)
+            inboxChanged()
             say(t('docs.document.moved', { vault: iso(name) }))
           }}
         />
       )}
       {merging && MergeDialog && <MergeDialog document={d} onClose={() => setMerging(false)} onDone={() => {
         setMerging(false)
+        inboxChanged()
         void reload()
       }} />}
       {newVersion && NewVersion && <NewVersion document={d} onClose={() => setNewVersion(false)} onDone={() => {
@@ -659,6 +661,8 @@ function Details({ document: d, canEdit, vaults, path, change, problem, onShare,
     onProblem(null)
     try {
       onMoved(await documentApi.move(d.id, target))
+      // The vaults in the sidebar count anew (issue #16).
+      inboxChanged()
     } catch (error) {
       onProblem(error instanceof ApiError ? { code: error.code, values: error.values } : { code: 'internal_error' })
     }
