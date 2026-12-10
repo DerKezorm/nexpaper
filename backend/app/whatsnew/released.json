@@ -106,5 +106,11 @@
     "de": "sha256-dsBunrW5o6TsgssZKkL3XpqBAlNx0nmrDUwZLISoErU=",
     "en": "sha256-xmZzpGx8NMgPQIeCt7l4ySJ7WWpb7ozhu63PsYcTUPg=",
     "fr": "sha256-g8C0Ahf3fdrDfD5SnrbWvX7+Kmc4LJ/R7DZpQhb/i5w="
+  },
+  "1.17.0": {
+    "de": "sha256-PC0b6UaD5bwEFIv3SADFJPIGXrbi4egoa/xL+5cszss=",
+    "en": "sha256-jkEVM9r2szoNBmCfKcvtnmwTgtOG8jVtrDFqZiUSQqA=",
+    "fr": "sha256-gjj2Nh+SRRabyAAIpJ0wlwXKbs50KhlZOdlHdxjXOGs=",
+    "it": "sha256-PPZcePZV2FxkPGRsO4HBBkVVshpJ7AKmPjFBqGtg79M="
   }
 }
