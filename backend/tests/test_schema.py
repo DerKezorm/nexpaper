@@ -48,6 +48,8 @@ KONTEN_TABLES = {
     # ``_additions_ki``, ``_additions_verbinden``).
     "mcp_keys", "mcp_clients", "mcp_codes", "mcp_spent", "mcp_tool_rights", "mcp_requests", "ai_own_access",
     "ai_events", "vb_connections", "vb_pending", "vb_codes", "vb_spent", "vb_waiting", "nextasks_lists_used",
+    # The tickets of the app's widgets (geraete 0.2.0, ``db._additions_widgets``).
+    "widget_push",
 }
 
 

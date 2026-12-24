@@ -13,6 +13,8 @@ App (``app_router``, prefix ``/api/app/1``; without a key only ``hello`` and the
 ``DELETE device``             this device disconnects itself
 ``PUT    push``               ``{ticket, key, understands}`` (nexmail also ``schluessel``); ``DELETE push``
 ``GET    push/kinds``         the kinds of this device; ``PUT push/kinds`` ``{<kind>: bool}``
+``PUT    widgets/push``       ``{ticket}``: the relay's ticket of this device's widgets; ``DELETE widgets/push`` (since
+                             0.2.0, when the app gives ``widgets=``)
 
 Browser (``browser_router``, prefix ``/api``; sessions only, a device's key hears ``403 browser_only``):
 ``/app-pairing``, ``/app-pairing/{id}``, ``/app-connect``, ``/app-devices``, ``/app-devices/{id}``,
@@ -38,6 +40,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from . import devices, forms, notices, pairing, push, qr, tokens
+from . import widgets as widget_pushes
 from .config import CLIENT_HEADER, FORM_NEX, LANGUAGES, AppConfig
 from .devices import Caller
 from .errors import DeviceRefused
@@ -73,6 +76,11 @@ class NexgeraetePushIn(BaseModel):
     #: nexmail's name of ``key``.
     schluessel: str | None = Field(default=None, max_length=10_000)
     understands: list[str] | None = Field(default=None, max_length=100)
+
+
+class NexgeraeteWidgetsIn(BaseModel):
+    #: Longer than any ticket of the relay, so that the module says itself what is wrong with it.
+    ticket: str = Field(default="", max_length=10_000)
 
 
 class NexgeraeteNameIn(BaseModel):
@@ -222,6 +230,7 @@ def app_router(
     tags: list[str] | None = None,
     skip: Collection[str] = (),
     hello: Callable[[], NexgeraeteHello] | None = None,
+    widgets: widget_pushes.WidgetPushes | None = None,
 ) -> APIRouter:
     """The app's routes. ``store``: the dependency giving the app's ``Store`` for this request. ``brake``: the sign-in
     brake of ``konten`` (pot ``app-pairing:<sender>``); ``sender(request)`` the sender's address behind the app's
@@ -230,7 +239,9 @@ def app_router(
     app answers itself on the same path, from ``SKIPPABLE`` (``put_push``, ``delete_push``); the app's route then calls
     ``push.register`` / ``push.unregister``. ``hello()`` (since 0.1.6, I30): what the app answers at ``GET hello``
     besides the module's fields; without it the app has no ``hello`` from the module (nexnotes keeps its own until it
-    moves over)."""
+    moves over). ``widgets`` (since 0.2.0): the app's ``WidgetPushes``; with it a device may bring the ticket of its
+    widgets, and ``store`` gives the methods of ``WidgetStore`` too. The app names ``widgets.features()`` among its
+    ``features``."""
     skipped = frozenset(skip)
     if skipped - set(SKIPPABLE):
         raise ValueError(f"skip names routes the module does not have: {sorted(skipped - set(SKIPPABLE))}")
@@ -407,6 +418,23 @@ def app_router(
         routes.delete(
             "/push", response_model=None, summary="No more notifications for this device; it stays connected"
         )(push_off)
+
+    if widgets is not None:
+
+        @routes.put("/widgets/push", response_model=None, summary="The relay's ticket for the widgets of this device")
+        def widgets_on(request: Request, found: Found, data: Data, body: NexgeraeteWidgetsIn) -> Any:
+            form = forms.form_of(config, request.headers)
+            try:
+                widget_pushes.register(data, found, body.ticket)
+            except DeviceRefused as refused:
+                data.rollback()
+                return _refuse(form, refused)
+            return _respond(forms.done(form))
+
+        @routes.delete("/widgets/push", response_model=None, summary="No widget on this device any more")
+        def widgets_off(request: Request, found: Found, data: Data) -> Any:
+            widget_pushes.unregister(data, found)
+            return _respond(forms.done(forms.form_of(config, request.headers)))
 
     @routes.get("/push/kinds", response_model=None, summary="The kinds of notification of this device")
     def push_kinds(request: Request, found: Found) -> Any:

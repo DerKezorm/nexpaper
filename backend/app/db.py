@@ -28,6 +28,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
+from fastapi import Request
 from sqlalchemy import Connection, Engine, create_engine, event, text
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import NullPool
@@ -844,9 +845,24 @@ def _additions_geraete(connection: Connection) -> None:
     connection.exec_driver_sql("CREATE INDEX IF NOT EXISTS ix_pairings_uid ON pairings (uid)")
 
 
+def _additions_widgets(connection: Connection) -> None:
+    """The widgets of the iPhone app (geraete 0.2.0, ``services/widget_push.py``): the ticket of a device's widgets. New
+    and empty; 1.17.2 reads none of it. Written out as the table stood when it came, like a step."""
+    for statement in (
+        (
+            "CREATE TABLE IF NOT EXISTS widget_push ( device_id INTEGER NOT NULL, account_id INTEGER NOT NULL, "
+            "ticket VARCHAR(2000) NOT NULL, shown VARCHAR(64) DEFAULT '' NOT NULL, PRIMARY KEY (device_id), "
+            "FOREIGN KEY(device_id) REFERENCES devices (id) ON DELETE CASCADE, "
+            "FOREIGN KEY(account_id) REFERENCES users (id) ON DELETE CASCADE )"
+        ),
+        "CREATE INDEX IF NOT EXISTS ix_widget_push_account_id ON widget_push (account_id)",
+    ):
+        connection.exec_driver_sql(statement)
+
+
 #: Made at every start when missing, without a new version (see the top of this file). Each is idempotent.
 ADDITIONS: list[Callable[[Connection], None]] = [_additions_signin, _additions_konten, _additions_mcp, _additions_ki,
-                                                 _additions_verbinden, _additions_geraete]
+                                                 _additions_verbinden, _additions_geraete, _additions_widgets]
 
 #: The schema the additions are made on: the one of 1.0.1. From there on they run before every step too, so that a
 #: step of a later version finds their tables on a database 1.0.1 made (it would stop with "no such table" else).
@@ -901,8 +917,14 @@ def _search_key(value: Any) -> str | None:
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
-def get_db() -> Iterator[Session]:
+#: In ``Session.info``: the state of the request a session serves. ``require_account`` notes the paired device there
+#: (``deps._device_account``), before or after the session is opened; ``services/changes.py`` reads it at the commit.
+REQUEST = "nexpaper_request"
+
+
+def get_db(request: Request) -> Iterator[Session]:
     with SessionLocal() as session:
+        session.info[REQUEST] = request.state
         yield session
 
 

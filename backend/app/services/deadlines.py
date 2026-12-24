@@ -410,6 +410,7 @@ def snooze(db: Session, uid: int, document_id: int, kind: str, days: int, today:
     until = today + timedelta(days=days)
     db.execute(sqlite_insert(DeadlineSnooze).values(date_id=row.id, user_id=uid, until=until, created_at=clock.now())
                .on_conflict_do_update(index_elements=["date_id", "user_id"], set_={"until": until}))
+    changes.will_change(db)
     db.commit()
     return until
 
@@ -419,6 +420,7 @@ def unsnooze(db: Session, uid: int, document_id: int, kind: str) -> None:
     changes.write_lock(db)
     _document, row = _date_row(db, uid, document_id, kind)
     db.execute(delete(DeadlineSnooze).where(DeadlineSnooze.date_id == row.id, DeadlineSnooze.user_id == uid))
+    changes.will_change(db)
     db.commit()
 
 

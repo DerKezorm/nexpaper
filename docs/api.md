@@ -168,6 +168,11 @@ answers `404 not_found`, exactly like one that does not exist; one they see but 
   with `share_owner` for the owner of a personal vault, `share_last_manager` for the last manager of a shared vault while
   others are in it, `share_alone` for the only person in a shared vault). A vault has no guest link
   (`share_guest_not_offered`). The member routes above stay as they are, for a browser only.
+- **Widgets of the iPhone and iPad app** follow by WidgetKit's own push (iOS 26). While the server has a push relay, `GET
+  /api/app/1/hello` names `widget_push` in `features`, and a device leaves the ticket of its widgets with its key: `PUT
+  /api/app/1/widgets/push` with `{"ticket": …}` (`204`). When the open deadlines or the inbox of the account changed, the
+  relay is told "changed" for that ticket and nothing more; the widget then asks `GET /deadlines` and `GET /inbox` itself.
+  Changes close together, and many documents coming in at once, are told together.
 - **Documents** (`/documents`): list (by id, `after`, `limit`; filters `vault_id`, `status`, `via_share=true|false`,
   `sender=<name>`, `tag=<name>`), read, change fields (`PATCH`: title, sender by name, `kind_id`, `date`, `amount` in cents,
   `tags`, `dates`, `status` inbox or filed), move to another vault (`edit` in both; sender and tags follow as the target

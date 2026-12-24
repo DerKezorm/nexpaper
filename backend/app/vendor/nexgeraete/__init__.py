@@ -12,6 +12,7 @@ unchanged (its prefix, its hash, its push ticket):
 - ``pairing``: QR code, code to type, sign-in in the browser, another own device;
 - ``devices``: knowing a device by its key (``authenticate``), the list, renaming, disconnecting, the daily sweep;
 - ``push``: signing up for notifications, kinds per device, sealing and sending through the relay;
+- ``widgets``: WidgetKit's own push, the app's widgets follow without waking the app;
 - ``notices``: "Neue Version" for operators and "Neues Gerät verbunden";
 - ``forms``: the answers in the forms ``nex``, ``tasks``, ``mail``; ``errors``: the refusals;
 - ``seal`` (needs ``cryptography``), ``qr`` (needs ``segno``), ``api`` (needs FastAPI): imported where they are used.
@@ -19,7 +20,7 @@ unchanged (its prefix, its hash, its push ticket):
 
 from __future__ import annotations
 
-from . import devices, errors, forms, notices, pairing, push, tokens
+from . import devices, errors, forms, notices, pairing, push, tokens, widgets
 from .config import (
     ALPHABET,
     CLIENT_HEADER,
@@ -56,10 +57,13 @@ from .model import (
     Pairing,
     PushState,
     Store,
+    WidgetStore,
+    WidgetTicket,
 )
 from .pairing import Paired, Started
+from .widgets import WidgetPushes
 
-__version__ = "0.1.9"
+__version__ = "0.2.0"
 
 __all__ = [
     "ALPHABET",
@@ -99,6 +103,9 @@ __all__ = [
     "PushState",
     "Started",
     "Store",
+    "WidgetPushes",
+    "WidgetStore",
+    "WidgetTicket",
     "__version__",
     "authenticate",
     "client_of",
@@ -110,4 +117,5 @@ __all__ = [
     "pairing",
     "push",
     "tokens",
+    "widgets",
 ]

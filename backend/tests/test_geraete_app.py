@@ -133,7 +133,8 @@ def test_hello_names_the_ways_to_sign_in_and_has_no_own_route(client: TestClient
         hello = anyone.get("/api/app/1/hello")
     assert hello.headers["Cache-Control"] == "no-store"
     # Since 1.15.0 nexpaper offers sharing on the routes of the module teilen (``/api/app/1/sharing``).
-    assert hello.json()["sign_in"] == ["password"] and hello.json()["features"] == ["shares"]
+    # ``widget_push`` (geraete 0.2.0) stands there while there is a relay, as here from the start.
+    assert hello.json()["sign_in"] == ["password"] and hello.json()["features"] == ["shares", "widget_push"]
     owners = [route.endpoint.__module__ for route in app.routes
               if getattr(route, "path", "") == "/api/app/1/hello"]
     assert all(owner.endswith("nexgeraete.api") for owner in owners), owners

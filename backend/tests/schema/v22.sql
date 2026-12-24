@@ -71,6 +71,7 @@ CREATE TABLE vb_waiting ( id INTEGER NOT NULL, account_id INTEGER, partner_base 
 CREATE TABLE version_info ( version_id INTEGER NOT NULL, document_id INTEGER NOT NULL, origin VARCHAR(12) NOT NULL, from_n INTEGER, state VARCHAR(12) NOT NULL, error VARCHAR(24) NOT NULL, detail JSON, blanks JSON, split_dismissed BOOLEAN NOT NULL, PRIMARY KEY (version_id), FOREIGN KEY(version_id) REFERENCES versions (id) ON DELETE CASCADE, FOREIGN KEY(document_id) REFERENCES documents (id) ON DELETE CASCADE );
 CREATE TABLE version_texts ( version_id INTEGER NOT NULL, document_id INTEGER NOT NULL, text TEXT NOT NULL, pages INTEGER NOT NULL, ocr_pages INTEGER NOT NULL, languages VARCHAR(64) NOT NULL, digest VARCHAR(40) NOT NULL, created_at DATETIME NOT NULL, PRIMARY KEY (version_id), FOREIGN KEY(version_id) REFERENCES versions (id) ON DELETE CASCADE, FOREIGN KEY(document_id) REFERENCES documents (id) ON DELETE CASCADE );
 CREATE TABLE versions ( id INTEGER NOT NULL, document_id INTEGER NOT NULL, n INTEGER NOT NULL, original_path VARCHAR(600) NOT NULL, archive_path VARCHAR(600) DEFAULT '' NOT NULL, sha256 VARCHAR(64) NOT NULL, size INTEGER NOT NULL, pages INTEGER NOT NULL, created_by INTEGER, created_at DATETIME NOT NULL, note VARCHAR(200) DEFAULT '' NOT NULL, phash VARCHAR(256) DEFAULT '' NOT NULL, archive_sha256 VARCHAR(64) DEFAULT '' NOT NULL, original_protected VARCHAR(10) DEFAULT '' NOT NULL, PRIMARY KEY (id), CONSTRAINT uq_versions_n UNIQUE (document_id, n), FOREIGN KEY(document_id) REFERENCES documents (id) ON DELETE CASCADE, FOREIGN KEY(created_by) REFERENCES users (id) ON DELETE SET NULL );
+CREATE TABLE widget_push ( device_id INTEGER NOT NULL, account_id INTEGER NOT NULL, ticket VARCHAR(2000) NOT NULL, shown VARCHAR(64) DEFAULT '' NOT NULL, PRIMARY KEY (device_id), FOREIGN KEY(device_id) REFERENCES devices (id) ON DELETE CASCADE, FOREIGN KEY(account_id) REFERENCES users (id) ON DELETE CASCADE );
 CREATE INDEX ix_ai_events_account_id ON ai_events (account_id);
 CREATE INDEX ix_ai_events_at ON ai_events (at);
 CREATE INDEX ix_api_keys_account_id ON api_keys (account_id);
@@ -128,6 +129,7 @@ CREATE INDEX ix_vault_members_user_id ON vault_members (user_id);
 CREATE INDEX ix_version_info_document ON version_info (document_id, state);
 CREATE INDEX ix_version_texts_document_id ON version_texts (document_id);
 CREATE INDEX ix_versions_sha256 ON versions (sha256);
+CREATE INDEX ix_widget_push_account_id ON widget_push (account_id);
 CREATE UNIQUE INDEX uq_auth_sessions_uid ON auth_sessions (uid);
 CREATE UNIQUE INDEX uq_devices_uid ON devices (uid);
 CREATE UNIQUE INDEX uq_intake_items_mail ON intake_items ("key") WHERE source = 'mail';

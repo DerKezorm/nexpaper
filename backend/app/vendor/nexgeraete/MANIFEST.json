@@ -1,20 +1,21 @@
 {
   "files": {
-    "backend/app/vendor/nexgeraete/__init__.py": "sha256-0aYx9HeRoyK/x8yf1HsL1hOzfaKOQB2FTLRJHD455Ig=",
-    "backend/app/vendor/nexgeraete/api.py": "sha256-QtwvPWiXM254Nna4lxO0Ngp31gEiAObDpgG0SUfU2g4=",
+    "backend/app/vendor/nexgeraete/__init__.py": "sha256-FWxKRwceG31vZ84OWXU4xbb3jn8LS3+61q73pOui/7I=",
+    "backend/app/vendor/nexgeraete/api.py": "sha256-VdE4tCS9VYDDhulFnd3G5fi2IXNsWj2MlFxVIuQAz2c=",
     "backend/app/vendor/nexgeraete/config.py": "sha256-LDS45oW3sAiO2iFyXqGFfz77A5se1/8IzrMZu5YnRbQ=",
     "backend/app/vendor/nexgeraete/devices.py": "sha256-Wq+BqQguwQrecNK6LZ+KY/3mPnOBzB0I64HhRrng9nQ=",
     "backend/app/vendor/nexgeraete/errors.py": "sha256-R30X5ajvfqfS1rm26cYZkLkKFoQ0gIUzYXwsGetR/ms=",
     "backend/app/vendor/nexgeraete/forms.py": "sha256-ZriETHPCZ25q5lhiSHF/lyENLWz9NBqW/m2mnc4+g4E=",
-    "backend/app/vendor/nexgeraete/model.py": "sha256-xhwshSeFJWdcJVJF9iRPjTomHScQftYGw/YR1KVu9Ok=",
+    "backend/app/vendor/nexgeraete/model.py": "sha256-8jI4X4A1uf5CjBmphgfQNCrmjXyIW3lQqzBVI4mer08=",
     "backend/app/vendor/nexgeraete/notices.py": "sha256-7w6oOXR3t0YvjgV3xrRWPLrgGrvOorVgY7euMDW0q2M=",
     "backend/app/vendor/nexgeraete/pairing.py": "sha256-flqJWaA0oJPLBR1F3/5mCgnIauv/mN0YnBfeY3GXx/g=",
     "backend/app/vendor/nexgeraete/push.py": "sha256-y37CWEKdaArofGtnxLTPsjSU1JgYbZa960g9te45rFI=",
     "backend/app/vendor/nexgeraete/qr.py": "sha256-DYqB0eBi2UdcqzTE8Gy8b40ePtnDhaAk2OVdYEx7XKQ=",
     "backend/app/vendor/nexgeraete/seal.py": "sha256-rQKkaHEMHAQ+f6ljIxnvUlIbpjWxKFvpkx+iyR7BnvU=",
     "backend/app/vendor/nexgeraete/tokens.py": "sha256-Eg4unu+1BFIHe7r9xpcXNaNCVz0ILg7ow1zYw8rBx7A=",
+    "backend/app/vendor/nexgeraete/widgets.py": "sha256-M5NbqI+5bAT18rdlXXvdoz/piOCOLv4L4eZK94+e/do=",
     "backend/tests/nexgeraete/conftest.py": "sha256-Y3P2EAaXWVsAoX2E2eW+wNt36PN01PlDBEEKQ1VTe7E=",
-    "backend/tests/nexgeraete/geraete_contract.py": "sha256-R6Gcm0H/eECj3FlNcjxH642KTLNvklf3hf6VwGs+ZOU=",
+    "backend/tests/nexgeraete/geraete_contract.py": "sha256-CmLAlA2Ai4Bfc6k/Uod0lI5E2Ee2aQwijQV3xOh8iH0=",
     "backend/tests/nexgeraete/test_nexgeraete_check.py": "sha256-+N0b3zHUrIoGz+9o2MQEllFHqCAqjYD7qRLur/nqIj4=",
     "backend/tests/nexgeraete/test_nexgeraete_devices.py": "sha256-63i7MeYc/Ye/VFQEaBGMdyoXJnbBRqgvCBj0XgcNsfA=",
     "backend/tests/nexgeraete/test_nexgeraete_existing.py": "sha256-i0m4z8cK0jMJSZwdqWWBLiaI3lQ+X0eDQIbvT9LLmmI=",
@@ -24,6 +25,7 @@
     "backend/tests/nexgeraete/test_nexgeraete_push.py": "sha256-nZ4t2bElwfMUiiMv93V0z2lx85TOak682p7VZReq26Q=",
     "backend/tests/nexgeraete/test_nexgeraete_siblings.py": "sha256-CNY0siqXm2OWPELI2MZbstdo5IM8et/KFTY1VjRTju4=",
     "backend/tests/nexgeraete/test_nexgeraete_vendored.py": "sha256-cpSKDyCF0lYX16VKnhaTiw8RdcmWQiBUQ4d4xya9eVY=",
+    "backend/tests/nexgeraete/test_nexgeraete_widgets.py": "sha256-+I//q3DlVFHe737y0e+F04aD2K0YB0GbSXfVxCOh3UU=",
     "frontend/src/vendor/nexgeraete/AccountDevicesPart.tsx": "sha256-R3StyZlTICHdA0sdNJNBhs7P7PrLy+2k56zSRmfNSJ8=",
     "frontend/src/vendor/nexgeraete/AppConnectPage.tsx": "sha256-rKKoFcYw88zrbNW/wXZ48tbrQjFXzaNNuQwKv4hI3rI=",
     "frontend/src/vendor/nexgeraete/DevicePushCard.tsx": "sha256-MvMPT7fsRTYr+9/2CJzatm3+xr2feEPLqOtpFXJNKq8=",
@@ -45,5 +47,5 @@
     "segno": ">=1.6.0"
   },
   "vendor_path": "backend/app/vendor/nexgeraete",
-  "version": "0.1.9"
+  "version": "0.2.0"
 }

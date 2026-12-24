@@ -104,6 +104,7 @@ from .services import (
     teilen_store,
     totp,
     verbinden_store,
+    widget_push,
 )
 from .services import deadlines as deadlines_service
 from .services import intake as intake_service
@@ -298,6 +299,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         # Whether a newer nexpaper is out, at most once a day while the operator's switch is on and a device of an
         # operator wants to hear of it (updates 0.1.3, U24; geraete 0.1.1, G56; ``services/updates.py``).
         tasks.append(asyncio.create_task(updates_check.run_forever(stop)))
+        # The widgets of the iPhone app hear when what they show changed (geraete 0.2.0).
+        tasks.append(asyncio.create_task(widget_push.WIDGETS.run_forever(stop)))
+        tasks.append(asyncio.create_task(widget_push.look_again_forever(stop)))
     logger.info("nexpaper %s started", __version__)
     with SessionLocal() as db:
         # The setup code of the shared account module, in the log while nobody has set nexpaper up.
@@ -420,7 +424,7 @@ app.include_router(geraete_api.app_router(
     config=geraete_store.CONFIG, store=geraete_store.store, brake=KONTEN_BRAKE, sender=client_ip,
     on_paired=lambda holder, device: geraete_store.paired_hook(holder, device),
     send=lambda url, body: geraete_store.send(url, body), clock=geraete_store.now, tags=["devices"],
-    hello=app_devices.hello),
+    hello=app_devices.hello, widgets=widget_push.WIDGETS),
     include_in_schema=False)
 app.include_router(geraete_api.browser_router(
     config=geraete_store.CONFIG, store=geraete_store.store, account=require_browser_account, operator=require_operator,

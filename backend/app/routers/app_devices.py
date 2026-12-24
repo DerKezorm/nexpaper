@@ -20,7 +20,7 @@ from fastapi import APIRouter, Depends
 
 from .. import __version__
 from ..db import SessionLocal
-from ..services import geraete_store, settings_service
+from ..services import geraete_store, settings_service, widget_push
 from ..services.oidc_store import SqlStore
 from ..vendor import nexgeraete
 from ..vendor.nexgeraete import api
@@ -38,7 +38,8 @@ API = 1
 MIN_API = 1
 #: The parts of nexpaper's own interface beyond the module an app may ask for: ``shares``, sharing a vault on the routes
 #: of the shared module teilen under ``/api/app/1/sharing`` (since 1.15.0). Its documents, uploads and deadlines are
-#: ``/api/v1`` with the same key.
+#: ``/api/v1`` with the same key. ``hello`` adds ``widget_push`` while there is a relay (geraete 0.2.0): a device brings
+#: the ticket of its widgets (``PUT /api/app/1/widgets/push``, ``services/widget_push.py``).
 FEATURES: tuple[str, ...] = ("shares",)
 
 
@@ -51,7 +52,8 @@ def hello() -> api.NexgeraeteHello:
             ways.append("password")
         if providers.public_list(SqlStore(db)):
             ways.append("oidc")
-    return api.NexgeraeteHello(api=API, min_api=MIN_API, version=__version__, sign_in=ways, features=list(FEATURES))
+    return api.NexgeraeteHello(api=API, min_api=MIN_API, version=__version__, sign_in=ways,
+                              features=[*FEATURES, *widget_push.WIDGETS.features()])
 
 
 @router.get("/api/app/1/me")

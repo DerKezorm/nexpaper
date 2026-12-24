@@ -13,23 +13,28 @@ A program that starts (``since=0``) gets no markers: it has nothing to drop.
 
 **Markers are kept for 90 days** (``prune_markers``). A program whose number is older than the oldest marker kept may
 have missed one and has to start again from 0: the feed answers ``410 sync_from_start``.
+
+**Who wants to hear of it at once** (``LISTENERS``) is called after every commit that took a number, whichever way it
+came (the web, the app, a program, a rule, a file being read): nobody who changes a thing has to think of it
+(``services/widget_push.py``).
 """
 
 from __future__ import annotations
 
 import logging
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, event, func, select, update
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
 from .. import clock
+from ..db import REQUEST
 from ..errors import error
 from ..models import Counter, Document, Event, Tombstone, VaultMember
 from . import rights, search_index
@@ -49,6 +54,36 @@ NOTE_ADDED, NOTE_CHANGED, NOTE_DELETED = "note_added", "note_changed", "note_del
 LINK_COPIED = "link_copied"
 #: A document that came to another vault when the account of its owner was deleted (by the operator, who chose where).
 TAKEN_OVER = "taken_over"
+
+
+#: Called after a commit that took a number (or ``will_change``), with the id of the paired device that made the change,
+#: ``None`` for a browser, a program or the server itself. Cheap, and never with the session that just committed.
+LISTENERS: list[Callable[[str | None], None]] = []
+_TOLD = "changes_told"
+
+
+def will_change(db: Session) -> None:
+    """``LISTENERS`` hear of the open transaction once it commits. ``next_seqs`` says it for every change of a document;
+    only what a person sees without a number of its own ("later" on a deadline) says it by itself."""
+    db.info[_TOLD] = True
+
+
+@event.listens_for(Session, "after_commit")
+def _committed(session: Session) -> None:
+    if not session.info.pop(_TOLD, False):
+        return
+    device = getattr(session.info.get(REQUEST), "device", None)
+    for tell in LISTENERS:
+        try:
+            tell(device)
+        except Exception:  # the change is made; whoever wanted to hear of it never undoes that
+            logger.exception("Telling of a change failed")
+
+
+@event.listens_for(Session, "after_rollback")
+@event.listens_for(Session, "after_soft_rollback")
+def _undone(session: Session, *_args: Any) -> None:
+    session.info.pop(_TOLD, None)
 
 
 def write_lock(db: Session) -> None:
@@ -88,6 +123,7 @@ def next_seqs(db: Session, count: int) -> int:
     # The search index looks at the documents that took a number in this transaction right before it commits
     # (``services/search_index.py``).
     db.info.setdefault(search_index.SEQ_KEY, first)
+    will_change(db)
     return first
 
 

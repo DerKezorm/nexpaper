@@ -169,6 +169,16 @@ class StandardAdapter:
         """APP: what the hook ``on_paired`` was given so far (account id, device name): the mail "Neue Anmeldung"."""
         raise NotImplementedError("APP: paired_mails")
 
+    def widgets(self) -> Any:
+        """Since 0.2.0, only where the app has widgets: the ``nexgeraete.WidgetPushes`` the running app uses (the one
+        its ``app_router`` got), whose ``send`` is ``self.relay``. ``None``: the app has no widgets."""
+        return None
+
+    def change_widgets(self, account: str = "owner") -> None:
+        """APP, where ``widgets`` gives something: change something the widgets of ``account`` show, in a browser and
+        the app's own way (each call another change), so that the app's own call of ``note`` is what is tested."""
+        raise NotImplementedError("APP: change_widgets")
+
 
 def package(adapter: Any) -> ModuleType:
     found = importlib.import_module(adapter.package)

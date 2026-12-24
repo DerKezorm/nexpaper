@@ -136,6 +136,18 @@ class ConnectCode:
     expires_at: datetime
 
 
+@dataclass(frozen=True)
+class WidgetTicket:
+    """Since 0.2.0: the relay's ticket for the widgets of one device (``widgets.py``), apart from the one for
+    notifications."""
+
+    device_id: DeviceId
+    account_id: AccountId
+    ticket: str
+    #: The mark of what its widgets show since they last heard of a change (64 characters); empty: not known.
+    shown: str = ""
+
+
 @runtime_checkable
 class Store(Protocol):
     """The app's tables. One transaction per request: the module calls ``commit()`` once a result stands."""
@@ -218,3 +230,28 @@ class GoneStore(Protocol):
     ``device_disconnected``; since G26 no key is deleted for a block any more."""
 
     def gone_account(self, token_hash: str) -> AccountId | None: ...
+
+
+class WidgetStore(Protocol):
+    """Only where the app has widgets (since 0.2.0, ``widgets.WidgetPushes``): a table with one row per device, which
+    goes with the device and with its account (``ON DELETE CASCADE``, or in ``remove_device``)."""
+
+    def widget_tickets(self, account_id: AccountId) -> list[WidgetTicket]:
+        """The rows of the account's devices."""
+        ...
+
+    def widget_accounts(self) -> list[AccountId]:
+        """Every account with a row, once."""
+        ...
+
+    def put_widget_ticket(self, new: WidgetTicket) -> None:
+        """The device's row, in place of the one it had."""
+        ...
+
+    def drop_widget_ticket(self, device_id: DeviceId, ticket: str | None = None) -> None:
+        """The device's row goes; with ``ticket`` only if it still holds this one."""
+        ...
+
+    def keep_widget_shown(self, device_id: DeviceId, ticket: str, shown: str) -> None:
+        """The widgets behind this ticket know ``shown`` now; nothing when the device has another one by now."""
+        ...

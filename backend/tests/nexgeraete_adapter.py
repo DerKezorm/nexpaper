@@ -61,8 +61,11 @@ class Adapter(StandardAdapter):
 
         geraete_store.on_paired = recorded  # type: ignore[assignment]
         BRAKE.forget()
+        self.widgets().forget()
 
     def stop(self) -> None:
+        import time
+
         from app import clock
         from app.services import geraete_store
 
@@ -70,10 +73,16 @@ class Adapter(StandardAdapter):
             client.close()
         clock.now = self._now  # type: ignore[assignment]
         geraete_store.SEND = None
+        self.widgets().forget()
+        self.widgets().clock = time.monotonic
         geraete_store.on_paired = self._on_paired  # type: ignore[assignment]
 
     def restart(self) -> None:
-        """nexpaper keeps nothing of devices in memory; new clients, the same database."""
+        """nexpaper keeps nothing of devices in memory but whose widgets wait for a push; new clients, the same
+        database."""
+        from app.services import widget_push
+
+        widget_push.forget()
         for client in self.clients.values():
             client.close()
         self.clients = {}
@@ -247,3 +256,18 @@ class Adapter(StandardAdapter):
 
     def paired_mails(self) -> list[tuple[Any, str]]:
         return list(self.paired)
+
+    def widgets(self) -> Any:
+        from app.services.widget_push import WIDGETS
+
+        return WIDGETS
+
+    def change_widgets(self, account: str = "owner") -> None:
+        """Another document in the account's inbox, brought in through the browser."""
+        from tests.files import make_pdf
+
+        self.letters = getattr(self, "letters", 0) + 1
+        name = f"Letter {self.letters}"
+        answer = self.client(account).post(
+            "/api/v1/documents", files={"file": (f"{name}.pdf", make_pdf((name,)), "application/pdf")})
+        assert answer.status_code in (200, 201, 202), answer.text

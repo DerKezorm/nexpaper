@@ -1,4 +1,4 @@
-"""nexpaper's side of the shared module ``vendor/nexgeraete`` (geraete 0.1.5): its ``AppConfig`` and the ``Store`` over
+"""nexpaper's side of the shared module ``vendor/nexgeraete`` (geraete 0.2.0): its ``AppConfig`` and the ``Store`` over
 ``devices`` and ``pairings``.
 
 The module pairs, lists, renames and disconnects devices the same in every nex app, knows a device again by its key and
@@ -28,10 +28,10 @@ from sqlalchemy.orm import Session
 
 from .. import __version__, clock
 from ..db import SessionLocal
-from ..models import OPERATOR, Account, Device, Pairing
+from ..models import OPERATOR, Account, Device, Pairing, WidgetPush
 from ..vendor import nexgeraete
 from ..vendor.nexgeraete import AppConfig
-from ..vendor.nexgeraete.model import ConnectCode, DeviceChange, Holder, NewDevice, NewPairing, PushState
+from ..vendor.nexgeraete.model import ConnectCode, DeviceChange, Holder, NewDevice, NewPairing, PushState, WidgetTicket
 from ..vendor.nexgeraete.model import Device as ModuleDevice
 from ..vendor.nexgeraete.model import Pairing as ModulePairing
 from . import settings_service
@@ -205,7 +205,8 @@ class GeraeteStore:
 
     def remove_device(self, device_id: Any) -> None:
         """Disconnected as nexpaper always did: the row stays with ``revoked_at`` (the token's hash opens nothing any
-        more), and its notifications go."""
+        more), and its notifications and the ticket of its widgets go."""
+        self.drop_widget_ticket(device_id)
         self.db.execute(update(Device).where(Device.uid == str(device_id), Device.revoked_at.is_(None))
                         .values(revoked_at=clock.now(), push_ticket=None, push_key=None, push_understands=None))
         self.db.flush()
@@ -241,6 +242,40 @@ class GeraeteStore:
         if row is not None:
             row.push_kinds = dict(kinds)
             self.db.flush()
+
+    # --- the tickets of the widgets (``WidgetStore``, ``services/widget_push.py``) -----------------------------------
+
+    @staticmethod
+    def _widget_row(device_id: Any) -> Any:
+        """The ticket's row of a device known by its uid."""
+        return WidgetPush.device_id == select(Device.id).where(Device.uid == str(device_id)).scalar_subquery()
+
+    def widget_tickets(self, account_id: Any) -> list[WidgetTicket]:
+        rows = self.db.execute(select(Device.uid, WidgetPush.account_id, WidgetPush.ticket, WidgetPush.shown)
+                               .join(Device, Device.id == WidgetPush.device_id)
+                               .where(WidgetPush.account_id == int(account_id)).order_by(WidgetPush.device_id))
+        return [WidgetTicket(*row) for row in rows]
+
+    def widget_accounts(self) -> list[Any]:
+        return list(self.db.scalars(select(WidgetPush.account_id).distinct()))
+
+    def put_widget_ticket(self, new: WidgetTicket) -> None:
+        self.drop_widget_ticket(new.device_id)
+        device = self.row(new.device_id)
+        if device is not None:
+            self.db.add(WidgetPush(device_id=device.id, account_id=int(new.account_id), ticket=new.ticket,
+                                   shown=new.shown))
+            self.db.flush()
+
+    def drop_widget_ticket(self, device_id: Any, ticket: str | None = None) -> None:
+        only = [self._widget_row(device_id)]
+        if ticket is not None:
+            only.append(WidgetPush.ticket == ticket)
+        self.db.execute(delete(WidgetPush).where(*only).execution_options(synchronize_session=False))
+
+    def keep_widget_shown(self, device_id: Any, ticket: str, shown: str) -> None:
+        self.db.execute(update(WidgetPush).where(self._widget_row(device_id), WidgetPush.ticket == ticket)
+                        .values(shown=shown).execution_options(synchronize_session=False))
 
     # --- accounts ------------------------------------------------------------------------------------------------
 
