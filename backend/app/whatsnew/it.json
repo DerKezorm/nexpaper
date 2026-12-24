@@ -1,4 +1,21 @@
 {
+  "1.18.0": {
+    "lead": "I widget dell'app per iPhone ora si aggiornano da soli.",
+    "sections": [
+      {
+        "title": "Widget che si aggiornano da soli",
+        "where": "App per iPhone e iPad dalla versione 1.7.0, iOS 26",
+        "body": "Quando un documento entra nella Posta in arrivo, viene archiviato o una scadenza cambia, nexpaper avvisa i widget nella schermata Home, anche se l'app è chiusa. Attraverso il relay passa solo il fatto che qualcosa è cambiato, mai quale documento; il resto lo chiede il widget stesso al tuo server."
+      },
+      {
+        "title": "Un dispositivo scollegato non blocca più nessuno",
+        "where": "Il mio account › Connessioni › Dispositivi",
+        "body": "Riaprire l'app su un iPhone o iPad già scollegato poteva bloccare l'accesso per tutti nella stessa rete per un quarto d'ora. La stessa vecchia chiave ora conta una sola volta come tentativo errato."
+      }
+    ],
+    "smallTitle": "",
+    "small": []
+  },
   "1.17.0": {
     "lead": "nexpaper ora parla anche italiano.",
     "sections": [

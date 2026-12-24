@@ -1,4 +1,21 @@
 {
+  "1.18.0": {
+    "lead": "The widgets of the iPhone app now update by themselves.",
+    "sections": [
+      {
+        "title": "Widgets that follow by themselves",
+        "where": "iPhone and iPad app from version 1.7.0, iOS 26",
+        "body": "When a document arrives in the inbox, is filed, or a deadline changes, nexpaper tells the widgets on the Home Screen, even while the app is closed. Only that something changed goes through the relay, never which document; the widget asks your server for the rest itself."
+      },
+      {
+        "title": "A disconnected device no longer locks anybody out",
+        "where": "My account › Connections › Devices",
+        "body": "Opening the app again on an iPhone or iPad you had disconnected could block signing in for everybody on the same network for a quarter of an hour. The same old key now counts as a wrong attempt only once."
+      }
+    ],
+    "smallTitle": "",
+    "small": []
+  },
   "1.17.0": {
     "lead": "nexpaper now speaks Italian too.",
     "sections": [

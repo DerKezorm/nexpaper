@@ -1,4 +1,21 @@
 {
+  "1.18.0": {
+    "lead": "Les widgets de l’app iPhone se mettent désormais à jour d’eux-mêmes.",
+    "sections": [
+      {
+        "title": "Des widgets qui suivent d’eux-mêmes",
+        "where": "App iPhone et iPad à partir de la version 1.7.0, iOS 26",
+        "body": "Quand un document arrive dans la boîte de réception, est classé, ou qu’une échéance change, nexpaper prévient les widgets de l’écran d’accueil, même si l’app est fermée. Seul le fait que quelque chose a changé passe par le relais, jamais de quel document il s’agit ; le widget demande le reste lui-même à ton serveur."
+      },
+      {
+        "title": "Un appareil déconnecté ne bloque plus personne",
+        "where": "Mon compte › Connexions › Appareils",
+        "body": "Rouvrir l’app sur un iPhone ou un iPad que l’on avait déconnecté pouvait bloquer la connexion de tout le monde sur le même réseau pendant un quart d’heure. La même ancienne clé ne compte plus qu’une seule fois comme tentative erronée."
+      }
+    ],
+    "smallTitle": "",
+    "small": []
+  },
   "1.17.0": {
     "lead": "nexpaper parle désormais aussi italien.",
     "sections": [

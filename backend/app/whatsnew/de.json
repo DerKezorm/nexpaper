@@ -1,4 +1,21 @@
 {
+  "1.18.0": {
+    "lead": "Die Widgets der iPhone-App aktualisieren sich jetzt von selbst.",
+    "sections": [
+      {
+        "title": "Widgets, die von selbst folgen",
+        "where": "iPhone- und iPad-App ab Version 1.7.0, iOS 26",
+        "body": "Kommt ein Dokument in den Eingang, wird eines abgelegt oder ändert sich eine Frist, sagt nexpaper den Widgets auf dem Startbildschirm Bescheid, auch wenn die App geschlossen ist. Über das Relay geht dabei nur, dass sich etwas geändert hat, nie welches Dokument; den Rest holt sich das Widget selbst bei deinem Server."
+      },
+      {
+        "title": "Ein getrenntes Gerät sperrt niemanden mehr aus",
+        "where": "Mein Konto › Verbindungen › Geräte",
+        "body": "Wer ein iPhone oder iPad trennt und die App dort noch einmal öffnet, konnte damit bisher die Anmeldung für alle im selben Netz eine Viertelstunde lang sperren. Derselbe alte Schlüssel zählt jetzt nur noch einmal als Fehlversuch."
+      }
+    ],
+    "smallTitle": "",
+    "small": []
+  },
   "1.17.0": {
     "lead": "nexpaper spricht jetzt auch Italienisch.",
     "sections": [
