@@ -215,6 +215,8 @@ class Brake:
     def __init__(self, *, quiet: bool = False) -> None:
         self._lock = threading.Lock()
         self._fails: dict[str, tuple[int, float]] = {}
+        #: Wrong secrets already counted for a sender (``first_time``): when, by sender and hash.
+        self._counted: dict[str, float] = {}
         #: Says nothing to the log when it engages: for the self-check of "Ready for the internet?".
         self._quiet = quiet
 
@@ -259,6 +261,24 @@ class Brake:
                 while len(self._fails) > self.MAX_KEYS * 0.9:
                     self._fails.pop(next(iter(self._fails)))
 
+    def first_time(self, key: str, secret: str) -> bool:
+        """Whether this sender shows this wrong secret for the first time within ``FORGET_AFTER``: the same one again
+        is no further guess. Only its hash is kept. Counted anew afterwards, when the count itself is forgotten too;
+        a full table drops the oldest, which are then counted once more."""
+        now = clock.monotonic()
+        entry = key + "|" + hash_token(secret)
+        with self._lock:
+            seen = self._counted.get(entry)
+            if seen is not None and now - seen <= self.FORGET_AFTER:
+                return False
+            self._counted.pop(entry, None)
+            self._counted[entry] = now
+            if len(self._counted) > self.MAX_KEYS:
+                self._counted = {k: at for k, at in self._counted.items() if now - at <= self.FORGET_AFTER}
+                while len(self._counted) > self.MAX_KEYS * 0.9:
+                    self._counted.pop(next(iter(self._counted)))
+        return True
+
     def succeeded(self, key: str) -> None:
         with self._lock:
             self._fails.pop(key, None)
@@ -270,6 +290,7 @@ class Brake:
 
         with self._lock:
             self._fails.clear()
+            self._counted.clear()
         BRAKE.forget()
 
 

@@ -4,11 +4,14 @@ when it is revoked or its account is blocked, locked or gone. A wrong one counts
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock as app_clock
+from app import security
 from app.db import SessionLocal
 from app.models import Account, Device, utcnow
 from app.services import devices
@@ -113,6 +116,45 @@ def test_a_wrong_token_is_refused_and_counts_against_the_sender(client: TestClie
         assert device.get("/api/v1/auth/me", headers=bearer("npd_" + "z" * 43)).status_code == 401
         rest = device.get("/api/v1/auth/me", headers=bearer(token))
         assert rest.status_code == 429 and int(rest.headers["retry-after"]) > 0
+
+
+def test_the_same_dead_token_counts_once_so_the_device_can_be_paired_again(client: TestClient, operator: Account) -> None:
+    """Revoked in the browser, then the app opened: it asks for many things with its old token. That is one failure, not
+    five; the person signs in from there and pairs the device anew."""
+    dead, uid = pair(client)
+    assert client.delete(f"/api/v1/devices/{uid}").status_code == 204
+    with program() as device:
+        for path in ("/api/v1/auth/me", "/api/v1/counts", "/api/v1/vaults", "/api/v1/kinds", "/api/v1/quick") * 4:
+            answer = device.get(path, headers=bearer(dead))
+            assert (answer.status_code, answer.json()["detail"]["code"]) == (401, "token_invalid"), path
+        fresh, _uid = pair(client)
+        assert device.get("/api/v1/auth/me", headers=bearer(fresh)).status_code == 200
+        # It did count, once: four other wrong ones on top and the sender rests, for the dead one too.
+        for letter in "abcd":
+            assert device.get("/api/v1/auth/me", headers=bearer("npd_" + letter * 43)).status_code == 401
+        assert device.get("/api/v1/auth/me", headers=bearer(fresh)).status_code == 429
+        assert device.get("/api/v1/auth/me", headers=bearer(dead)).status_code == 429
+
+
+def test_the_same_dead_token_at_the_same_moment_counts_once() -> None:
+    own = security.Brake(quiet=True)
+    with ThreadPoolExecutor(20) as pool:
+        assert sum(pool.map(lambda _: own.first_time("addr:203.0.113.5", "npd_dead"), range(200))) == 1
+    assert own.first_time("addr:203.0.113.6", "npd_dead"), "another sender counts for itself"
+    assert "npd_dead" not in repr(own._counted), "only the hash is kept"
+
+
+def test_the_counted_tokens_are_forgotten_after_an_hour_and_stay_few(monkeypatch: pytest.MonkeyPatch) -> None:
+    now = [1000.0]
+    monkeypatch.setattr(app_clock, "monotonic", lambda: now[0])
+    own = security.Brake(quiet=True)
+    assert own.first_time("x", "npd_dead") and not own.first_time("x", "npd_dead")
+    now[0] += own.FORGET_AFTER + 1
+    assert own.first_time("x", "npd_dead")
+    monkeypatch.setattr(security.Brake, "MAX_KEYS", 100)
+    for number in range(500):
+        own.first_time("x", f"npd_{number}")
+    assert len(own._counted) <= 101
 
 
 def test_a_wrong_token_never_falls_back_to_the_cookie(client: TestClient, operator: Account) -> None:

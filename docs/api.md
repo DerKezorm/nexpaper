@@ -80,7 +80,7 @@ message is English.
 | 401 | `token_wrong_kind` | An API key where a device token belongs, or the other way round. It does not count as a wrong guess. |
 | 403 | `browser_only` | The route needs a signed-in browser, not a token. |
 | 403 | `second_factor_setup_required` | The operator requires a second factor this account has not set up. |
-| 429 | `too_many_attempts` | Five wrong tokens, keys or passwords from one address: it rests a quarter of an hour. |
+| 429 | `too_many_attempts` | Five wrong tokens, keys or passwords from one address: it rests a quarter of an hour. The same wrong device token shown again counts only once. |
 | 413 | `too_large` | A file (or the request) is larger than the limit the operator set; `max_mb` says how large. |
 | 415 | `unsupported_type`, `xml_not_invoice`, `xml_doctype` | The content of a file is not one of the kinds that are taken. |
 | 429 | `too_many_uploads`, `upload_space` | The account has as many uploads in pieces, or as many bytes of them, open as it may. |

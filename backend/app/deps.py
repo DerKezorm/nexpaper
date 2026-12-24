@@ -168,9 +168,9 @@ def bearer_token(request: Request) -> str | None:
 
 
 def _device_account(request: Request, token: str) -> AccountRow:
-    """The account a device token speaks for. A wrong token counts like a wrong password (the brake per sender); a
-    right one needs the account to be neither blocked nor locked, and, when the operator requires a second factor, to
-    have set it up: a device cannot do that, so it waits until a browser has."""
+    """The account a device token speaks for. A wrong token counts like a wrong password (the brake per sender), the
+    same one again only once; a right one needs the account to be neither blocked nor locked, and, when the operator
+    requires a second factor, to have set it up: a device cannot do that, so it waits until a browser has."""
     if token.startswith(apikeys.KEY_PREFIX):
         # An API key where a device token belongs: a mistake of a program, not a guess at a secret. It does not feed
         # the brake (else one script with the wrong header would shut its own address out).
@@ -193,8 +193,10 @@ def _device_account(request: Request, token: str) -> AccountRow:
                 # as under /api/app/1 (G26); it is no guess at a secret, so it does not feed the brake.
                 raise error("account_blocked", refusal.message, 401) from None
             # Unknown, revoked, unused for a year, or resting while its account is out (geraete 0.1.0, G26): the
-            # answer of before, and it counts against the sender as before.
-            address_failed(request)
+            # answer of before. It counts against the sender once: an app whose device was revoked asks for several
+            # things at once with its old token, and that shut the whole household out for a quarter of an hour.
+            if brake.first_time(address_keys(request)[0][0], token):
+                address_failed(request)
             raise error("token_invalid", "No valid device token.", 401) from None
         device = caller.device
         request.state.session = SessionInfo(f"device:{device.id}", STAGE_FULL, True, device.created_at)
