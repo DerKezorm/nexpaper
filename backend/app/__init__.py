@@ -1,3 +1,3 @@
 """nexpaper: a light paper filing cabinet for households and small firms."""
 
-__version__ = "1.18.0"
+__version__ = "1.18.1"

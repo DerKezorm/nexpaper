@@ -1,4 +1,23 @@
 {
+  "1.18.1": {
+    "lead": "Die App für iPhone und iPad lädt auch große Archive wieder vollständig.",
+    "sections": [
+      {
+        "title": "Große Archive in der App",
+        "where": "iPhone- und iPad-App",
+        "body": "War ein Dokument vor mehr als 90 Tagen endgültig gelöscht oder verschoben worden, kam die App beim ersten Laden nicht über die ersten 500 Dokumente hinaus, ebenso nach einer langen Pause. Jetzt lädt sie das Archiv bis zum Ende. An der App musst du nichts ändern."
+      },
+      {
+        "title": "Nicht mehr jedes Mal von vorn",
+        "where": "iPhone- und iPad-App",
+        "body": "Hatte sich bei dir lange nichts geändert, während andere Dokumente löschten, holte die App bei jedem Abgleich wieder alles. Jetzt genügt einmal, danach holt sie nur, was neu ist."
+      }
+    ],
+    "smallTitle": "Außerdem",
+    "small": [
+      "Die Datenbank ändert sich nicht."
+    ]
+  },
   "1.18.0": {
     "lead": "Die Widgets der iPhone-App aktualisieren sich jetzt von selbst.",
     "sections": [

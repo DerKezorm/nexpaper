@@ -1,4 +1,23 @@
 {
+  "1.18.1": {
+    "lead": "L'app per iPhone e iPad carica di nuovo per intero gli archivi grandi.",
+    "sections": [
+      {
+        "title": "Archivi grandi nell'app",
+        "where": "App per iPhone e iPad",
+        "body": "Se un documento era stato eliminato definitivamente o spostato più di 90 giorni prima, al primo caricamento l'app non andava oltre i primi 500 documenti, e lo stesso dopo una lunga pausa. Ora carica l'archivio fino alla fine. Nell'app non devi cambiare nulla."
+      },
+      {
+        "title": "Non più tutto da capo ogni volta",
+        "where": "App per iPhone e iPad",
+        "body": "Se da te non cambiava nulla da tempo mentre altri eliminavano documenti, l'app scaricava di nuovo tutto a ogni sincronizzazione. Ora basta una volta, poi scarica solo ciò che è nuovo."
+      }
+    ],
+    "smallTitle": "Inoltre",
+    "small": [
+      "Il database non cambia."
+    ]
+  },
   "1.18.0": {
     "lead": "I widget dell'app per iPhone ora si aggiornano da soli.",
     "sections": [

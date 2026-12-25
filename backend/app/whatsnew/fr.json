@@ -1,4 +1,23 @@
 {
+  "1.18.1": {
+    "lead": "L’app iPhone et iPad charge de nouveau entièrement les grandes archives.",
+    "sections": [
+      {
+        "title": "Les grandes archives dans l’app",
+        "where": "App iPhone et iPad",
+        "body": "Dès qu’un document avait été supprimé définitivement ou déplacé il y a plus de 90 jours, l’app ne dépassait pas les 500 premiers documents au premier chargement, ni après une longue pause. Elle charge maintenant les archives jusqu’au bout. Tu n’as rien à changer dans l’app."
+      },
+      {
+        "title": "Plus tout depuis le début à chaque fois",
+        "where": "App iPhone et iPad",
+        "body": "Quand rien n’avait changé chez toi depuis longtemps alors que d’autres supprimaient des documents, l’app rechargeait tout à chaque synchronisation. Une fois suffit désormais, ensuite elle ne récupère que ce qui est nouveau."
+      }
+    ],
+    "smallTitle": "Aussi",
+    "small": [
+      "La base de données ne change pas."
+    ]
+  },
   "1.18.0": {
     "lead": "Les widgets de l’app iPhone se mettent désormais à jour d’eux-mêmes.",
     "sections": [

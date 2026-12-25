@@ -1,4 +1,23 @@
 {
+  "1.18.1": {
+    "lead": "The iPhone and iPad app loads large archives in full again.",
+    "sections": [
+      {
+        "title": "Large archives in the app",
+        "where": "iPhone and iPad app",
+        "body": "Once a document had been deleted for good or moved more than 90 days ago, the app came no further than the first 500 documents when it loaded for the first time, and the same after a long break. Now it loads the archive to its end. There is nothing to change in the app."
+      },
+      {
+        "title": "No longer from the start every time",
+        "where": "iPhone and iPad app",
+        "body": "When nothing of yours had changed for a long time while others deleted documents, the app fetched everything again with every sync. Now once is enough, and after that it fetches only what is new."
+      }
+    ],
+    "smallTitle": "Also",
+    "small": [
+      "The database does not change."
+    ]
+  },
   "1.18.0": {
     "lead": "The widgets of the iPhone app now update by themselves.",
     "sections": [
