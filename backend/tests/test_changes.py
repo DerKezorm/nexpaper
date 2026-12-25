@@ -12,8 +12,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app import clock
 from app.db import SessionLocal, engine
-from app.models import Account, Document, Tombstone
+from app.models import Account, Counter, Document, Tombstone
 from app.services import changes, documents, vaults
 
 from .conftest import make_account, new_client
@@ -335,6 +336,130 @@ def test_markers_older_than_ninety_days_go_and_an_older_number_starts_again(
         with SessionLocal() as db:
             assert changes.prune_markers(db) == 0
             assert changes.pruned_below(db) == cursor
+
+
+def aged(monkeypatch: pytest.MonkeyPatch, world: dict[str, Any], count: int = 5) -> tuple[list[int], int]:
+    """A nexpaper older than 90 days: ``count`` documents nobody touched since, and above their numbers the marker of a
+    document deleted for good, removed by now. Returns the documents and the highest number removed."""
+    start = clock.now()
+    docs = [add_document(world["vault"], world["operator"], f"Doc {i}", content=None) for i in range(count)]
+    private = own_vault(world["out"])
+    gone = add_document(private, world["out"], "Somebody else's", content=None)
+    with new_client(world["out"]) as out:
+        assert out.delete(f"/api/v1/documents/{gone}").status_code in (200, 204)
+    freeze(monkeypatch, start + timedelta(days=31))
+    with SessionLocal() as db:
+        assert documents.purge_expired(db) == 1
+    freeze(monkeypatch, start + timedelta(days=31 + 91))
+    with SessionLocal() as db:
+        assert changes.prune_markers(db) >= 1
+        pruned = changes.pruned_below(db)
+        assert pruned > db.scalar(select(func.max(Document.change_seq)))
+    freeze(monkeypatch, start)  # the sessions were made at this time
+    return docs, pruned
+
+
+@pytest.mark.parametrize("limit", [1, 2, 100])
+def test_a_program_that_starts_reads_every_page_and_goes_on_from_there(
+    client: TestClient, world: dict[str, Any], monkeypatch: pytest.MonkeyPatch, limit: int,
+) -> None:
+    docs, _pruned = aged(monkeypatch, world)
+    items, cursor = pull(client, 0, limit)
+    assert [i["document"]["id"] for i in items] == docs
+    # The number of the last page is good for the next question, also after a restart, and news arrive with it.
+    changes.forget()
+    assert pull(client, cursor) == ([], cursor)
+    client.patch(f"/api/v1/documents/{docs[2]}", json={"title": "Changed"})
+    assert kinds_of(pull(client, cursor)[0]) == [("document", docs[2])]
+
+
+def test_a_program_for_whom_nothing_changes_starts_again_once_and_not_with_every_question(
+    client: TestClient, world: dict[str, Any], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """All that is theirs lies below the markers of others that were removed."""
+    docs, pruned = aged(monkeypatch, world, count=1)
+    with SessionLocal() as db:
+        number = db.scalar(select(Document.change_seq).where(Document.id == docs[0]))
+        newest = db.scalar(select(Counter.value).where(Counter.name == changes.SEQ))
+    assert number < pruned and client.get(f"/api/v1/changes?since={number}").status_code == 410
+    items, cursor = pull(client)
+    assert kinds_of(items) == [("document", docs[0])]
+    changes.forget()
+    for _ in range(3):
+        assert pull(client, cursor) == ([], cursor)
+    # What others do since shows neither to them nor to somebody who sees nothing at all.
+    add_document(own_vault(world["out"]), world["out"], "Somebody else's", content=None)
+    assert pull(client, cursor) == ([], cursor) and cursor <= newest
+    assert pull(client)[1] == cursor
+    with person_session("bystander") as bystander:
+        assert pull(bystander) == ([], 0)
+
+
+def test_only_the_pages_of_a_full_read_go_below_the_removed_markers(
+    client: TestClient, world: dict[str, Any], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _docs, pruned = aged(monkeypatch, world)
+    first = client.get("/api/v1/changes?since=0&limit=2").json()
+    second = client.get(f"/api/v1/changes?since={first['next']}&limit=2").json()
+    ends = {first["next"], second["next"]}
+    for since in range(1, pruned):
+        expected = 200 if since in ends else 410
+        assert client.get(f"/api/v1/changes?since={since}").status_code == expected, since
+    # A page may be asked again (its answer got lost); another device of the same account never got these numbers.
+    assert client.get(f"/api/v1/changes?since={first['next']}&limit=2").json() == second
+    with new_client(world["operator"]) as other:
+        assert other.get(f"/api/v1/changes?since={first['next']}").status_code == 410
+
+
+def test_what_goes_while_a_full_read_runs_comes_as_a_marker(
+    client: TestClient, world: dict[str, Any], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    docs, _pruned = aged(monkeypatch, world)
+    with new_client(world["tom"]) as tom:
+        first = tom.get("/api/v1/changes?since=0&limit=2").json()
+        assert [i["document"]["id"] for i in first["items"]] == docs[:2]
+        other = shared_vault("Management", world["operator"])
+        for doc in (docs[0], docs[4]):
+            assert client.post(f"/api/v1/documents/{doc}/move", json={"vault_id": other}).status_code == 200
+        rest, _ = pull(tom, first["next"], limit=2)
+    assert kinds_of(rest) == [("document", docs[2]), ("document", docs[3]), ("gone", docs[0]), ("gone", docs[4])]
+
+
+def test_a_page_of_changes_is_no_page_of_a_full_read(
+    client: TestClient, world: dict[str, Any], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    before = add_document(world["vault"], world["operator"], "Before", content=None)
+    _, cursor = pull(client)
+    for i in range(3):
+        add_document(world["vault"], world["operator"], f"New {i}", content=None)
+    page = client.get(f"/api/v1/changes?since={cursor}&limit=1").json()
+    assert page["more"] is True
+    aged(monkeypatch, world, count=1)
+    assert client.get(f"/api/v1/changes?since={page['next']}").status_code == 410
+    assert before
+
+
+def test_the_pages_of_a_full_read_are_remembered_for_a_while_and_not_without_end(
+    client: TestClient, world: dict[str, Any], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    docs, _pruned = aged(monkeypatch, world)
+    now = {"at": clock.monotonic()}
+    monkeypatch.setattr(clock, "monotonic", lambda: now["at"])
+
+    def ask(since: int) -> Any:
+        return client.get(f"/api/v1/changes?since={since}&limit=1")
+
+    first = ask(0).json()["next"]
+    now["at"] += changes.FULL_READ_SECONDS - 1
+    second = ask(first).json()["next"]
+    now["at"] += 2
+    assert ask(first).status_code == 410 and ask(second).status_code == 200
+    now["at"] += changes.FULL_READ_SECONDS
+    assert ask(second).status_code == 410
+    # A read of more pages than there is room for comes to its end all the same.
+    monkeypatch.setattr(changes, "FULL_READ_PAGES", 2)
+    assert [i["document"]["id"] for i in pull(client, 0, limit=1)[0]] == docs
+    assert len(changes.full_reads) == 2
 
 
 def test_leaving_a_vault_while_a_share_remains_brings_the_document_back_after_the_marker(

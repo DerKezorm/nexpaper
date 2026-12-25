@@ -12,7 +12,8 @@ whose number is greater than ``n``, and, as small markers without contents, what
 A program that starts (``since=0``) gets no markers: it has nothing to drop.
 
 **Markers are kept for 90 days** (``prune_markers``). A program whose number is older than the oldest marker kept may
-have missed one and has to start again from 0: the feed answers ``410 sync_from_start``.
+have missed one and has to start again from 0: the feed answers ``410 sync_from_start``. A program in the middle of
+that start is not such a program, though its number is as low (``FullReads``).
 
 **Who wants to hear of it at once** (``LISTENERS``) is called after every commit that took a number, whichever way it
 came (the web, the app, a program, a rule, a file being read): nobody who changes a thing has to think of it
@@ -22,6 +23,8 @@ came (the web, the app, a program, a rule, a file being read): nobody who change
 from __future__ import annotations
 
 import logging
+import threading
+from collections import OrderedDict
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -45,6 +48,9 @@ SEQ = "change_seq"
 #: The highest number of a marker that was removed (``prune_markers``): a cursor below it starts again.
 PRUNED = "markers_pruned"
 MARKER_DAYS = 90
+#: How long the next page of a full read may take, and how many page ends are remembered at once (``FullReads``).
+FULL_READ_SECONDS = 3600.0
+FULL_READ_PAGES = 5000
 # What the history says. Names are English, the interface translates them.
 CREATED, CHANGED, MOVED = "created", "changed", "moved"
 SHARED, SHARE_CHANGED, UNSHARED = "shared", "share_changed", "unshared"
@@ -84,6 +90,49 @@ def _committed(session: Session) -> None:
 @event.listens_for(Session, "after_soft_rollback")
 def _undone(session: Session, *_args: Any) -> None:
     session.info.pop(_TOLD, None)
+
+
+class FullReads:
+    """Where the pages of a full read (``since=0`` and on) ended that programs are at just now.
+
+    A document nobody touches keeps its number for years, so most of an archive lies below the highest marker removed.
+    The end of such a page looks like the number of a program that was away for more than 90 days, but whoever asks with
+    it began a moment ago and has missed nothing: what goes meanwhile leaves a marker with a higher number. Up to 1.18.0
+    both were sent back to 0, and an archive of more than one page could not be read to its end.
+
+    Exactly these numbers go on, for the device, key or session they were given to. In memory: one worker, and after a
+    restart in the middle the program starts again and gets through."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        #: (who, number) and when it runs out, the oldest first.
+        self._ends: OrderedDict[tuple[str, int], float] = OrderedDict()
+
+    def __len__(self) -> int:
+        return len(self._ends)
+
+    def remember(self, who: str, number: int) -> None:
+        now = clock.monotonic()
+        with self._lock:
+            self._ends[(who, number)] = now + FULL_READ_SECONDS
+            self._ends.move_to_end((who, number))
+            while len(self._ends) > FULL_READ_PAGES or next(iter(self._ends.values())) <= now:
+                self._ends.popitem(last=False)
+
+    def knows(self, who: str, number: int) -> bool:
+        with self._lock:
+            return self._ends.get((who, number), 0.0) > clock.monotonic()
+
+    def forget(self) -> None:
+        with self._lock:
+            self._ends.clear()
+
+
+full_reads = FullReads()
+
+
+def forget() -> None:
+    full_reads.forget()
 
 
 def write_lock(db: Session) -> None:
@@ -213,12 +262,14 @@ def prune_markers(db: Session) -> int:
     return count
 
 
-def feed(db: Session, uid: int, since: int, limit: int) -> Page:
+def feed(db: Session, uid: int, since: int, limit: int, who: str = "") -> Page:
     """The changes after ``since`` that concern ``uid``, at most ``limit``, oldest first. ``next`` is the number to ask
     for after this page. Call it inside ``snapshot``: the two parts are read in one statement each, and a page takes
     from both the smallest numbers, so a document that changes between two pages shows up on the later one with its new
-    number, never twice."""
-    if since > 0 and since < pruned_below(db):
+    number, never twice. ``who`` asks (the device, key or session): the pages of its full read are told by that."""
+    full = since == 0 or full_reads.knows(who, since)
+    pruned = pruned_below(db)
+    if not full and since < pruned:
         raise error("sync_from_start", "This number is older than the changes the server keeps. Start again from 0.",
                     410)
     visible = rights.visible_clause(uid)
@@ -252,7 +303,15 @@ def feed(db: Session, uid: int, since: int, limit: int) -> Page:
     merged.sort(key=lambda item: item.seq)
     more = len(merged) > limit
     merged = merged[:limit]
-    return Page(items=merged, next=merged[-1].seq if merged else since, more=more)
+    last = merged[-1].seq if merged else since
+    if full and more:
+        full_reads.remember(who, last)
+    elif full and last:
+        # Whoever has read everything now has missed none of the markers removed so far, though all that is theirs may
+        # lie below them: with the number of the last item every question would send them back to 0. Never the newest
+        # number, which tells how much others change; who sees nothing keeps 0.
+        last = max(last, pruned)
+    return Page(items=merged, next=last, more=more)
 
 
 def history(db: Session, document_id: int, limit: int = 500) -> list[Event]:

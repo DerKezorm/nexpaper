@@ -40,6 +40,7 @@ from app.services import (  # noqa: E402
     apikeys,
     backups,
     brakes,
+    changes,
     devices,
     jobs,
     konten_store,
@@ -136,6 +137,7 @@ def clean_db(schema: None) -> Iterator[None]:
     updates.configure()
     ai.forget()
     apikeys.forget()
+    changes.forget()
     devices.forget()
     notices.forget()
     push.forget()

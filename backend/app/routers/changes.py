@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel
 
 from ..deps import DbSession, Reader
@@ -39,10 +39,10 @@ class ChangesOut(BaseModel):
 
 @router.get("/changes", response_model=ChangesOut, summary="Changes to the caller's documents after a number",
             responses={410: {"description": "The number is older than the changes kept: sync again from 0"}})
-def feed(account: Reader, db: DbSession, since: int = Query(default=0, ge=0, le=2**62),
+def feed(request: Request, account: Reader, db: DbSession, since: int = Query(default=0, ge=0, le=2**62),
          limit: int = Query(default=100, ge=1, le=500)) -> ChangesOut:
     with changes.snapshot(db):
-        page = changes.feed(db, account.id, since, limit)
+        page = changes.feed(db, account.id, since, limit, request.state.session.uid)
         by_id = {r.document.id: r
                  for r in documents.rows(db, account.id, [i.document for i in page.items if i.document])}
         items = []
