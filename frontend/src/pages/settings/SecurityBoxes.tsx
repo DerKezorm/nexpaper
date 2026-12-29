@@ -31,6 +31,7 @@ import { MyProviders, type MyProviderCalls } from '../../vendor/nexoidc/MyProvid
 import { Box, Button, Card, CheckboxRow, ConfirmDialog, Field, Notice } from '../../vendor/nexui'
 import { useAction } from './actions'
 import { Outcome } from './Outcome'
+import { useAsk } from './useAsk'
 
 /** The parts of Security, top to bottom: the module's in its order, then nexpaper's own (the sign-in providers). */
 // eslint-disable-next-line react-refresh/only-export-components
@@ -233,14 +234,36 @@ const PROVIDER_CALLS: MyProviderCalls<MyProvider> = { mine: oidcApi.mine, link: 
  * 1.4.0). How the account proves itself before it links (its password, or without one a sign-in at the provider it is
  * linked to) says the server per row; the way back lands here with `?linked=<short name>` or `?error=<code>`. nexpaper
  * asks before it unlinks, and where the provider knows an account with a password by another address, the row offers
- * it; taken, it is not confirmed yet.
+ * it. Taking it is a change of address like any other: it needs the own password, and with a mail server the address
+ * waits for the link sent to it (then it is not offered again); without one it counts at once, unconfirmed.
  */
 function ProvidersBox({ me }: { me: Me }) {
   const { t } = useTranslation()
   const { refresh } = useAuth()
   const [params] = useSearchParams()
   const action = useAction()
+  const { ask, dialog } = useAsk()
   const withPassword = me.sign_in === 'password'
+  const waits = (address: string) => me.email_pending.toLowerCase() === address.toLowerCase()
+  const askTake = (slug: string, address: string, reload: () => Promise<void>) => {
+    action.clear()
+    ask({
+      title: t('me.oidc.takeTitle'),
+      text: [t('me.oidc.takeText', { address }), me.mail_links ? t('me.oidc.takeByLink') : '', t('account.confirmWithPassword')].filter(Boolean).join(' '),
+      confirm: t('me.oidc.takeAddress'),
+      danger: false,
+      icon: 'Mail',
+      password: true,
+      run: async (password) => {
+        // Only this may fail in the dialog: once the address is taken, asking for it again would be wrong.
+        const taken = await oidcApi.takeAddress(slug, password)
+        void action.run(async () => {
+          await refresh()
+          await reload()
+        }, taken.email_pending ? t('me.oidc.addressSent', { address: taken.email_pending }) : t('me.oidc.addressTaken'))
+      },
+    })
+  }
   return (
     <>
       <MyProviders<MyProvider>
@@ -255,7 +278,7 @@ function ProvidersBox({ me }: { me: Me }) {
           confirm: t('confirm.oidcLink.confirm'),
         })}
         extra={(provider, reload) =>
-          provider.linked && provider.address && withPassword
+          provider.linked && provider.address && withPassword && !waits(provider.address)
             ? {
                 sub: t('me.oidc.addressOffer', { provider: provider.label, address: provider.address }),
                 action: (
@@ -264,13 +287,7 @@ function ProvidersBox({ me }: { me: Me }) {
                     size="sm"
                     icon="Mail"
                     busy={action.busy}
-                    onClick={() =>
-                      void action.run(async () => {
-                        await oidcApi.takeAddress(provider.slug)
-                        await refresh()
-                        await reload()
-                      }, t('me.oidc.addressTaken'))
-                    }
+                    onClick={() => askTake(provider.slug, provider.address!, reload)}
                   >
                     {t('me.oidc.takeAddress')}
                   </Button>
@@ -280,6 +297,7 @@ function ProvidersBox({ me }: { me: Me }) {
         }
       />
       <Outcome problem={action.problem} done={action.done} values={action.values} />
+      {dialog}
     </>
   )
 }

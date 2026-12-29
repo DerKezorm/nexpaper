@@ -236,7 +236,11 @@
     "oidc": {
       "addressOffer": "{{provider}} ti conosce come {{address}}. Vuoi usare questo indirizzo per nexpaper?",
       "takeAddress": "Usa questo indirizzo",
-      "addressTaken": "L'indirizzo è stato aggiunto al tuo account. Confermalo nella sezione Profilo per usarlo anche per i documenti ricevuti via e-mail."
+      "takeTitle": "Usare questo indirizzo e-mail?",
+      "takeText": "{{address}} diventa l'indirizzo e-mail del tuo account.",
+      "takeByLink": "Sarà attivo solo dopo aver aperto il link di conferma ricevuto via e-mail.",
+      "addressSent": "Link inviato a {{address}}. L'indirizzo sarà attivo solo dopo aver aperto il link.",
+      "addressTaken": "L'indirizzo è ora quello del tuo account. Per i documenti ricevuti via e-mail vale solo quando è confermato. Per questo l'operatore deve configurare un server di posta."
     },
     "keysWait": "Puoi usare dispositivi e chiavi API solo dopo aver configurato un secondo fattore.",
     "keysWaitLink": "Configura un secondo fattore",

@@ -236,7 +236,11 @@
     "oidc": {
       "addressOffer": "{{provider}} vous connaît sous {{address}}. nexpaper doit-il reprendre cette adresse ?",
       "takeAddress": "La reprendre",
-      "addressTaken": "L'adresse est maintenant celle de votre compte. Confirmez-la sous Profil, elle servira alors aussi pour les documents envoyés par courriel."
+      "takeTitle": "Reprendre cette adresse courriel ?",
+      "takeText": "{{address}} devient l'adresse courriel de votre compte.",
+      "takeByLink": "Elle ne compte qu'après l'ouverture du lien contenu dans le courriel qui lui est envoyé.",
+      "addressSent": "Lien envoyé à {{address}}. L'adresse ne compte qu'une fois le lien ouvert.",
+      "addressTaken": "L'adresse est maintenant celle de votre compte. Pour les documents envoyés par courriel, elle ne compte qu'une fois confirmée. Pour cela, l'administrateur doit configurer un serveur de courriel."
     },
     "keysWait": "Les appareils et les clés d’API ne fonctionnent qu'une fois un second facteur configuré.",
     "keysWaitLink": "Configurer un second facteur",

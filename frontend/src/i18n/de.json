@@ -236,7 +236,11 @@
     "oidc": {
       "addressOffer": "{{provider}} kennt dich als {{address}}. Soll nexpaper diese Adresse nehmen?",
       "takeAddress": "Übernehmen",
-      "addressTaken": "Die Adresse gilt jetzt für dein Konto. Bestätige sie unter Profil, dann zählt sie auch für Dokumente per Mail."
+      "takeTitle": "Mailadresse übernehmen?",
+      "takeText": "{{address}} wird die Mailadresse deines Kontos.",
+      "takeByLink": "Sie gilt erst, wenn du den Link in der Mail an sie geöffnet hast.",
+      "addressSent": "Link an {{address}} verschickt. Die Adresse gilt erst, wenn du ihn geöffnet hast.",
+      "addressTaken": "Die Adresse gilt jetzt für dein Konto. Für Dokumente per Mail zählt sie erst, wenn sie bestätigt ist. Dafür muss der Betreiber einen Mailserver einrichten."
     },
     "keysWait": "Geräte und API-Schlüssel wirken erst, wenn du einen zweiten Faktor einrichtest.",
     "keysWaitLink": "Zweiten Faktor einrichten",

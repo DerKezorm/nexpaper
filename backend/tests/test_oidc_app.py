@@ -29,7 +29,7 @@ from app.models import SIGN_IN_OIDC, Account, AuthSession, OidcLink, OidcProvide
 from app.security import SESSION_COOKIE, brake, encrypt_secret, hash_password, start_session
 from app.services import backups, landing, mail_senders, oidc_store, settings_service, totp
 
-from .conftest import PASSWORD, TAB, make_account, require_second_factor, sign_in
+from .conftest import PASSWORD, TAB, make_account, new_client, require_second_factor, sign_in
 from .oidc_helpers import (
     FakeProvider,
     add_provider,
@@ -43,6 +43,8 @@ from .oidc_helpers import (
     start,
 )
 from .papers import add_document, own_vault
+from .test_emails import mail_on, token_of
+from .test_settings import FakeSmtp, smtp  # noqa: F401 - fixture
 
 #: A request of the phone app to be paired (OAuth 2 with PKCE), the page the sign-in through the provider started from.
 ASKED = ("/oauth/authorize?response_type=code&client_id=nexpaper-mobile&redirect_uri=nexpaper%3A%2F%2Foauth%2Fcallback"
@@ -291,6 +293,39 @@ def test_an_address_from_a_provider_never_decides_whose_vault_a_mail_reaches(
     assert taken.json()["email_confirmed"] is False
     with SessionLocal() as db:
         assert mail_senders.owners(db, "tom@example.com") == set()
+
+
+@pytest.mark.parametrize("mail_server", [True, False])
+def test_taking_the_address_of_a_provider_needs_the_password_and_waits_for_the_link_where_mails_go_out(
+    client: TestClient, operator: Account, provider: FakeProvider, smtp: type[FakeSmtp],  # noqa: F811
+    mail_server: bool,
+) -> None:
+    """What the page says after "Take it" hangs on ``email_pending`` of the answer: the address that waits for its link,
+    or none when it counts at once."""
+    configure(client, provider)
+    member = fresh_browser()
+    sign_in(member, make_account("tom"))
+    assert error_in(link(member, provider, PASSWORD, sub="person-6", email="tom@example.com")) is None
+    if mail_server:
+        mail_on()
+    assert member.get("/api/v1/auth/me").json()["mail_links"] is mail_server
+    for wrong in ({"slug": "sso"}, {"slug": "sso", "password": "not the password"}):
+        refused = member.post("/api/v1/oidc/me/address", json=wrong)
+        assert refused.status_code == 401 and refused.json()["detail"]["code"] == "wrong_password"
+    me = member.get("/api/v1/auth/me").json()
+    assert (me["email"], me["email_pending"], smtp.sent) == ("", "", [])
+    # The next try with the right one works.
+    taken = member.post("/api/v1/oidc/me/address", json={"slug": "sso", "password": PASSWORD})
+    assert taken.status_code == 200, taken.text
+    expected = ("", "tom@example.com") if mail_server else ("tom@example.com", "")
+    assert (taken.json()["email"], taken.json()["email_pending"]) == expected
+    me = member.get("/api/v1/auth/me").json()
+    assert (me["email"], me["email_pending"], me["email_confirmed"]) == (*expected, False)
+    assert [mail["To"] for mail in smtp.sent] == (["tom@example.com"] if mail_server else [])
+    if mail_server:
+        assert new_client().post(f"/api/v1/email/confirm/{token_of(smtp)}").status_code == 200
+        me = member.get("/api/v1/auth/me").json()
+        assert (me["email"], me["email_pending"], me["email_confirmed"]) == ("tom@example.com", "", True)
 
 
 def test_taking_the_address_of_a_provider_needs_a_link_to_it(

@@ -423,7 +423,7 @@ export const oidcApi = {
   link: (slug: string, password: string) => api<{ url: string }>(`/api/v1/oidc/${encodeURIComponent(slug)}/link`, { method: 'POST', body: { password } }),
   unlink: (slug: string) => api<void>(`/api/v1/oidc/${encodeURIComponent(slug)}/link`, { method: 'DELETE' }),
   /** The address the provider knows becomes the own one (not confirmed: the link that confirms it is a step of its own). */
-  takeAddress: (slug: string, password = '') => api<Me>('/api/v1/oidc/me/address', { method: 'POST', body: { slug, password } }),
+  takeAddress: (slug: string, password: string) => api<Me>('/api/v1/oidc/me/address', { method: 'POST', body: { slug, password } }),
 }
 
 /** The address a provider's button leads to (a full page load: the browser leaves for the provider). */

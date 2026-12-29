@@ -236,7 +236,11 @@
     "oidc": {
       "addressOffer": "{{provider}} knows you as {{address}}. Should nexpaper take this address?",
       "takeAddress": "Take it",
-      "addressTaken": "The address is your account's now. Confirm it under Profile, then it counts for documents by mail too."
+      "takeTitle": "Take this mail address?",
+      "takeText": "{{address}} becomes the mail address of your account.",
+      "takeByLink": "It counts only after you open the link in the mail sent to it.",
+      "addressSent": "Link sent to {{address}}. The address counts only after you open it.",
+      "addressTaken": "The address is your account's now. For documents by mail it counts only once it is confirmed. For that the operator has to set up a mail server."
     },
     "keysWait": "Devices and API keys work only once you set up a second factor.",
     "keysWaitLink": "Set up a second factor",

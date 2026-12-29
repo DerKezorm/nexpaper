@@ -287,6 +287,64 @@ describe('the account page', () => {
     expect(assign).toHaveBeenCalledWith('https://login.microsoftonline.com/authorize')
   })
 
+  /** Opens "Übernehmen" in the row and sends the password; the dialog as it stands afterwards. */
+  async function take(password: string) {
+    if (!page.dialog) await page.click(page.button('Übernehmen'))
+    await page.type(page.dialog!.querySelector<HTMLInputElement>('input[type="password"]'), password)
+    await page.inDialog('Übernehmen')
+  }
+
+  it('takes the address of the provider only with the own password, and with a mail server says that a link waits', async () => {
+    auth.me = { ...me, mail_links: true }
+    server.answers['POST /api/v1/oidc/me/address'] = { ...me, email_pending: 'jule@work.example.com' }
+    await page.show(<SettingsRoutes />, '/settings/security')
+    await page.click(page.button('Übernehmen'))
+    // Nothing goes out by the click alone, nor without a password.
+    expect(server.called('POST', '/api/v1/oidc/me/address')).toBeUndefined()
+    expect(plain(page.dialog?.textContent)).toContain('jule@work.example.com wird die Mailadresse deines Kontos. Sie gilt erst, wenn du den Link in der Mail an sie geöffnet hast. Bestätige mit deinem Passwort.')
+    expect([...page.dialog!.querySelectorAll('button')].find((button) => plain(button.textContent) === 'Übernehmen')!.disabled).toBe(true)
+    await take('geheimwort')
+    expect(server.called('POST', '/api/v1/oidc/me/address')?.body).toEqual({ slug: 'authentik', password: 'geheimwort' })
+    expect(page.dialog).toBeNull()
+    expect(page.text).toContain('Link an jule@work.example.com verschickt. Die Adresse gilt erst, wenn du ihn geöffnet hast.')
+    expect(page.text).not.toContain('Die Adresse gilt jetzt für dein Konto.')
+  })
+
+  it.each([['jule@work.example.com', false], ['jule@home.example.com', true]] as const)('does not offer an address again while its link waits (%s waits)', async (email_pending, offered) => {
+    auth.me = { ...me, mail_links: true, email_pending }
+    await page.show(<SettingsRoutes />, '/settings/security')
+    expect(page.button('Lösen: authentik')).toBeDefined()
+    expect(page.button('Übernehmen') !== undefined).toBe(offered)
+    expect(page.text.includes('authentik kennt dich als')).toBe(offered)
+  })
+
+  it('says without a mail server that the address counts at once, and what is missing for the mail intake', async () => {
+    auth.me = { ...me, mail_links: false }
+    server.answers['POST /api/v1/oidc/me/address'] = { ...me, email: 'jule@work.example.com', email_confirmed: false, email_pending: '' }
+    await page.show(<SettingsRoutes />, '/settings/security')
+    await page.click(page.button('Übernehmen'))
+    expect(plain(page.dialog?.textContent)).not.toContain('Link in der Mail')
+    await take('geheimwort')
+    expect(page.text).toContain('Die Adresse gilt jetzt für dein Konto. Für Dokumente per Mail zählt sie erst, wenn sie bestätigt ist.')
+    expect(page.text).not.toContain('verschickt')
+  })
+
+  it('keeps the window open with a wrong password, says so and takes the next try', async () => {
+    server.fails['POST /api/v1/oidc/me/address'] = { status: 401, code: 'wrong_password' }
+    await page.show(<SettingsRoutes />, '/settings/security')
+    await take('falsch')
+    expect(plain(page.dialog?.textContent)).toContain('Das Passwort stimmt nicht.')
+    expect(page.text).not.toContain('Die Adresse gilt jetzt für dein Konto.')
+    delete server.fails['POST /api/v1/oidc/me/address']
+    server.answers['POST /api/v1/oidc/me/address'] = { ...me, email: 'jule@work.example.com', email_pending: '' }
+    await take('geheimwort')
+    expect(server.calls.filter((call) => call.url === '/api/v1/oidc/me/address').map((call) => call.body)).toEqual([
+      { slug: 'authentik', password: 'falsch' }, { slug: 'authentik', password: 'geheimwort' },
+    ])
+    expect(page.dialog).toBeNull()
+    expect(page.text).toContain('Die Adresse gilt jetzt für dein Konto.')
+  })
+
   it('keeps the last link of an account without a password', async () => {
     auth.me = { ...me, sign_in: 'oidc' }
     server.answers['GET /api/v1/oidc/me'] = [{ ...row, slug: 'authentik', label: 'authentik', linked: true, only: true, confirm: 'provider', confirm_label: 'authentik', address: 'jule@work.example.com' }]
