@@ -1,4 +1,19 @@
 {
+  "1.18.3": {
+    "lead": "You can now take the mail address your sign-in provider knows.",
+    "sections": [
+      {
+        "title": "Taking the provider's mail address",
+        "where": "My account › Security",
+        "body": "When your sign-in provider knows you by another mail address, nexpaper offers it. For accounts with a password \"Take it\" always failed. nexpaper now asks for your password. Where a mail server is set up, the address counts as soon as you open the link in the mail sent to it."
+      }
+    ],
+    "smallTitle": "Also",
+    "small": [
+      "For operators: the README now names the paths a proxy opens for upload requests while the rest stays in your own network.",
+      "The database does not change."
+    ]
+  },
   "1.18.2": {
     "lead": "An account without a password can now move to another sign-in provider.",
     "sections": [

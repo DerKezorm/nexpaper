@@ -1,4 +1,19 @@
 {
+  "1.18.3": {
+    "lead": "Ora puoi usare l'indirizzo e-mail con cui ti conosce il tuo provider di accesso.",
+    "sections": [
+      {
+        "title": "Usare l'indirizzo e-mail del provider",
+        "where": "Il mio account › Sicurezza",
+        "body": "Se il tuo provider di accesso ti conosce con un altro indirizzo e-mail, nexpaper te lo propone. Per gli account con password “Usa questo indirizzo” non funzionava mai. Ora nexpaper ti chiede la password. Se è configurato un server di posta, l'indirizzo è attivo appena apri il link di conferma ricevuto via e-mail."
+      }
+    ],
+    "smallTitle": "Inoltre",
+    "small": [
+      "Per gli operatori: il README indica ora i percorsi che un proxy apre per le richieste di caricamento, mentre il resto rimane interno.",
+      "Il database non cambia."
+    ]
+  },
   "1.18.2": {
     "lead": "Un account senza password può ora passare a un altro provider di accesso.",
     "sections": [

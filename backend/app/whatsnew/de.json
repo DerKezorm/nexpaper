@@ -1,4 +1,19 @@
 {
+  "1.18.3": {
+    "lead": "Die Mailadresse deines Anmeldeanbieters lässt sich jetzt übernehmen.",
+    "sections": [
+      {
+        "title": "Mailadresse vom Anbieter übernehmen",
+        "where": "Mein Konto › Sicherheit",
+        "body": "Kennt dich dein Anmeldeanbieter unter einer anderen Mailadresse, bietet nexpaper sie an. Bei Konten mit Passwort schlug „Übernehmen“ bisher immer fehl. Jetzt fragt nexpaper dabei nach deinem Passwort. Ist ein Mailserver eingerichtet, gilt die Adresse, sobald du den Link in der Mail an sie geöffnet hast."
+      }
+    ],
+    "smallTitle": "Außerdem",
+    "small": [
+      "Für Betreiber: Das README nennt jetzt die Pfade, die ein Proxy für Upload-Bitten nach außen öffnet, während der Rest intern bleibt.",
+      "Die Datenbank ändert sich nicht."
+    ]
+  },
   "1.18.2": {
     "lead": "Ein Konto ohne Passwort kann jetzt zu einem anderen Anmeldeanbieter wechseln.",
     "sections": [

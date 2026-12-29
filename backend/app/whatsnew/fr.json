@@ -1,4 +1,19 @@
 {
+  "1.18.3": {
+    "lead": "Vous pouvez maintenant reprendre l'adresse courriel connue de votre fournisseur de connexion.",
+    "sections": [
+      {
+        "title": "Reprendre l'adresse courriel du fournisseur",
+        "where": "Mon compte › Sécurité",
+        "body": "Si votre fournisseur de connexion vous connaît sous une autre adresse courriel, nexpaper vous la propose. Pour les comptes avec mot de passe, « La reprendre » échouait toujours. Maintenant, nexpaper vous demande votre mot de passe. Si un serveur de courriel est configuré, l'adresse compte dès que vous ouvrez le lien contenu dans le courriel qui lui est envoyé."
+      }
+    ],
+    "smallTitle": "Aussi",
+    "small": [
+      "Pour les administrateurs : le README indique maintenant les chemins qu'un proxy ouvre pour les demandes de dépôt, le reste demeurant interne.",
+      "La base de données ne change pas."
+    ]
+  },
   "1.18.2": {
     "lead": "Un compte sans mot de passe peut maintenant passer à un autre fournisseur de connexion.",
     "sections": [
