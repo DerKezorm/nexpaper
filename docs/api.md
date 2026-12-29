@@ -1141,6 +1141,8 @@ none of it, a link to the outside never.
 
 A person asks somebody without an account for files (U1). Off from the start: the operator's `upload_requests_allowed`
 (`PUT /settings`, **Settings › Server › General › Features for all accounts**). A request needs the public address of the server.
+Which paths a proxy opens so that requests work from outside while the rest stays closed:
+[Only upload requests from outside](../README.md#only-upload-requests-from-outside).
 
 - `GET /upload-requests/rules`: `{"allowed", "public_url_set", "max_days", "max_files", "default_files", "max_open"}`.
 - `POST /upload-requests` `{"name", "days", "max_files"}` (name 1 to 100 characters, days up to the longest a link may

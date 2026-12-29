@@ -147,7 +147,8 @@ with care and at least this:
 7. **Leave the switches closed that you do not need**: API keys, upload requests and the AI are off until the operator
    opens them. Pin a version instead of `latest`, update on purpose, back up before. An upload request is the one way
    in for somebody without an account that takes files: whoever holds its address can put up to its number of files
-   into one person's inbox, nothing else (see Inputs, and [SECURITY.md](SECURITY.md)).
+   into one person's inbox, nothing else (see Inputs, and [SECURITY.md](SECURITY.md)). They work without opening the
+   rest: [Only upload requests from outside](#only-upload-requests-from-outside).
 8. Nobody, the operator included, sets a password for somebody else. Whoever forgot theirs gets a link to set a new
    one: the operator sends it (Settings › Server › Accounts), or, where a mail server and the public address are set, the
    person asks for it on the sign-in page. The link works once and for 24 hours. An operator without a mail server
@@ -156,6 +157,73 @@ with care and at least this:
 
 Optionally keep the operator's settings at home: `NEXPAPER_OPERATOR_NETWORKS: "192.168.0.0/16"` refuses them from
 anywhere else (behind a proxy only together with `NEXPAPER_TRUSTED_PROXIES`).
+
+### Only upload requests from outside
+
+Somebody without an account can send you files through an upload request while the rest of nexpaper stays in your own
+network. The proxy then lets everybody through to these paths, and to nothing else:
+
+| Path | Method | What it is |
+|---|---|---|
+| `/u/<token>` | `GET` | The page behind the address |
+| `/api/v1/u/<token>` | `GET` | Who asks, for whom, how many files still go |
+| `/api/v1/u/<token>/files` | `POST` | One file on its way in |
+| `/assets/` | `GET` | The page's scripts, styles and fonts: the app's program code, the same for everybody, no data |
+| `/theme.js` | `GET` | Light or dark before the first paint |
+| `/logo.svg` | `GET` | The icon in the browser's tab |
+
+A token begins with `upr_`, followed by letters, digits, `-` and `_`. Everything else stays closed: the sign-in, the
+documents, the settings and the whole rest of `/api/`. The page also asks for a few closed paths (whether somebody is
+signed in, for example); it gets no answer there and works all the same. English, German, French and Italian are part
+of `/assets/`. Only if you added a language of your own and want the page to speak it, open `GET` for
+`/api/v1/locales` and `/api/v1/locales/<code>` too.
+
+With nginx, where `192.168.0.0/16` is your own network and `nexpaper:8000` the container:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name paper.example.com;
+    ssl_certificate     /etc/nginx/certs/paper.example.com.crt;
+    ssl_certificate_key /etc/nginx/certs/paper.example.com.key;
+
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    # Everything: your own network only.
+    location / {
+        allow 192.168.0.0/16;
+        deny all;
+        client_max_body_size 0;  # nexpaper has limits of its own
+        proxy_pass http://nexpaper:8000;
+    }
+
+    # Upload requests: everybody.
+    location ~ ^/(api/v1/)?u/upr_[A-Za-z0-9_-]+$ {
+        limit_except GET { deny all; }
+        proxy_pass http://nexpaper:8000;
+    }
+    location ~ ^/api/v1/u/upr_[A-Za-z0-9_-]+/files$ {
+        limit_except POST { deny all; }
+        client_max_body_size 257m;  # the largest file a request takes is 256 MB
+        proxy_pass http://nexpaper:8000;
+    }
+    location ~ ^/(assets/[A-Za-z0-9._-]+|theme\.js|logo\.svg)$ {
+        limit_except GET { deny all; }
+        proxy_pass http://nexpaper:8000;
+    }
+}
+```
+
+- `NEXPAPER_PUBLIC_URL` is the address of this server (`https://paper.example.com`): the addresses of requests are made
+  from it, so it has to work from outside. Name the proxy in `NEXPAPER_TRUSTED_PROXIES` as above.
+- `allow` goes by the address nginx sees. If another proxy or a tunnel stands in front of it, or your router hands
+  connections on under its own address, everybody looks like your own network, and the first block is open to all.
+- Check it from outside, on a phone without Wi-Fi for example: the address of a request opens, `https://paper.example.com/`
+  is refused.
+- Whoever has the address can send files, and the proxy writes it into its access log. nexpaper masks it in its own.
+- Links to shared documents (`/l/…`) and exports (`/x/…`) have paths of their own and stay closed with this.
 
 ## Sign-in with a provider
 
