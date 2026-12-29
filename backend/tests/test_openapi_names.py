@@ -4,8 +4,9 @@ every schema name of then still stands. New routes, schemas and fields may come;
 client generated from the description of before keeps working. The snapshot test (``test_routes.py``) is renewed with
 every change; this list is not.
 
-Two summaries changed because the behaviour changed, and say so (listed for the operator of the plan): deleting an
-account can be undone for 30 days, and a blocked key can be unblocked."""
+Three summaries changed because the behaviour changed, and say so (listed for the operator of the plan): deleting an
+account can be undone for 30 days, a blocked key can be unblocked, and an account without a password links another
+sign-in provider with a sign-in at the one it has."""
 
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ BEFORE = json.loads((Path(__file__).parent / "schema" / "names-before-settings.j
 CHANGED_WITH_BEHAVIOUR = {
     "DELETE /api/v1/accounts/{account_id}": "Delete an account (it can be brought back for 30 days)",
     "POST /api/v1/admin/api-keys/{key_id}/block": "Block a key (operator); its account sees it blocked",
+    "POST /api/v1/oidc/{slug}/link": "Start linking the own account to a provider",
 }
 
 
