@@ -6,11 +6,15 @@
  * key made at its start, sending the browser straight back with a code for whoever POST /oidc/next named). Never a real
  * provider, never the network. The page is the operator `tester` of the global set-up.
  */
-import { expect, request, test, type Page } from '@playwright/test'
+import { expect, request, test, type Page, type Request } from '@playwright/test'
 
 const TAB = { 'X-Nexpaper-Client': 'tab-e2e-oidc00' }
 const PROVIDER = process.env.E2E_PROVIDER ?? 'http://127.0.0.1:18567'
 const ISSUER = `${PROVIDER}/oidc`
+/** The second provider, to which an account moves (35). */
+const OTHER_ISSUER = `${process.env.E2E_OTHER_PROVIDER ?? 'http://127.0.0.1:18568'}/oidc`
+/** nexpaper over plain http under a name that is not localhost. */
+const HOME = process.env.E2E_HOME_NETWORK ?? 'http://nexpaper.test:18566'
 const PASSWORD = 'e2e provider test password'
 /** The card's button: "Use it and set up" while the app has no public address of its own, else "Set up". */
 const SET_UP = /^(Set up|Use it and set up)$/
@@ -37,8 +41,8 @@ function collectProblems(page: Page): string[] {
   return problems
 }
 
-async function next(person: Record<string, string>): Promise<void> {
-  await fetch(`${ISSUER}/next`, { method: 'POST', body: JSON.stringify(person) })
+async function next(person: Record<string, string>, issuer = ISSUER): Promise<void> {
+  await fetch(`${issuer}/next`, { method: 'POST', body: JSON.stringify(person) })
 }
 
 test('33: sign-in through the provider button ends in a session', async ({ page, browser, baseURL }) => {
@@ -75,7 +79,7 @@ test('33: sign-in through the provider button ends in a session', async ({ page,
   // The server's answer names the page of before; the app leads it on to Security, the answer kept.
   await expect(ossie).toHaveURL(/\/settings\/security\?linked=standin33/)
   // The provider by the name on its button, not by the short name in the address.
-  await expect(ossie.getByText('Your account is linked to Stand-in 33.')).toBeVisible()
+  await expect(ossie.getByText('Your account is linked to Stand-in 33 now.')).toBeVisible()
   const linked = ossie.getByTestId('my-providers').locator('li').filter({ hasText: 'Stand-in 33' })
   await expect(linked).toContainText('Linked')
   // The address the provider knows is offered, not taken.
@@ -160,4 +164,151 @@ test('34: add, edit and remove a provider; the authentik card lists its steps', 
   await expect(steps).toContainText('Connection to authentik')
   await expect(steps).toContainText('authentik cannot be reached at this address')
   expect(problems).toEqual([])
+})
+
+async function addEntry(page: Page, label: string, slug: string, issuer = ISSUER, more: object = {}): Promise<void> {
+  await removeEntry(page, slug)
+  const made = await page.request.post('/api/v1/oidc/admin/providers', {
+    data: { label, slug, issuer, client_id: 'e2e-client', client_secret: `e2e-${Date.now()}`, ...more },
+    headers: TAB,
+  })
+  expect(made.ok(), await made.text()).toBe(true)
+}
+
+/** The public address decides where a provider leads back to; 34 leaves the one of the test browser. */
+async function liveAtHome(page: Page): Promise<void> {
+  const saved = await page.request.post('/api/v1/oidc/authentik/address', { data: { public_url: HOME, confirm: true }, headers: TAB })
+  expect(saved.ok(), await saved.text()).toBe(true)
+}
+
+/** Every page the browser goes to from here on, the steps of a redirect too. */
+function visits(page: Page): Request[] {
+  const seen: Request[] = []
+  page.on('request', (sent) => {
+    if (sent.isNavigationRequest()) seen.push(sent)
+  })
+  return seen
+}
+
+const where = (sent: Request) => new URL(sent.url()).origin + new URL(sent.url()).pathname
+const inside = (url: URL) => url.origin === HOME && !url.pathname.startsWith('/login') && !url.pathname.startsWith('/api/')
+const NOBODY = { baseURL: HOME, storageState: { cookies: [], origins: [] } }
+
+test('35: an account without a password moves from one provider to another', async ({ page, browser }) => {
+  // The whole way under a name of the home network over plain http: the provider is another site there, so the session
+  // comes along only because its cookie is `SameSite=lax`.
+  await liveAtHome(page)
+  await addEntry(page, 'Old', 'old', ISSUER, { auto_create: true })
+  await addEntry(page, 'New', 'new', OTHER_ISSUER)
+  await next({ sub: 'anna-old', preferred_username: 'anna' })
+  await next({ sub: 'anna-new', preferred_username: 'anna' }, OTHER_ISSUER)
+  const own = await browser.newContext(NOBODY)
+  const anna = await own.newPage()
+  const problems = collectProblems(anna)
+  await anna.goto('/login')
+  await anna.getByRole('button', { name: 'Sign in with Old' }).click()
+  await anna.waitForURL(inside)
+
+  await anna.goto('/settings/security')
+  const box = anna.getByTestId('my-providers')
+  const old = box.getByRole('listitem').filter({ hasText: 'Old' })
+  const fresh = box.getByRole('listitem').filter({ has: anna.getByText('New', { exact: true }) })
+  await expect(box).toContainText('This account has no password')
+  await expect(old).toContainText('This account signs in through Old only.')
+  await expect(old.getByRole('button')).toHaveCount(0)
+  await fresh.getByRole('button', { name: 'Link: New' }).click()
+  const asking = anna.getByRole('dialog')
+  await expect(asking).toContainText('Old')
+  await expect(asking.locator('input')).toHaveCount(0)
+  const seen = visits(anna)
+  await asking.getByRole('button', { name: 'Link', exact: true }).click()
+  await expect(anna.getByText('Your account is linked to New now.')).toBeVisible()
+  expect(seen.map(where)).toEqual([
+    `${ISSUER}/auth`,
+    `${HOME}/api/v1/oidc/old/callback`,
+    `${OTHER_ISSUER}/auth`,
+    `${HOME}/api/v1/oidc/new/callback`,
+    `${HOME}/settings/security`,
+  ])
+
+  // Out of the old one, which is asked first; the new one is the last way in now and stays.
+  await old.getByRole('button', { name: 'Unlink: Old' }).click()
+  await expect(asking).toContainText('with another provider you are linked to')
+  await asking.getByRole('button', { name: 'Unlink', exact: true }).click()
+  await expect(old).toContainText('Not linked')
+  await expect(fresh).toContainText('This account signs in through New only.')
+  await expect(fresh.getByRole('button')).toHaveCount(0)
+  expect(problems).toEqual([])
+  await own.close()
+
+  const again = await browser.newContext(NOBODY)
+  const visitor = await again.newPage()
+  await visitor.goto('/login')
+  await visitor.getByRole('button', { name: 'Sign in with New' }).click()
+  await visitor.waitForURL(inside)
+  expect(await visitor.evaluate(async () => (await (await fetch('/api/v1/auth/me')).json()).name)).toBe('anna')
+  await again.close()
+  await removeEntry(page, 'old')
+  await removeEntry(page, 'new')
+})
+
+test('36: linking with the password works over plain http under a name of the home network', async ({ page, browser, baseURL }) => {
+  // There a browser sends no `Sec-Fetch-Site`, so nothing may hang on it.
+  await liveAtHome(page)
+  await addEntry(page, 'Home', 'home')
+  const invite = await page.request.post('/api/v1/invites', { data: { days: 1 }, headers: TAB })
+  const token = new URL((await invite.json()).link).pathname.split('/').pop()!
+  // Playwright's own requests do not know the name of the home network, only the browser does.
+  const outside = await request.newContext({ baseURL })
+  const joined = await outside.post(`/api/v1/invite/${token}`, { data: { name: 'homer', password: PASSWORD }, headers: TAB })
+  expect(joined.ok(), await joined.text()).toBe(true)
+  await outside.dispose()
+  const own = await browser.newContext(NOBODY)
+  await next({ sub: 'homer-36', preferred_username: 'someone' })
+  const homer = await own.newPage()
+  await homer.goto('/login')
+  await homer.getByLabel('Username or email').fill('homer')
+  await homer.getByLabel('Password').fill(PASSWORD)
+  await homer.getByRole('button', { name: 'Sign in', exact: true }).click()
+  await homer.waitForURL(inside)
+  await homer.goto('/settings/security')
+  await homer.getByRole('button', { name: 'Link: Home' }).click()
+  await homer.getByRole('dialog').getByLabel('Password').fill(PASSWORD)
+  const seen = visits(homer)
+  await homer.getByRole('dialog').getByRole('button', { name: 'Link', exact: true }).click()
+  await expect(homer.getByText('Your account is linked to Home now.')).toBeVisible()
+  const back = seen.filter((sent) => where(sent) === `${HOME}/api/v1/oidc/home/callback`)
+  const heads = await Promise.all(back.map((sent) => sent.allHeaders()))
+  // Once, without that header and with the session: else this case would not check what it is for.
+  expect(heads.map((head) => [head.host, head['sec-fetch-site'], /nexpaper_session/.test(head.cookie ?? '')])).toEqual([
+    [new URL(HOME).host, undefined, true],
+  ])
+  await own.close()
+  await removeEntry(page, 'home')
+})
+
+test('37: on a phone the name of a provider stands whole next to its badge and button', async ({ page }) => {
+  // Up to kit 1.8.0 the name had what badge and button left: "Pocket ID" became "P… ID".
+  const names = ['Pocket ID', 'The sign-in of the Example family at home']
+  for (const [index, label] of names.entries()) await addEntry(page, label, `narrow${index}`)
+  const box = page.getByTestId('my-providers')
+  for (const width of [1440, 420, 360]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/settings/security')
+    for (const label of names) {
+      const row = box.getByRole('listitem').filter({ hasText: label })
+      await expect(row.getByRole('button')).toBeVisible()
+      const name = await row.getByText(label, { exact: true }).evaluate((element) => {
+        const text = document.createRange()
+        text.selectNodeContents(element)
+        return { lines: text.getClientRects().length, tooWide: element.scrollWidth - element.clientWidth }
+      })
+      expect(name.tooWide, `${label} at ${width}`).toBe(0)
+      if (label === 'Pocket ID') expect(name.lines, `${label} at ${width}`).toBe(1)
+      const edge = await row.boundingBox()
+      const button = await row.getByRole('button').boundingBox()
+      expect(Math.abs(edge!.x + edge!.width - (button!.x + button!.width)), `${label} at ${width}`).toBeLessThan(1)
+    }
+  }
+  for (const index of names.keys()) await removeEntry(page, `narrow${index}`)
 })

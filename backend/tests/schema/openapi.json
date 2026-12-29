@@ -26613,7 +26613,7 @@
         ]
       },
       "post": {
-        "description": "Linking hands the account to whoever the browser is at the provider, so it asks for the password: a page\nelsewhere cannot start it (the tab header), and neither can somebody at an unattended browser.",
+        "description": "Linking hands the account to whoever the browser is at the provider, so the person proves it is them: a page\nelsewhere cannot start it (the tab header), and neither can somebody at an unattended browser. With the password;\nan account without one signs in once more at a provider it is linked to and goes on to the new one from there\n(``linking``). Which of the two applies says the account, never the request: an empty password is a wrong one.",
         "operationId": "link_start_api_v1_oidc__slug__link_post",
         "parameters": [
           {
@@ -26668,7 +26668,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Start linking the own account to a provider; needs the password",
+        "summary": "Start linking the own account to a provider",
         "tags": [
           "oidc"
         ]

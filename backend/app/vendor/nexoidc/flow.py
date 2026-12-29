@@ -183,7 +183,8 @@ def _deleting_cookie(uri: str | None = None) -> Cookie:
     return Cookie(cfg.cookie_name, "", cookie_path_for(parts.path), 0, secure=parts.scheme == "https")
 
 
-def _usable(provider: Provider | None) -> Provider:
+def usable(provider: Provider | None) -> Provider:
+    """The entry, if it can sign anybody in; else ``oidc_not_configured``."""
     if provider is None or not provider.enabled or not provider.issuer or not provider.client_id:
         raise OidcError("oidc_not_configured", "This provider is not set up.")
     return provider
@@ -198,10 +199,11 @@ async def begin(
     link_account_id: int | None = None,
 ) -> Redirect:
     """Start an attempt at the provider ``slug``. With ``invite`` the attempt carries the invitation to the provider;
-    with ``link_account_id`` it links that (signed-in, password re-entered) account instead of signing in. Raises
-    ``OidcError``; the app answers it with ``refused``."""
+    with ``link_account_id`` it links that (signed-in, password re-entered) account instead of signing in; since 1.4.0
+    an app's link route calls ``linking.start``, which also serves an account without a password. Raises ``OidcError``;
+    the app answers it with ``refused``."""
     cfg = config.current()
-    provider = _usable(store.provider_by_slug(slug))
+    provider = usable(store.provider_by_slug(slug))
     purpose = attempts.SIGN_IN
     if link_account_id is not None:
         purpose = attempts.LINK
@@ -209,6 +211,42 @@ async def begin(
         if cfg.single_account or not invite or store.find_invite(invite) is None:
             raise OidcError("invite_invalid", "The invitation ran out or has been used.")
         purpose = attempts.INVITE
+    return await _leave(
+        provider,
+        purpose,
+        request_base=request_base,
+        link_account_id=link_account_id,
+        invite=invite if purpose == attempts.INVITE else None,
+    )
+
+
+async def begin_confirmation(
+    provider: Provider, *, request_base: str, link_account_id: int, then_provider_id: int, max_age: int
+) -> Redirect:
+    """Since 1.4.0, for ``linking.start``: off to ``provider`` to confirm who the account ``link_account_id`` is, before
+    it links the entry ``then_provider_id``. Not for an app's route: ``linking.start`` picks the provider."""
+    return await _leave(
+        usable(provider),
+        attempts.CONFIRM,
+        request_base=request_base,
+        link_account_id=link_account_id,
+        then_provider_id=then_provider_id,
+        max_age=max_age,
+    )
+
+
+async def _leave(
+    provider: Provider,
+    purpose: str,
+    *,
+    request_base: str,
+    link_account_id: int | None = None,
+    invite: str | None = None,
+    then_provider_id: int | None = None,
+    max_age: int | None = None,
+) -> Redirect:
+    """Off to the provider with a new attempt: the address there and the attempt cookie."""
+    cfg = config.current()
     description = await protocol.discovery(provider.issuer)
     attempt = protocol.new_attempt()
     uri = provider_redirect_uri(provider, request_base)
@@ -218,9 +256,10 @@ async def begin(
         purpose=purpose,
         redirect_uri=uri,
         link_account_id=link_account_id,
-        invite=invite if purpose == attempts.INVITE else None,
+        invite=invite,
+        then_provider_id=then_provider_id,
     )
-    url = protocol.authorization_url(description, provider, uri, attempt)
+    url = protocol.authorization_url(description, provider, uri, attempt, max_age=max_age)
     _log().info("OIDC %s started at provider %s", purpose.replace("_", " "), provider.slug)
     cookie = Cookie(
         cfg.cookie_name,
@@ -238,7 +277,7 @@ async def finish(store: Store, slug: str, *, cookie: str | None, params: Mapping
     The order is deliberate: the provider's own error first (such a return carries no code), then the attempt cookie
     and its ``state``, then the single use of the ``state``, and only then the provider is asked: exchange, token,
     userinfo. Nothing is written here."""
-    provider = _usable(store.provider_by_slug(slug))
+    provider = usable(store.provider_by_slug(slug))
     if params.get("error"):
         reason = f"provider returned error={params['error'][:FOREIGN_TEXT_MAX]!r}"
         if params.get("error_description"):
@@ -269,7 +308,7 @@ def refused(error: OidcError, cookie: str | None) -> Redirect:
     linking. The cookie goes. One line in the log with the reason (never a token, a code, a state or a secret)."""
     cfg = config.current()
     started = attempts.read(cookie)
-    linking = started is not None and started.purpose == attempts.LINK
+    linking = started is not None and started.linking
     _log().warning("OIDC %s refused: %s (%s)", "linking" if linking else "sign-in", error.code, error.message)
     page = cfg.account_page if linking else cfg.login_page
     gone = _deleting_cookie(started.redirect_uri if started is not None else None)

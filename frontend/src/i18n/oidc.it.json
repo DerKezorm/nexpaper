@@ -88,11 +88,17 @@
     "account": {
       "title": "Provider di accesso",
       "text": "Collega il tuo account a un provider per poter accedere anche da lì. La password conferma che sei tu.",
+      "textProvider": "Collega il tuo account a un altro provider per poter accedere anche da lì. Questo account non ha una password: confermi che sei tu accedendo a {{name}}.",
+      "textNone": "Questo account non ha né una password né un provider attivo che possa confermare che sei tu. Per il collegamento serve uno dei due. Contatta l'operatore.",
       "linked": "Collegato",
       "notLinked": "Non collegato",
       "link": "Collega",
       "unlink": "Scollega",
-      "only": "Questo account accede solo tramite {{name}}."
+      "only": "Questo account accede solo tramite {{name}}.",
+      "confirmFirst": "Prima accedi ancora una volta a {{name}} per confermare che sei tu. Poi si prosegue subito con il nuovo provider.",
+      "password": "Password",
+      "linkedTo": "Ora il tuo account è collegato a {{name}}.",
+      "unlinkedFrom": "Il collegamento con {{name}} è stato rimosso."
     },
     "error": {
       "oidc_not_configured": "Questo provider non è configurato.",
@@ -108,6 +114,9 @@
       "oidc_subject_taken": "Questa identità è già collegata a un altro account.",
       "oidc_only_account": "Questo account accede solo tramite questo provider. L'ultimo collegamento viene mantenuto.",
       "oidc_link_mismatch": "Questo collegamento appartiene a un altro account.",
+      "oidc_confirm_unavailable": "Questo account non ha né una password né un provider attivo che possa confermare che sei tu. Contatta l'operatore.",
+      "oidc_confirm_mismatch": "Presso questo provider era connessa un'identità diversa da quella collegata al tuo account. Accedi lì con quella giusta e riprova.",
+      "oidc_confirm_stale": "Il tuo accesso a questo provider è troppo vecchio. Esci da lì e riprova.",
       "invite_invalid": "L'invito è scaduto oppure è stato già utilizzato.",
       "account_blocked": "Questo account è bloccato. Contatta l'operatore.",
       "too_many_attempts": "Troppi tentativi. Attendi un momento, poi riprova."

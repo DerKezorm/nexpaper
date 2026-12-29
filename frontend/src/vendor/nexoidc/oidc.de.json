@@ -88,11 +88,17 @@
     "account": {
       "title": "Anmeldeanbieter",
       "text": "Verknüpfe dein Konto mit einem Anbieter, dann kannst du dich auch dort anmelden. Dein Passwort bestätigt, dass du es bist.",
+      "textProvider": "Verknüpfe dein Konto mit einem weiteren Anbieter, dann kannst du dich auch dort anmelden. Dieses Konto hat kein Passwort: Du bestätigst mit einer Anmeldung bei {{name}}, dass du es bist.",
+      "textNone": "Dieses Konto hat kein Passwort und keinen aktiven Anbieter, der bestätigen könnte, dass du es bist. Zum Verknüpfen braucht es eines davon. Wende dich an den Betreiber.",
       "linked": "Verknüpft",
       "notLinked": "Nicht verknüpft",
       "link": "Verknüpfen",
       "unlink": "Lösen",
-      "only": "Dieses Konto meldet sich nur über {{name}} an."
+      "only": "Dieses Konto meldet sich nur über {{name}} an.",
+      "confirmFirst": "Du meldest dich zuerst noch einmal bei {{name}} an, damit sicher ist, dass du es bist. Danach geht es gleich weiter zum neuen Anbieter.",
+      "password": "Passwort",
+      "linkedTo": "Dein Konto ist jetzt mit {{name}} verknüpft.",
+      "unlinkedFrom": "Die Verknüpfung mit {{name}} ist gelöst."
     },
     "error": {
       "oidc_not_configured": "Dieser Anbieter ist nicht eingerichtet.",
@@ -108,6 +114,9 @@
       "oidc_subject_taken": "Diese Identität ist schon mit einem anderen Konto verknüpft.",
       "oidc_only_account": "Dieses Konto meldet sich nur über diesen Anbieter an. Die letzte Verknüpfung bleibt.",
       "oidc_link_mismatch": "Diese Verknüpfung gehört zu einem anderen Konto.",
+      "oidc_confirm_unavailable": "Dieses Konto hat kein Passwort und keinen aktiven Anbieter, der bestätigen könnte, dass du es bist. Wende dich an den Betreiber.",
+      "oidc_confirm_mismatch": "Bei diesem Anbieter war jemand anderes angemeldet als die Identität, die mit deinem Konto verknüpft ist. Melde dich dort mit der richtigen an und versuch es noch einmal.",
+      "oidc_confirm_stale": "Deine Anmeldung bei diesem Anbieter liegt zu lange zurück. Melde dich dort ab und versuch es noch einmal.",
       "invite_invalid": "Die Einladung ist abgelaufen oder schon benutzt.",
       "account_blocked": "Dieses Konto ist gesperrt. Wende dich an den Betreiber.",
       "too_many_attempts": "Zu viele Versuche. Warte einen Moment und versuch es dann noch einmal."

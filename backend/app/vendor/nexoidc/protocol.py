@@ -17,6 +17,7 @@ import base64
 import hashlib
 import hmac
 import logging
+import math
 import re
 import secrets
 import time
@@ -323,26 +324,32 @@ async def _signing_key(jwks_uri: str, kid: str | None, algorithm: str) -> dict[s
     return found
 
 
-def authorization_url(description: dict[str, Any], provider: Provider, redirect_uri: str, attempt: Attempt) -> str:
+def authorization_url(
+    description: dict[str, Any],
+    provider: Provider,
+    redirect_uri: str,
+    attempt: Attempt,
+    *,
+    max_age: int | None = None,
+) -> str:
+    """The address the browser goes to. ``max_age`` (since 1.4.0): the provider asks the person again when their
+    sign-in there is older than so many seconds (OpenID Connect Core, "Authentication Request")."""
     base = str(description["authorization_endpoint"])
     separator = "&" if "?" in base else "?"
     scopes = " ".join(provider.scopes.split()) or "openid"
-    return (
-        base
-        + separator
-        + urlencode(
-            {
-                "response_type": "code",
-                "client_id": provider.client_id,
-                "redirect_uri": redirect_uri,
-                "scope": scopes,
-                "state": attempt.state,
-                "nonce": attempt.nonce,
-                "code_challenge": attempt.challenge,
-                "code_challenge_method": "S256",
-            }
-        )
-    )
+    query = {
+        "response_type": "code",
+        "client_id": provider.client_id,
+        "redirect_uri": redirect_uri,
+        "scope": scopes,
+        "state": attempt.state,
+        "nonce": attempt.nonce,
+        "code_challenge": attempt.challenge,
+        "code_challenge_method": "S256",
+    }
+    if max_age is not None:
+        query["max_age"] = str(max_age)
+    return base + separator + urlencode(query)
 
 
 def _oauth_error(response: httpx.Response) -> str:
@@ -571,6 +578,15 @@ async def ask_userinfo(description: dict[str, Any], client_id: str, access_token
     return data
 
 
+def _seconds(value: Any) -> int | None:
+    """A NumericDate of a token as whole seconds; None for anything else (``true``, text, infinity)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    return int(value)
+
+
 async def verify_id_token(
     description: dict[str, Any], client_id: str, id_token: str, nonce: str, access_token: str | None
 ) -> Identity:
@@ -590,6 +606,7 @@ async def verify_id_token(
         # ``require`` only insists the claim exists. An empty subject would match every account that has none.
         _log().warning("OIDC: the id_token carries an empty subject")
         raise OidcError("oidc_token_invalid", "The provider's token could not be checked.")
+    signed_in_at = claims.get("auth_time")  # of the signed token only, never of userinfo
     if access_token:
         extra = await ask_userinfo(description, client_id, access_token, subject)
         claims = {**extra, **claims}
@@ -604,4 +621,5 @@ async def verify_id_token(
         preferred_username=preferred,
         name=name,
         picture=picture,
+        auth_time=_seconds(signed_in_at),
     )

@@ -234,8 +234,6 @@
     },
     "justNow": "just now",
     "oidc": {
-      "linkedTo": "Your account is linked to {{name}}.",
-      "unlinkedFrom": "Unlinked from {{name}}.",
       "addressOffer": "{{provider}} knows you as {{address}}. Should nexpaper take this address?",
       "takeAddress": "Take it",
       "addressTaken": "The address is your account's now. Confirm it under Profile, then it counts for documents by mail too."
@@ -2051,6 +2049,7 @@
     "oidcLink": {
       "title": "Unlink the account?",
       "text": "Afterwards you no longer sign in with {{name}} but with your password. The link can be made again later.",
+      "textProvider": "Afterwards you no longer sign in with {{name}} but with another provider you are linked to. The link can be made again later.",
       "confirm": "Unlink"
     },
     "tag": {

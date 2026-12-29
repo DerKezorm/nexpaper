@@ -7,7 +7,7 @@
 import i18n from 'i18next'
 
 import type { Enrolment, SecurityCalls } from '../vendor/nexkonten/SecurityBoxes'
-import type { AuthentikAddress } from '../vendor/nexoidc/oidc'
+import type { AuthentikAddress, MyOidcProvider } from '../vendor/nexoidc/oidc'
 
 export class ApiError extends Error {
   constructor(
@@ -371,8 +371,9 @@ export type AuthentikResult = {
 }
 /** What the server asks before a new public address leaves redirect addresses behind (409 `public_url_change`). */
 export type AddressQuestion = { count: number; address: string; hand: number }
-/** An active provider on the account page: linked or not, and the address it knows when it is not the account's. */
-export type MyProvider = { slug: string; label: string; linked: boolean; address: string | null }
+/** An active provider on the account page: the row of the shared sign-in module, and the address the provider knows when
+ * it is not the account's. */
+export type MyProvider = MyOidcProvider & { address: string | null }
 /** Which account is linked to which provider, for the marks in the operator's account list. */
 export type AccountLink = { account_id: number; provider_id: number; slug: string; label: string }
 

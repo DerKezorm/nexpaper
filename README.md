@@ -172,7 +172,9 @@ the list), and **authentik in one step**.
   For Microsoft Entra ID the issuer is `https://login.microsoftonline.com/<tenant>/v2.0`, or `common` or
   `organizations` for several tenants.
 - **Who comes in**: an identity is known by its provider and its subject only, never by its mail address. An account
-  links itself on its own page (Settings › My account › Security, with its password); new people come in by invitation,
+  links itself on its own page (Settings › My account › Security, with its password; one without a password signs in
+  once more at the provider it is linked to and goes on to the new one from there). To move from one provider to
+  another, link the new one, then unlink the old one; the last way in always stays. New people come in by invitation,
   or, where the operator switches "New people get an account" on for a provider, as members. Everybody gets a vault of their own.
 - **Addresses from a provider** are shown and can be taken, but they are never confirmed by that alone: a mail to the
   intake counts only for an address the person confirmed by the link nexpaper sends. An address 1.0.1 took from the
@@ -644,7 +646,7 @@ recorded description: `NEXPAPER_RECORD_OPENAPI=1 python -m pytest tests/test_rou
 
 The sign-in through a provider end to end, headless, with a stand-in provider on its own port:
 `cd frontend && npx playwright install chromium && npm run e2e` (builds the interface, starts the backend on 18566 and
-the stand-in on 18567, both with a fresh data folder). The sign-in module in `backend/app/vendor/nexoidc`,
+two stand-ins on 18567 and 18568, with a fresh data folder). The sign-in module in `backend/app/vendor/nexoidc`,
 `frontend/src/vendor/nexoidc` and `backend/tests/nexoidc` is shared by every nex app and checked against its checksums;
 it is changed at its source only.
 

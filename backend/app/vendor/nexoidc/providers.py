@@ -13,7 +13,7 @@ import re
 import unicodedata
 from dataclasses import dataclass, replace
 
-from . import config, protocol
+from . import accounts, config, protocol
 from .errors import OidcError, ProviderInvalid
 from .model import (
     DEFAULT_SCOPES,
@@ -126,14 +126,12 @@ def issuer_change_impact(store: Store, provider_id: int, issuer: str) -> int:
 
 def removal_impact(store: Store, provider_id: int) -> Impact:
     """For the confirmation before removing: the accounts that lose their link, and those of them that sign in through
-    this provider only (no password and no other link)."""
+    this provider only (no password and no link to another active provider)."""
     impact = Impact()
     for entry in store.links_of_provider(provider_id):
         impact.count += 1
         state = store.account_state(entry.account_id)
-        if state is None or state.has_password:
-            continue
-        if all(other.provider_id == provider_id for other in store.links_of_account(entry.account_id)):
+        if state is not None and accounts.last_way_in(store, state, provider_id):
             impact.only += 1
             impact.only_names.append(state.name)
     return impact

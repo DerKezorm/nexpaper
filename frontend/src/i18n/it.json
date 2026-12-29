@@ -234,8 +234,6 @@
     },
     "justNow": "proprio ora",
     "oidc": {
-      "linkedTo": "Il tuo account è collegato a {{name}}.",
-      "unlinkedFrom": "Collegamento con {{name}} rimosso.",
       "addressOffer": "{{provider}} ti conosce come {{address}}. Vuoi usare questo indirizzo per nexpaper?",
       "takeAddress": "Usa questo indirizzo",
       "addressTaken": "L'indirizzo è stato aggiunto al tuo account. Confermalo nella sezione Profilo per usarlo anche per i documenti ricevuti via e-mail."
@@ -2051,6 +2049,7 @@
     "oidcLink": {
       "title": "Scollegare l'account?",
       "text": "Da quel momento non accederai più con {{name}}, ma con la tua password. Il collegamento potrà essere ricreato in seguito.",
+      "textProvider": "Da quel momento non accederai più con {{name}}, ma con un altro provider collegato. Il collegamento potrà essere ricreato in seguito.",
       "confirm": "Scollega"
     },
     "tag": {

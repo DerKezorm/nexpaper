@@ -88,11 +88,17 @@
     "account": {
       "title": "Fournisseurs de connexion",
       "text": "Liez votre compte à un fournisseur, vous pourrez alors aussi vous connecter par celui-ci. Votre mot de passe confirme que c'est bien vous.",
+      "textProvider": "Liez votre compte à un autre fournisseur, vous pourrez alors aussi vous connecter par celui-ci. Ce compte n'a pas de mot de passe : une connexion chez {{name}} confirme que c'est bien vous.",
+      "textNone": "Ce compte n'a ni mot de passe ni fournisseur actif qui pourrait confirmer que c'est bien vous. Il faut l'un des deux pour lier un fournisseur. Adressez-vous à l'administrateur.",
       "linked": "Lié",
       "notLinked": "Non lié",
       "link": "Lier",
       "unlink": "Délier",
-      "only": "Ce compte se connecte uniquement par {{name}}."
+      "only": "Ce compte se connecte uniquement par {{name}}.",
+      "confirmFirst": "Vous vous connectez d'abord encore une fois chez {{name}}, pour confirmer que c'est bien vous. Vous passez ensuite directement au nouveau fournisseur.",
+      "password": "Mot de passe",
+      "linkedTo": "Votre compte est maintenant lié à {{name}}.",
+      "unlinkedFrom": "Le lien avec {{name}} est supprimé."
     },
     "error": {
       "oidc_not_configured": "Ce fournisseur n'est pas configuré.",
@@ -108,6 +114,9 @@
       "oidc_subject_taken": "Cette identité est déjà liée à un autre compte.",
       "oidc_only_account": "Ce compte se connecte uniquement par ce fournisseur. Le dernier lien reste.",
       "oidc_link_mismatch": "Ce lien appartient à un autre compte.",
+      "oidc_confirm_unavailable": "Ce compte n'a ni mot de passe ni fournisseur actif qui pourrait confirmer que c'est bien vous. Adressez-vous à l'administrateur.",
+      "oidc_confirm_mismatch": "Chez ce fournisseur, une autre identité que celle liée à votre compte était connectée. Connectez-vous-y avec la bonne et réessayez.",
+      "oidc_confirm_stale": "Votre connexion chez ce fournisseur est trop ancienne. Déconnectez-vous-y et réessayez.",
       "invite_invalid": "L'invitation a expiré ou a été utilisée.",
       "account_blocked": "Ce compte est bloqué. Adressez-vous à l'administrateur.",
       "too_many_attempts": "Trop de tentatives. Attendez un instant, puis réessayez."

@@ -52,7 +52,8 @@ http
         // Whoever was named last signs in, at once: the browser goes straight back to nexpaper with a code.
         const code = crypto.randomBytes(12).toString('hex')
         codes.set(code, {
-          claims: next,
+          // Asked with max_age (confirming a linking), a provider says when the person signed in; here: just now.
+          claims: url.searchParams.has('max_age') ? { ...next, auth_time: Math.floor(Date.now() / 1000) } : next,
           nonce: url.searchParams.get('nonce'),
           challenge: url.searchParams.get('code_challenge'),
           client: url.searchParams.get('client_id'),

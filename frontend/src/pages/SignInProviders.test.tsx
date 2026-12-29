@@ -253,13 +253,16 @@ describe('Server › Sign-in', () => {
 })
 
 describe('the account page', () => {
+  // A row of `GET /api/v1/oidc/me` (the sign-in module's `linking.overview`, and nexpaper's `address`).
+  const row = { managed: '', linked: false, only: false, confirm: 'password', confirm_label: '', address: null }
+
   beforeEach(() => {
     auth.status = 'signedIn'
     server.answers['GET /api/v1/auth/passkeys'] = []
     server.answers['GET /api/v1/auth/sessions'] = []
     server.answers['GET /api/v1/oidc/me'] = [
-      { slug: 'authentik', label: 'authentik', linked: true, address: 'jule@work.example.com' },
-      { slug: 'entra', label: 'Microsoft', linked: false, address: null },
+      { ...row, slug: 'authentik', label: 'authentik', linked: true, address: 'jule@work.example.com' },
+      { ...row, slug: 'entra', label: 'Microsoft' },
     ]
   })
 
@@ -268,7 +271,7 @@ describe('the account page', () => {
     const assign = vi.fn()
     vi.stubGlobal('location', { ...window.location, assign })
     await page.show(<SettingsRoutes />, '/konto?tab=security&linked=authentik')
-    expect(page.text).toContain('Dein Konto ist mit authentik verknüpft.')
+    expect(page.text).toContain('Dein Konto ist jetzt mit authentik verknüpft.')
     const rows = [...document.querySelectorAll('[data-testid="my-providers"] li')].map((row) => plain(row.textContent))
     expect(rows[0]).toContain('Verknüpft')
     expect(rows[0]).toContain('authentik kennt dich als jule@work.example.com.')
@@ -286,11 +289,44 @@ describe('the account page', () => {
 
   it('keeps the last link of an account without a password', async () => {
     auth.me = { ...me, sign_in: 'oidc' }
-    server.answers['GET /api/v1/oidc/me'] = [{ slug: 'authentik', label: 'authentik', linked: true, address: null }]
+    server.answers['GET /api/v1/oidc/me'] = [{ ...row, slug: 'authentik', label: 'authentik', linked: true, only: true, confirm: 'provider', confirm_label: 'authentik', address: 'jule@work.example.com' }]
     await page.show(<SettingsRoutes />, '/konto?tab=security')
     expect(page.text).toContain('Dieses Konto meldet sich nur über authentik an.')
     expect(page.button('Lösen: authentik')).toBeUndefined()
     expect(page.button('Lösen')).toBeUndefined()
+    // Its address follows the provider anyway: nothing to take over.
+    expect(page.button('Übernehmen')).toBeUndefined()
+  })
+
+  it('lets an account without a password link another provider, confirmed by the one it has', async () => {
+    auth.me = { ...me, sign_in: 'oidc' }
+    server.answers['GET /api/v1/oidc/me'] = [
+      { ...row, slug: 'authelia', label: 'Authelia', linked: true, only: true, confirm: 'provider', confirm_label: 'Authelia' },
+      { ...row, slug: 'pocket', label: 'Pocket ID', confirm: 'provider', confirm_label: 'Authelia' },
+    ]
+    server.answers['POST /api/v1/oidc/pocket/link'] = { url: 'https://authelia.example.com/authorize' }
+    const assign = vi.fn()
+    vi.stubGlobal('location', { ...window.location, assign })
+    await page.show(<SettingsRoutes />, '/settings/security?error=oidc_confirm_stale')
+    expect(page.text).toContain('Deine Anmeldung bei diesem Anbieter liegt zu lange zurück.')
+    await page.click(page.button('Verknüpfen: Pocket ID'))
+    expect(plain(page.dialog?.textContent)).toContain('Du meldest dich zuerst noch einmal bei Authelia an')
+    expect(page.dialog!.querySelector('input')).toBeNull()
+    await page.inDialog('Verknüpfen')
+    expect(server.called('POST', '/api/v1/oidc/pocket/link')?.body).toEqual({ password: '' })
+    expect(assign).toHaveBeenCalledWith('https://authelia.example.com/authorize')
+  })
+
+  it.each([['password', 'sondern mit Passwort'], ['oidc', 'sondern über einen anderen verknüpften Anbieter']] as const)('asks before it unlinks and says how the account signs in afterwards (%s)', async (sign_in, words) => {
+    auth.me = { ...me, sign_in }
+    server.answers['DELETE /api/v1/oidc/authentik/link'] = 204
+    await page.show(<SettingsRoutes />, '/settings/security')
+    await page.click(page.button('Lösen: authentik'))
+    expect(plain(page.dialog?.textContent)).toContain(words)
+    expect(server.called('DELETE', '/api/v1/oidc/authentik/link')).toBeUndefined()
+    await page.inDialog('Verknüpfung lösen')
+    expect(server.called('DELETE', '/api/v1/oidc/authentik/link')).toBeDefined()
+    expect(page.text).toContain('Die Verknüpfung mit authentik ist gelöst.')
   })
 
   it("says beside devices and keys that they wait for a second factor of the account's own", async () => {

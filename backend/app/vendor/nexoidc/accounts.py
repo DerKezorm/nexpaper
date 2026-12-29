@@ -112,7 +112,7 @@ def sign_in(store: Store, arrival: Arrival) -> SignedIn:
     after a write it rolls back (a consumed invitation comes back) and raises ``OidcError``."""
     cfg = config.current()
     provider, identity, started = arrival.provider, arrival.identity, arrival.started
-    if started.purpose == LINK:
+    if started.linking:
         raise OidcError("oidc_link_mismatch", "a linking attempt cannot sign anybody in")
     link = store.find_link(provider.id, identity.subject)
     if link is not None:
@@ -231,21 +231,34 @@ def link(store: Store, arrival: Arrival, signed_in_account_id: int | None) -> No
 
 
 def unlink(store: Store, account_id: int, provider_id: int) -> bool:
-    """Remove the account's link to a provider. The last link of an account without a password stays
-    (``oidc_only_account``): it would lock the account out. False when there was no link."""
+    """Remove the account's link to a provider. The last way in of an account without a password stays
+    (``oidc_only_account``, ``last_way_in``): it would lock the account out. False when there was no link."""
     state = store.account_state(account_id)
     if state is None:
         return False
     links = store.links_of_account(account_id)
     if not any(entry.provider_id == provider_id for entry in links):
         return False
-    if not state.has_password and len(links) <= 1:
+    if last_way_in(store, state, provider_id):
         raise OidcError("oidc_only_account", f"the account signs in through this provider only name={state.name}")
     removed = store.remove_link(provider_id, account_id)
     store.commit()
     entry = store.get_provider(provider_id)
     _log().info("OIDC link to provider %s removed name=%s", entry.slug if entry else provider_id, state.name)
     return removed
+
+
+def last_way_in(store: Store, state: AccountState, provider_id: int) -> bool:
+    """Since 1.4.0: would the account be locked out without its link to ``provider_id``? Never with a password. A link
+    to a provider that is switched off brings nobody in, so it does not stand in for the last active one; it can go
+    itself as long as another link is left."""
+    if state.has_password:
+        return False
+    active = {entry.id for entry in store.list_providers() if entry.enabled}
+    others = [entry.provider_id for entry in store.links_of_account(state.id) if entry.provider_id != provider_id]
+    if provider_id in active:
+        return not any(other in active for other in others)
+    return not others
 
 
 def signs_in_only_through(store: Store, account_id: int) -> list[int]:

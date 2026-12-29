@@ -88,11 +88,17 @@
     "account": {
       "title": "Sign-in providers",
       "text": "Link your account to a provider, then you can sign in there too. Your password confirms it is you.",
+      "textProvider": "Link your account to another provider, then you can sign in there too. This account has no password: a sign-in at {{name}} confirms it is you.",
+      "textNone": "This account has no password and no active provider that could confirm it is you. Linking needs one of them. Ask the operator.",
       "linked": "Linked",
       "notLinked": "Not linked",
       "link": "Link",
       "unlink": "Unlink",
-      "only": "This account signs in through {{name}} only."
+      "only": "This account signs in through {{name}} only.",
+      "confirmFirst": "You first sign in at {{name}} once more, so that it is certain it is you. Then it goes straight on to the new provider.",
+      "password": "Password",
+      "linkedTo": "Your account is linked to {{name}} now.",
+      "unlinkedFrom": "The link to {{name}} is removed."
     },
     "error": {
       "oidc_not_configured": "This provider is not set up.",
@@ -108,6 +114,9 @@
       "oidc_subject_taken": "This identity is linked to another account already.",
       "oidc_only_account": "This account signs in through this provider only. The last link stays.",
       "oidc_link_mismatch": "This link belongs to another account.",
+      "oidc_confirm_unavailable": "This account has no password and no active provider that could confirm it is you. Ask the operator.",
+      "oidc_confirm_mismatch": "Somebody other than the identity linked to your account was signed in at this provider. Sign in there with the right one and try again.",
+      "oidc_confirm_stale": "Your sign-in at this provider is too long ago. Sign out there and try again.",
       "invite_invalid": "The invitation ran out or has been used.",
       "account_blocked": "This account is blocked. Ask the operator.",
       "too_many_attempts": "Too many attempts. Wait a moment, then try again."

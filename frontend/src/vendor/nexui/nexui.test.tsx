@@ -245,6 +245,26 @@ describe('Card, Box, Row, Badge', () => {
     expect(heading.parentElement?.contains(getByText(root, '3 übrig'))).toBe(true)
     expect(heading.textContent).toBe('Wiederherstellungscodes')
   })
+
+  it('leaves the name of a row whole on a phone, badge and button move to a second line (since 1.8.1)', () => {
+    // nexmail at 420 px: "Pocket ID" beside "Not linked" and "Link" was drawn as "P… ID". jsdom draws nothing, so the
+    // test holds the classes that make it right: the name asks for the width of its text, the row wraps to the right.
+    const root = show(
+      <Rows label="Providers">
+        <Row icon="KeyRound" name="Pocket ID" badge={<Badge tone="off">Not linked</Badge>} action={<Button kind="secondary" icon="Link">Link</Button>} />
+        <Row icon="KeyRound" name="Authelia" sub="kim@example.com" action={<Button kind="secondary" icon="Link">Unlink</Button>} />
+      </Rows>,
+    )
+    const classes = (element: Element | null | undefined) => element?.className.split(/\s+/) ?? []
+    for (const row of getAllByRole(root, 'listitem')) {
+      expect(classes(row)).toEqual(expect.arrayContaining(['flex-wrap', 'max-sm:justify-end']))
+    }
+    expect(classes(getByText(root, 'Pocket ID'))).toEqual(
+      expect.arrayContaining(['max-sm:basis-auto', 'max-sm:max-w-[calc(100%-1.75rem)]', 'max-sm:[overflow-wrap:break-word]']),
+    )
+    expect(classes(getByText(root, 'Authelia'))).toContain('max-sm:[overflow-wrap:break-word]')
+    expect(classes(getByText(root, 'Authelia').parentElement?.parentElement)).toContain('max-sm:min-w-28')
+  })
 })
 
 describe('fields', () => {

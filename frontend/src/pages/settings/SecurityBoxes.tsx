@@ -8,7 +8,7 @@
  * again after a change. The password, the mail of a new sign-in and the providers stay nexpaper's. Until the second
  * factor is set up the server answers nothing else: only its part and the passkeys are shown.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
@@ -27,10 +27,10 @@ import {
   SessionsBox as ModuleSessionsBox,
   type SecurityAccount,
 } from '../../vendor/nexkonten/SecurityBoxes'
-import { Badge, Box, Button, Card, CheckboxRow, ConfirmDialog, Field, Notice, Rows, Row } from '../../vendor/nexui'
+import { MyProviders, type MyProviderCalls } from '../../vendor/nexoidc/MyProviders'
+import { Box, Button, Card, CheckboxRow, ConfirmDialog, Field, Notice } from '../../vendor/nexui'
 import { useAction } from './actions'
 import { Outcome } from './Outcome'
-import { useAsk } from './useAsk'
 
 /** The parts of Security, top to bottom: the module's in its order, then nexpaper's own (the sign-in providers). */
 // eslint-disable-next-line react-refresh/only-export-components
@@ -225,131 +225,61 @@ function SignInMailRow({ me }: { me: Me }) {
   )
 }
 
+/** What the box of the sign-in module calls. A constant: the box reads its list again when the calls change. */
+const PROVIDER_CALLS: MyProviderCalls<MyProvider> = { mine: oidcApi.mine, link: oidcApi.link, unlink: oidcApi.unlink }
+
 /**
- * nexpaper's own part of Security: the sign-in providers, one row per active provider with its state and "Link" or
- * "Unlink". Linking asks for the own password first and then goes to the provider; the way back lands here with
- * `?linked=<short name>`, said by the provider's name. An account that signs in through a provider only keeps its last
- * link. Where the provider knows the account by another address, the row offers it; taken, it is not confirmed yet.
+ * nexpaper's own part of Security: the sign-in providers, the box of the shared sign-in module (`MyProviders`, oidc
+ * 1.4.0). How the account proves itself before it links (its password, or without one a sign-in at the provider it is
+ * linked to) says the server per row; the way back lands here with `?linked=<short name>` or `?error=<code>`. nexpaper
+ * asks before it unlinks, and where the provider knows an account with a password by another address, the row offers
+ * it; taken, it is not confirmed yet.
  */
 function ProvidersBox({ me }: { me: Me }) {
   const { t } = useTranslation()
   const { refresh } = useAuth()
   const [params] = useSearchParams()
-  const [providers, setProviders] = useState<MyProvider[] | null>(null)
-  const [linking, setLinking] = useState<MyProvider | null>(null)
-  const [password, setPassword] = useState('')
-  const [linkProblem, setLinkProblem] = useState<string | null>(null)
-  const [linkBusy, setLinkBusy] = useState(false)
-  const [shownBack, setShownBack] = useState(true)
   const action = useAction()
-  const { ask, dialog } = useAsk()
-  const linked = params.get('linked')
-  const said = params.get('error')
-  const load = useCallback(async () => {
-    const found = await oidcApi.mine()
-    setProviders(Array.isArray(found) ? found : [])
-  }, [])
-  useEffect(() => {
-    void load().catch(() => setProviders([]))
-  }, [load])
-  if (providers === null || (providers.length === 0 && me.sign_in !== 'oidc')) return null
-  const backFrom = linked && shownBack ? providers.find((entry) => entry.slug === linked) : undefined
-  const linkedCount = providers.filter((entry) => entry.linked).length
-  const run = (work: () => Promise<unknown>, success: string) => {
-    setShownBack(false)
-    void action.run(async () => {
-      await work()
-      await load()
-    }, success)
-  }
+  const withPassword = me.sign_in === 'password'
   return (
-    <Box title={t('oidc.account.title')} hint={t('oidc.account.text')} testId="my-providers-part">
-      {backFrom && !action.done && !action.problem && <Notice tone="ok">{t('me.oidc.linkedTo', { name: backFrom.label })}</Notice>}
-      {said && shownBack && !action.problem && <Notice tone="danger">{errorText(said)}</Notice>}
-      <Rows label={t('oidc.account.title')} testId="my-providers">
-        {providers.map((provider) => {
-          const lastLink = me.sign_in === 'oidc' && provider.linked && linkedCount === 1
-          const offer = provider.linked && provider.address && me.sign_in === 'password'
-          return (
-            <Row
-              key={provider.slug}
-              icon="KeyRound"
-              name={provider.label}
-              badge={<Badge tone={provider.linked ? 'on' : 'off'}>{provider.linked ? t('oidc.account.linked') : t('oidc.account.notLinked')}</Badge>}
-              sub={offer ? t('me.oidc.addressOffer', { provider: provider.label, address: provider.address }) : undefined}
-              note={lastLink ? t('oidc.account.only', { name: provider.label }) : undefined}
-              action={
-                <span className="flex flex-wrap items-center gap-2">
-                  {offer && (
-                    <Button kind="secondary" size="sm" icon="Mail" busy={action.busy} onClick={() => run(async () => {
-                      await oidcApi.takeAddress(provider.slug)
-                      await refresh()
-                    }, t('me.oidc.addressTaken'))}>
-                      {t('me.oidc.takeAddress')}
-                    </Button>
-                  )}
-                  {provider.linked && !lastLink && (
-                    <AccountButton
-                      name="oidc.account.unlink"
-                      busy={action.busy}
-                      aria-label={`${t('oidc.account.unlink')}: ${provider.label}`}
-                      onClick={() =>
-                        ask({
-                          title: t('confirm.oidcLink.title'),
-                          text: t('confirm.oidcLink.text', { name: iso(provider.label) }),
-                          confirm: t('confirm.oidcLink.confirm'),
-                          icon: 'Unlink',
-                          run: async () => run(() => oidcApi.unlink(provider.slug), t('me.oidc.unlinkedFrom', { name: provider.label })),
-                        })
-                      }
-                    />
-                  )}
-                  {!provider.linked && me.sign_in === 'password' && (
-                    <AccountButton
-                      name="oidc.account.link"
-                      busy={action.busy}
-                      aria-label={`${t('oidc.account.link')}: ${provider.label}`}
-                      onClick={() => {
-                        setPassword('')
-                        setLinkProblem(null)
-                        setLinking(provider)
-                      }}
-                    />
-                  )}
-                </span>
-              }
-            />
-          )
+    <>
+      <MyProviders<MyProvider>
+        t={t}
+        calls={PROVIDER_CALLS}
+        problem={problemText}
+        linked={params.get('linked')}
+        error={params.get('error')}
+        askUnlink={(provider) => ({
+          title: t('confirm.oidcLink.title'),
+          text: t(withPassword ? 'confirm.oidcLink.text' : 'confirm.oidcLink.textProvider', { name: iso(provider.label) }),
+          confirm: t('confirm.oidcLink.confirm'),
         })}
-      </Rows>
+        extra={(provider, reload) =>
+          provider.linked && provider.address && withPassword
+            ? {
+                sub: t('me.oidc.addressOffer', { provider: provider.label, address: provider.address }),
+                action: (
+                  <Button
+                    kind="secondary"
+                    size="sm"
+                    icon="Mail"
+                    busy={action.busy}
+                    onClick={() =>
+                      void action.run(async () => {
+                        await oidcApi.takeAddress(provider.slug)
+                        await refresh()
+                        await reload()
+                      }, t('me.oidc.addressTaken'))
+                    }
+                  >
+                    {t('me.oidc.takeAddress')}
+                  </Button>
+                ),
+              }
+            : null
+        }
+      />
       <Outcome problem={action.problem} done={action.done} values={action.values} />
-      {linking && (
-        <ConfirmDialog
-          title={`${t('oidc.account.link')}: ${linking.label}`}
-          text={t('oidc.account.text')}
-          confirm={confirmOf('oidc.account.link', t('oidc.account.link'))}
-          cancel={t('common.cancel')}
-          closeLabel={t('common.close')}
-          busy={linkBusy}
-          error={linkProblem ? errorText(linkProblem) : undefined}
-          confirmDisabled={!password}
-          onCancel={() => setLinking(null)}
-          onConfirm={() => {
-            setLinkBusy(true)
-            setLinkProblem(null)
-            oidcApi.link(linking.slug, password).then(
-              ({ url }) => window.location.assign(url),
-              (error) => {
-                setLinkProblem(error instanceof ApiError ? error.code : 'internal_error')
-                setLinkBusy(false)
-              },
-            )
-          }}
-        >
-          <Field label={t(FIELDS.password.label)} type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" />
-        </ConfirmDialog>
-      )}
-      {dialog}
-    </Box>
+    </>
   )
 }

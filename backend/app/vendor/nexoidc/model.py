@@ -109,6 +109,9 @@ class Identity:
     name: str | None = None
     #: The claim ``picture`` (since 1.1.0): the address of the person's picture at the provider, for display only.
     picture: str | None = None
+    #: Since 1.4.0 the claim ``auth_time`` of the id_token: when the person last typed their password (or the like) at
+    #: the provider, in seconds since the epoch; None when the provider does not say.
+    auth_time: int | None = None
 
 
 @dataclass(frozen=True)

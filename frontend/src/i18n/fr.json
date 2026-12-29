@@ -234,8 +234,6 @@
     },
     "justNow": "à l'instant",
     "oidc": {
-      "linkedTo": "Votre compte est lié à {{name}}.",
-      "unlinkedFrom": "Délié de {{name}}.",
       "addressOffer": "{{provider}} vous connaît sous {{address}}. nexpaper doit-il reprendre cette adresse ?",
       "takeAddress": "La reprendre",
       "addressTaken": "L'adresse est maintenant celle de votre compte. Confirmez-la sous Profil, elle servira alors aussi pour les documents envoyés par courriel."
@@ -2051,6 +2049,7 @@
     "oidcLink": {
       "title": "Délier le compte ?",
       "text": "Ensuite, vous ne vous connecterez plus avec {{name}}, mais avec votre mot de passe. Le lien pourra être rétabli plus tard.",
+      "textProvider": "Ensuite, vous ne vous connecterez plus avec {{name}}, mais avec un autre fournisseur lié. Le lien pourra être rétabli plus tard.",
       "confirm": "Délier"
     },
     "tag": {

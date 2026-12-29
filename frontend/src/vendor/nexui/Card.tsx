@@ -123,6 +123,15 @@ export function Rows({ children, label, testId }: { children: ReactNode; label?:
   )
 }
 
+/**
+ * Since 1.8.1 the name stands whole on a phone (below 640 px): it takes the width its text needs, and what no longer fits
+ * beside it (the button, then the badge) goes to a second line at the right edge. Before, the name got what badge and
+ * button left over ("P… ID"). Wider pages are as they were.
+ */
+const ROW = 'flex flex-wrap items-center gap-x-3 gap-y-1 py-2 max-sm:justify-end'
+/** The name beside a symbol (16 px and the gap of 12 px): never wider than the rest of the line, so it stays beside it. */
+const ROW_NAME = 'min-w-0 flex-1 truncate max-sm:max-w-[calc(100%-1.75rem)] max-sm:basis-auto max-sm:[overflow-wrap:break-word]'
+
 export function Row({
   icon,
   lead,
@@ -155,11 +164,11 @@ export function Row({
   if (lead !== undefined || filled(sub)) {
     // Since 0.1.1: picture, then name and badges with the second line under them, the button at the end.
     return (
-      <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2" data-testid={testId}>
+      <li className={ROW} data-testid={testId}>
         {front}
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 max-sm:min-w-28">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span className={`${PLAIN} min-w-0 truncate text-sm leading-5 font-medium text-[var(--nexui-text)]`}>{name}</span>
+            <span className={`${PLAIN} min-w-0 truncate max-sm:[overflow-wrap:break-word] text-sm leading-5 font-medium text-[var(--nexui-text)]`}>{name}</span>
             {badge}
           </div>
           {filled(sub) && <span className={`${SUB} mt-0.5`}>{sub}</span>}
@@ -171,9 +180,9 @@ export function Row({
     )
   }
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2" data-testid={testId}>
+    <li className={ROW} data-testid={testId}>
       {front}
-      <span className={`${PLAIN} min-w-0 flex-1 truncate text-sm leading-5 text-[var(--nexui-text)]`}>{name}</span>
+      <span className={`${PLAIN} ${ROW_NAME} text-sm leading-5 text-[var(--nexui-text)]`}>{name}</span>
       {badge}
       {detail && <span className={`${PLAIN} text-xs leading-4 ${MUTED}`}>{detail}</span>}
       {action}

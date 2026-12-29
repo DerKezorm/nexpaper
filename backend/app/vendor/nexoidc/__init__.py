@@ -11,6 +11,7 @@ What lives here:
 - ``attempt``: the signed attempt cookie and the single use of a ``state``;
 - ``flow``: start and return as plain redirects and cookies;
 - ``accounts``: who the identity is, linking, unlinking, the second factor;
+- ``linking``: the two steps of a linking, also for an account without a password (since 1.4.0);
 - ``providers``: the provider list, issuer changes, removal;
 - ``migrate``: from one provider in the settings to the list; the way back (way_back, anchor), up again (resync);
 - ``authentik``: the button and the blueprint;
@@ -41,7 +42,7 @@ from .model import (
 )
 from .tls import warm
 
-__version__ = "1.3.0"
+__version__ = "1.4.0"
 
 __all__ = [
     "CODES",

@@ -283,7 +283,8 @@ def test_an_address_from_a_provider_never_decides_whose_vault_a_mail_reaches(
     assert error_in(link(member, provider, PASSWORD, sub="person-6", email="tom@example.com",
                          email_verified=True)) is None
     offered = member.get("/api/v1/oidc/me").json()
-    assert offered == [{"slug": "sso", "label": "SSO", "linked": True, "address": "tom@example.com"}]
+    assert offered == [{"slug": "sso", "label": "SSO", "managed": "", "linked": True, "only": False,
+                        "confirm": "password", "confirm_label": "", "address": "tom@example.com"}]
     # With the own password, as every change of address (the shared account module).
     taken = member.post("/api/v1/oidc/me/address", json={"slug": "sso", "password": PASSWORD})
     assert taken.status_code == 200 and taken.json()["email"] == "tom@example.com"
@@ -325,6 +326,65 @@ def test_an_address_the_person_confirmed_is_never_replaced_by_the_providers(
     with SessionLocal() as db:
         row = db.scalar(select(Account).where(Account.name == "lea"))
         assert row is not None and row.email == "lea@home.example.com" and row.email_confirmed_at is not None
+
+
+# --- Linking without a password (oidc 1.4.0) ---------------------------------------------------------------------------
+
+
+def _lea_and_another_provider(client: TestClient, provider: FakeProvider) -> tuple[TestClient, FakeProvider]:
+    """``lea`` came through ``sso`` and has no password; ``new`` is a second active provider."""
+    configure(client, provider, auto_create=True)
+    other = provider.network.add(FakeProvider("https://new.example.com"))  # type: ignore[attr-defined]
+    other.person = {"sub": "new-lea", "preferred_username": "lea"}
+    configure(client, other, slug="new", label="New", auto_create=False)
+    lea = fresh_browser()
+    assert location(sign_in_via_oidc(lea, provider, sub="person-5", preferred_username="lea")) == "/"
+    assert who(lea) == "lea"
+    return lea, other
+
+
+def _subjects(name: str) -> set[str]:
+    with SessionLocal() as db:
+        return set(db.scalars(select(OidcLink.subject).join(Account, Account.id == OidcLink.account_id)
+                              .where(Account.name == name)))
+
+
+def test_the_account_says_how_it_confirms_never_the_request(
+    client: TestClient, operator: Account, provider: FakeProvider
+) -> None:
+    lea, other = _lea_and_another_provider(client, provider)
+    tom = fresh_browser()
+    sign_in(tom, make_account("tom"))
+    assert error_in(link(tom, provider, PASSWORD, sub="person-6")) is None
+    # tom has a password: none sent is a wrong one, although his provider could confirm him.
+    refused = tom.post("/api/v1/oidc/new/link", json={"password": ""})
+    assert refused.status_code == 401 and refused.json()["detail"]["code"] == "wrong_password", refused.text
+    assert "set-cookie" not in refused.headers
+    straight = tom.post("/api/v1/oidc/new/link", json={"password": PASSWORD}).json()["url"]
+    assert straight.startswith(f"{other.base}/authorize?")
+    # lea has none: one sent along changes nothing, her provider confirms her.
+    for sent in ("", PASSWORD):
+        url = lea.post("/api/v1/oidc/new/link", json={"password": sent}).json()["url"]
+        assert url.startswith(f"{provider.base}/authorize?") and "max_age=300" in url
+
+
+@pytest.mark.parametrize("step", ["confirm", "link"])
+def test_a_session_still_setting_up_its_second_factor_finishes_neither_step(
+    client: TestClient, operator: Account, provider: FakeProvider, step: str
+) -> None:
+    lea, other = _lea_and_another_provider(client, provider)
+    provider.person = {"sub": "person-5", "preferred_username": "lea"}
+    url, fake = lea.post("/api/v1/oidc/new/link", json={"password": ""}).json()["url"], provider
+    if step == "link":
+        url, fake = location(come_back(lea, provider, url)), other
+        assert url.startswith(f"{other.base}/authorize?")
+    with SessionLocal() as db:
+        lea_id = db.scalar(select(Account.id).where(Account.name == "lea"))
+        db.query(AuthSession).filter(AuthSession.account_id == lea_id).update({"stage": "setup"})
+        db.commit()
+    back = come_back(lea, fake, url)
+    assert location(back) == "/settings/security?error=oidc_link_mismatch"
+    assert _subjects("lea") == {"person-5"}
 
 
 # --- Token ways (Besonderheit 3) --------------------------------------------------------------------------------------

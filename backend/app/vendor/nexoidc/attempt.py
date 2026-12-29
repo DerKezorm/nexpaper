@@ -33,7 +33,10 @@ ATTEMPT_MINUTES = 10
 SIGN_IN = "sign_in"
 LINK = "link"
 INVITE = "invite"
-PURPOSES = (SIGN_IN, LINK, INVITE)
+#: Since 1.4.0: an account without a password signs in once more at a provider it is linked to, before it goes on to
+#: the provider it wants to link (``linking.py``).
+CONFIRM = "confirm"
+PURPOSES = (SIGN_IN, LINK, INVITE, CONFIRM)
 
 
 @dataclass(frozen=True)
@@ -48,6 +51,16 @@ class Started:
     redirect_uri: str
     link_account_id: int | None = None
     invite: str | None = None
+    #: ``CONFIRM``: the entry to link after the confirmation.
+    then_provider_id: int | None = None
+    #: When the attempt was started (seconds since the epoch).
+    started_at: int = 0
+
+    @property
+    def linking(self) -> bool:
+        """Since 1.4.0: the attempt is one of the two steps of a linking (``LINK`` or the ``CONFIRM`` before it); its
+        return goes to ``linking.finish``, never to ``accounts.sign_in``."""
+        return self.purpose in (LINK, CONFIRM)
 
 
 def _key() -> bytes:
@@ -67,6 +80,7 @@ def pack(
     redirect_uri: str,
     link_account_id: int | None = None,
     invite: str | None = None,
+    then_provider_id: int | None = None,
 ) -> str:
     """The attempt as a signed, short-lived cookie value."""
     if purpose not in PURPOSES:
@@ -86,6 +100,8 @@ def pack(
         payload["link"] = link_account_id
     if invite is not None:
         payload["invite"] = invite
+    if then_provider_id is not None:
+        payload["then"] = then_provider_id
     return jwt.encode(payload, _key(), algorithm="HS256")
 
 
@@ -107,12 +123,16 @@ def read(value: str | None) -> Started | None:
             redirect_uri=str(data["redirect"]),
             link_account_id=int(data["link"]) if data.get("link") is not None else None,
             invite=str(data["invite"]) if data.get("invite") is not None else None,
+            then_provider_id=int(data["then"]) if data.get("then") is not None else None,
+            started_at=int(data["iat"]),
         )
     except (KeyError, TypeError, ValueError):
         return None
     if started.purpose not in PURPOSES or not started.state or not started.nonce or not started.verifier:
         return None
-    if started.purpose == LINK and started.link_account_id is None:
+    if started.linking and started.link_account_id is None:
+        return None
+    if started.purpose == CONFIRM and started.then_provider_id is None:
         return None
     if started.purpose == INVITE and not started.invite:
         return None

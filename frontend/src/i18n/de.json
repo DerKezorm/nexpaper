@@ -234,8 +234,6 @@
     },
     "justNow": "gerade eben",
     "oidc": {
-      "linkedTo": "Dein Konto ist mit {{name}} verknüpft.",
-      "unlinkedFrom": "Die Verknüpfung mit {{name}} ist gelöst.",
       "addressOffer": "{{provider}} kennt dich als {{address}}. Soll nexpaper diese Adresse nehmen?",
       "takeAddress": "Übernehmen",
       "addressTaken": "Die Adresse gilt jetzt für dein Konto. Bestätige sie unter Profil, dann zählt sie auch für Dokumente per Mail."
@@ -2051,6 +2049,7 @@
     "oidcLink": {
       "title": "Verknüpfung lösen?",
       "text": "Du meldest dich danach nicht mehr über {{name}} an, sondern mit Passwort. Die Verknüpfung lässt sich später neu herstellen.",
+      "textProvider": "Du meldest dich danach nicht mehr über {{name}} an, sondern über einen anderen verknüpften Anbieter. Die Verknüpfung lässt sich später neu herstellen.",
       "confirm": "Verknüpfung lösen"
     },
     "tag": {

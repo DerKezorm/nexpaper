@@ -32,7 +32,7 @@ beforeEach(async () => {
   auth.me = me
   server.answers = {
     'GET /api/v1/auth/methods': { password: true, providers: [{ slug: 'authentik', label: 'authentik' }], passkeys: true },
-    'GET /api/v1/oidc/me': [{ slug: 'authentik', label: 'authentik', linked: true, address: null }],
+    'GET /api/v1/oidc/me': [{ slug: 'authentik', label: 'authentik', managed: 'authentik', linked: true, only: false, confirm: 'password', confirm_label: '', address: null }],
     'GET /api/v1/auth/passkeys': [],
     'GET /api/v1/auth/sessions': [],
     // The module's list of keys (schluessel 1.0.0, `/api/v1/connections/keys`), with a key that only uploads.

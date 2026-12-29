@@ -3,7 +3,7 @@
     "frontend/src/vendor/nexui/About.tsx": "sha256-DJDFGPCPZMjEprK1ADZarF78gW8hGs/cpVJ9iWb43AA=",
     "frontend/src/vendor/nexui/Avatar.tsx": "sha256-A7ONEhFXqDCJ4UAxzADYCA+qHi6Dje+T2rgHXDdwA9Y=",
     "frontend/src/vendor/nexui/Button.tsx": "sha256-gcLags20/4oyB5m30dh2vj2gJuc8MItSiPZGbYMwtj4=",
-    "frontend/src/vendor/nexui/Card.tsx": "sha256-bvrKSaiwtrApbblPZXqeiHKExmlXgeTjpyPtajgnw/k=",
+    "frontend/src/vendor/nexui/Card.tsx": "sha256-0FVD4cN9vo4IBf+3Kdkcc02yWcXeBuBiwYt5dRX01Fc=",
     "frontend/src/vendor/nexui/Chip.tsx": "sha256-ZEetk95QZfDbyRd5oR0BVpCWzenIYMm4sQe4yfEDHvI=",
     "frontend/src/vendor/nexui/Collapsible.tsx": "sha256-ux93oQAlamrTE6Z511s4qeUJ9c4yove3gxsBlHQQSQs=",
     "frontend/src/vendor/nexui/ColorField.tsx": "sha256-pPEv60MYvScqJXv2HqC0QqJJOBYEPfwAPXBKyeSJ0JM=",
@@ -26,7 +26,7 @@
     "frontend/src/vendor/nexui/index.ts": "sha256-4Z62Rm9ecriNPW9dCeRUHpvb5Hc1l8TMBhDNtC7pML0=",
     "frontend/src/vendor/nexui/nexBrand.ts": "sha256-g1kZkxm1ObzgpK+MQBVLRl+gFi2/n69wRR+IWmkAzUE=",
     "frontend/src/vendor/nexui/nexui.symbols.test.tsx": "sha256-iktzPfMWlkH5JnFcoMw0xyU1Rojs591H8h30dT6luHk=",
-    "frontend/src/vendor/nexui/nexui.test.tsx": "sha256-fRb/iGl75kKaC8IRdrNTyf6lgINElbfgoJiJD77Ln18=",
+    "frontend/src/vendor/nexui/nexui.test.tsx": "sha256-XYmwOrG4+5RUmQSZIHhDEf5h7FfGDiffBe3LBsdritA=",
     "frontend/src/vendor/nexui/searchKeys.ts": "sha256-oGs1VERARUjt3RyABTeAj7g6ryKjo4of3gTW45LYJbk=",
     "frontend/src/vendor/nexui/styles.ts": "sha256-8JqU6nYkFqI8KGmP77RpKR/eA0RbxATHHFRDAYPUKss=",
     "frontend/src/vendor/nexui/symbolCatalogue.ts": "sha256-k9V+pCgpruxrJOWJPRxe9euKpUuGOR9c37I8/otG1rY=",
@@ -43,5 +43,5 @@
     "tailwindcss": ">=4.1.0"
   },
   "vendor_path": "frontend/src/vendor/nexui",
-  "version": "1.8.0"
+  "version": "1.8.1"
 }

@@ -27,6 +27,9 @@ export const OIDC_ERROR_CODES = [
   'oidc_subject_taken',
   'oidc_only_account',
   'oidc_link_mismatch',
+  'oidc_confirm_unavailable',
+  'oidc_confirm_mismatch',
+  'oidc_confirm_stale',
   'invite_invalid',
   'account_blocked',
   'too_many_attempts',
@@ -305,4 +308,44 @@ export function movedOrder<T>(ids: readonly T[], from: number, to: number): T[] 
   if (taken === undefined) return null
   order.splice(to, 0, taken)
   return order
+}
+
+// --- Since 1.4.0: the providers of the own account (``MyProviders.tsx``; an app without the ui kit takes these parts) --
+
+/** A row of ``GET <api>/oidc/me`` as the server's ``linking.overview`` makes it. */
+export interface MyOidcProvider {
+  slug: string
+  label: string
+  /** "" by hand, "authentik" through the button. */
+  managed?: string
+  linked: boolean
+  /** The account's last way in: "Unlink" stays away, ``oidc.account.only`` says why. */
+  only: boolean
+  /** How the account proves itself before it links this one: with its password, with a sign-in at ``confirm_label``,
+   * or not at all (no "Link"). */
+  confirm: 'password' | 'provider' | 'none'
+  confirm_label: string
+}
+
+/** The two buttons of a row, as konten's ``BUTTONS`` has them. */
+export const OIDC_ACCOUNT_BUTTONS = {
+  'oidc.account.link': { kind: 'secondary', icon: 'Link', size: 'sm' },
+  'oidc.account.unlink': { kind: 'danger', icon: 'Unlink', size: 'sm' },
+} as const satisfies Record<string, { kind: 'primary' | 'secondary' | 'danger'; icon: string; size?: 'sm' }>
+
+/** The sentence at the top of the box: how this account confirms itself. The first row that can still be linked
+ * decides; with everything linked, the first one. */
+export function accountHint(rows: readonly MyOidcProvider[]): { key: string; values: { name: string } } {
+  const row = rows.find((entry) => !entry.linked) ?? rows[0]
+  const values = { name: row?.confirm_label ?? '' }
+  if (row?.confirm === 'provider') return { key: 'oidc.account.textProvider', values }
+  return { key: row?.confirm === 'none' && !row.linked ? 'oidc.account.textNone' : 'oidc.account.text', values }
+}
+
+/** What the dialog of "Link" says, and whether it asks for the password (else ``""`` is sent as the password). */
+export function linkQuestion(row: MyOidcProvider): { key: string; values: { name: string }; password: boolean } {
+  const values = { name: row.confirm_label }
+  return row.confirm === 'password'
+    ? { key: 'oidc.account.text', values, password: true }
+    : { key: 'oidc.account.confirmFirst', values, password: false }
 }
