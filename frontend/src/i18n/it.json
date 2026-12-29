@@ -1096,7 +1096,7 @@
       "lastDeferred_one": "{{count}} messaggio verrà controllato domani.",
       "lastDeferred_other": "{{count}} messaggi verranno controllati domani.",
       "authServer": "Server attendibile per la verifica dei mittenti",
-      "authServerHint": "Conta solo il suo verdetto: se indica dmarc=fail, il messaggio viene considerato di mittente sconosciuto. Se vuoto: il dominio dell'indirizzo della casella di posta. Per una casella ospitata presso un provider inserisci il nome del provider, ad esempio mx.google.com."
+      "authServerHint": "Conta solo il suo verdetto: se indica dmarc=fail, il messaggio viene considerato di mittente sconosciuto. Se vuoto: il dominio dell'indirizzo della casella di posta. Per una casella ospitata presso un provider inserisci il nome che segue \"Authentication-Results:\" nelle intestazioni di un'e-mail, ad esempio mx.google.com o incoming_mbo."
     },
     "mine": {
       "mailTitle": "Ricezione via e-mail",
@@ -1135,6 +1135,7 @@
       "mailbox_off": "La casella di posta è disattivata.",
       "mail_incomplete": "Mancano ancora server, nome utente o password.",
       "mail_host_invalid": "Nome del server di posta non valido.",
+      "mail_auth_server_invalid": "Questo non può essere un nome dell'intestazione \"Authentication-Results\". Inserisci solo il nome prima del primo punto e virgola, senza spazi.",
       "mail_folder_invalid": "Nome della cartella non valido.",
       "mail_plain_not_local": "Senza TLS è consentito solo un server di posta locale (127.0.0.1).",
       "mail_address_refused": "nexpaper non può contattare questo indirizzo.",

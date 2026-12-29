@@ -1096,7 +1096,7 @@
       "lastDeferred_one": "{{count}} Mail wartet auf morgen.",
       "lastDeferred_other": "{{count}} Mails warten auf morgen.",
       "authServer": "Vertrauter Server für Absenderprüfung",
-      "authServerHint": "Nur sein Urteil zählt: Sagt er dmarc=fail, gilt die Mail als unbekannt. Leer: die Domain der Postfach-Adresse. Bei gehosteten Postfächern den Namen des Anbieters eintragen, etwa mx.google.com."
+      "authServerHint": "Nur sein Urteil zählt: Sagt er dmarc=fail, gilt die Mail als unbekannt. Leer: die Domain der Postfach-Adresse. Bei gehosteten Postfächern den Namen eintragen, der in den Kopfzeilen einer Mail gleich nach „Authentication-Results:“ steht, etwa mx.google.com oder incoming_mbo."
     },
     "mine": {
       "mailTitle": "Per Mail",
@@ -1135,6 +1135,7 @@
       "mailbox_off": "Das Postfach ist ausgeschaltet.",
       "mail_incomplete": "Server, Benutzer und Passwort fehlen noch.",
       "mail_host_invalid": "Das ist kein Name eines Mailservers.",
+      "mail_auth_server_invalid": "Das kann kein Name aus der Kopfzeile „Authentication-Results“ sein. Trage nur den Namen vor dem ersten Semikolon ein, ohne Leerzeichen.",
       "mail_folder_invalid": "Das ist kein Name eines Ordners.",
       "mail_plain_not_local": "Ohne TLS geht es nur zu einem Mailserver auf diesem Rechner (127.0.0.1).",
       "mail_address_refused": "Diese Adresse erreicht nexpaper nie.",

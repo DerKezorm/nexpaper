@@ -1096,7 +1096,7 @@
       "lastDeferred_one": "{{count}} courriel attend jusqu'à demain.",
       "lastDeferred_other": "{{count}} courriels attendent jusqu'à demain.",
       "authServer": "Serveur de confiance pour vérifier les expéditeurs",
-      "authServerHint": "Seul son verdict compte : s'il indique dmarc=fail, le courriel est considéré comme inconnu. Vide : le domaine de l'adresse de la boîte aux lettres. Pour une boîte hébergée, saisissez le nom du fournisseur, par exemple mx.google.com."
+      "authServerHint": "Seul son verdict compte : s'il indique dmarc=fail, le courriel est considéré comme inconnu. Vide : le domaine de l'adresse de la boîte aux lettres. Pour une boîte hébergée, saisissez le nom qui suit « Authentication-Results: » dans les en-têtes d'un courriel, par exemple mx.google.com ou incoming_mbo."
     },
     "mine": {
       "mailTitle": "Par courriel",
@@ -1135,6 +1135,7 @@
       "mailbox_off": "La boîte aux lettres est désactivée.",
       "mail_incomplete": "Le serveur, l'utilisateur et le mot de passe manquent encore.",
       "mail_host_invalid": "Ce n'est pas le nom d'un serveur de courriel.",
+      "mail_auth_server_invalid": "Ce ne peut pas être un nom de l'en-tête « Authentication-Results ». Saisissez seulement le nom avant le premier point-virgule, sans espaces.",
       "mail_folder_invalid": "Ce n'est pas le nom d'un dossier.",
       "mail_plain_not_local": "Sans TLS, seul un serveur de courriel sur cette machine (127.0.0.1) est joint.",
       "mail_address_refused": "nexpaper ne joint jamais cette adresse.",

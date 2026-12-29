@@ -98,6 +98,9 @@ context: Callable[[], ssl.SSLContext] = ssl.create_default_context
 
 _HOST = re.compile(r"^(?=.{1,253}$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
                    r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.?$")
+#: What a server may call itself in ``Authentication-Results`` (the authserv-id of RFC 8601, a token of RFC 2045): it
+#: need not be a host name, mailbox.org writes ``incoming_mbo``. No spaces, line breaks, semicolons, quotes or brackets.
+_AUTHSERV = re.compile(r"[A-Za-z0-9!#$%&'*+.^_`{|}~-]{1,253}")
 _FOLDER = re.compile(r"^[\x20-\x7e]{1,200}$")
 _UID = re.compile(rb"UID (\d+)")
 _SIZE = re.compile(rb"RFC822\.SIZE (\d+)")
@@ -106,6 +109,7 @@ MESSAGES = {
     "mailbox_off": "The mailbox is switched off.",
     "mail_incomplete": "The mailbox is not set up completely.",
     "mail_host_invalid": "This is not the name of a mail server.",
+    "mail_auth_server_invalid": "This cannot be the name in an Authentication-Results header.",
     "mail_folder_invalid": "This is not the name of a folder.",
     "mail_plain_not_local": "Without TLS only a mail server on this machine (127.0.0.1) is reached.",
     "mail_address_refused": "This address is never reached.",
@@ -119,8 +123,8 @@ MESSAGES = {
     "mail_busy": "The mailbox is being fetched right now. Try again in a moment.",
 }
 STATUS = {"mailbox_off": 409, "mail_incomplete": 409, "mail_busy": 409, "mail_host_invalid": 422,
-          "mail_folder_invalid": 422, "mail_plain_not_local": 422, "mail_address_refused": 422,
-          "mail_address_private": 422}
+          "mail_auth_server_invalid": 422, "mail_folder_invalid": 422, "mail_plain_not_local": 422,
+          "mail_address_refused": 422, "mail_address_private": 422}
 
 
 class MailFailure(Exception):
@@ -152,6 +156,20 @@ def check_host(text: str) -> str:
     if not _HOST.match(host):
         raise MailFailure("mail_host_invalid")
     return host.rstrip(".").lower()
+
+
+def check_auth_server(text: str) -> str:
+    """The name of the trusted server as it stands in ``Authentication-Results``: a host name or an address, else any
+    other name a server may give itself there; ``MailFailure("mail_auth_server_invalid")`` else. It is only ever
+    compared, nexpaper never connects to it."""
+    try:
+        return check_host(text)
+    except MailFailure:
+        pass
+    name = (text or "").strip().rstrip(".").lower()
+    if not _AUTHSERV.fullmatch(name):
+        raise MailFailure("mail_auth_server_invalid")
+    return name
 
 
 def check_folder(text: str) -> str:
@@ -701,21 +719,27 @@ def _authserv(value: str) -> tuple[str, str]:
     return (words[0].strip().lower().rstrip(".") if words else ""), rest.lower()
 
 
-def failed_check(auth: list[str], mailbox: str, trusted: str = "") -> bool:
-    """Whether the server that received the mail says the sender failed DMARC. Only headers written by the trusted
-    server count (the name the operator set, else the domain of the mailbox's address, each with the names below it);
-    anybody can write such a header into a mail they send, so all others are ignored. ``spf=fail`` alone does not count:
-    a forwarded mail fails SPF and still passes DMARC."""
+def _trusted_results(auth: list[str], mailbox: str, trusted: str) -> list[str]:
+    """What the trusted server wrote in the ``Authentication-Results`` headers of a mail, top to bottom, all others
+    left out. The trusted server is the name the operator set, else the domain of the mailbox's address, each with the
+    names below it. A name that is no host name (``incoming_mbo``) has none below it: only the very same name counts."""
     name = (trusted or mailbox.rpartition("@")[2]).strip().lower().rstrip(".")
     if not name:
-        return False
+        return []
+    below = "." + name if not trusted or _HOST.match(name) else None
+    found = []
     for value in auth:
         server, rest = _authserv(value)
-        if server != name and not server.endswith("." + name):
-            continue
-        if re.search(r"\bdmarc\s*=\s*fail\b", rest):
-            return True
-    return False
+        if server == name or (below is not None and server.endswith(below)):
+            found.append(rest)
+    return found
+
+
+def failed_check(auth: list[str], mailbox: str, trusted: str = "") -> bool:
+    """Whether the server that received the mail says the sender failed DMARC. Only headers written by the trusted
+    server count (``_trusted_results``); anybody can write such a header into a mail they send, so all others are
+    ignored. ``spf=fail`` alone does not count: a forwarded mail fails SPF and still passes DMARC."""
+    return any(re.search(r"\bdmarc\s*=\s*fail\b", rest) for rest in _trusted_results(auth, mailbox, trusted))
 
 
 _DMARC = re.compile(r"\bdmarc\s*=\s*([a-z]+)([^;]*)")
@@ -728,15 +752,11 @@ def passed_check(auth: list[str], mailbox: str, sender: str, trusted: str = "") 
     and none of its headers says anything else about DMARC (a sender may write a header with the trusted name too; a
     ``pass`` of its own beside the real verdict does not help it). No verdict, ``none``, ``temperror``, ``permerror``,
     ``fail`` or a ``pass`` for another domain is no pass."""
-    name = (trusted or mailbox.rpartition("@")[2]).strip().lower().rstrip(".")
     domain = sender.rpartition("@")[2].strip().casefold().rstrip(".")
-    if not name or not domain or "@" not in sender:
+    if not domain or "@" not in sender:
         return False
     passed = False
-    for value in auth:
-        server, rest = _authserv(value)
-        if server != name and not server.endswith("." + name):
-            continue
+    for rest in _trusted_results(auth, mailbox, trusted):
         for verdict, detail in _DMARC.findall(rest):
             if verdict != "pass":
                 return False

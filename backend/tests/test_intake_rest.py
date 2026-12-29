@@ -157,8 +157,43 @@ def test_the_trusted_server_and_only_its_dmarc_verdict_count(mailbox: imap_serve
     assert owner_names() == [owner]
 
 
-def test_the_trusted_server_is_a_name(client: TestClient, operator: Account) -> None:
-    answer = client.put("/api/v1/settings/intake", json={"mail_auth_server": "mx.google.com; dmarc=pass"})
+@pytest.mark.parametrize("typed", [
+    "mx.google.com; dmarc=pass", "incoming_mbo;", "incoming mbo", "incoming\tmbo", "incoming\nmbo", "incoming\r\nmbo",
+    "incoming_mbo\r\nX: y", "incoming\u00a0mbo", "incoming\u2028mbo", "incoming\x00mbo", '"incoming_mbo"',
+    "incoming_mbo (mailbox.org)", "Authentication-Results: incoming_mbo", "eingänge_mbo", ".", "..", "a_" * 127,
+    "_" + "a" * 300,
+])
+def test_the_trusted_server_is_a_name(client: TestClient, operator: Account, typed: str) -> None:
+    answer = client.put("/api/v1/settings/intake", json={"mail_auth_server": typed})
+    assert answer.status_code == 422
+    if len(typed) <= 255:
+        assert answer.json()["detail"]["code"] == "mail_auth_server_invalid"
+        assert answer.json()["detail"]["fields"] == ["mail_auth_server"]
+    assert client.get("/api/v1/settings/intake").json()["mail"]["auth_server"] == ""
+
+
+@pytest.mark.parametrize(("typed", "kept"), [
+    ("incoming_mbo", "incoming_mbo"),
+    (" Incoming_MBO ", "incoming_mbo"),
+    ("a_b.example.com", "a_b.example.com"),
+    ("incoming", "incoming"),
+    ("MX.Google.com.", "mx.google.com"),
+    ("192.0.2.7", "192.0.2.7"),
+    ("[2001:db8::7]", "2001:db8::7"),
+    ("a_" * 126, "a_" * 126),
+    ("", ""),
+])
+def test_the_trusted_server_need_not_be_a_host_name(client: TestClient, operator: Account, typed: str,
+                                                    kept: str) -> None:
+    """RFC 8601: the name a server gives itself in Authentication-Results is a token; mailbox.org writes
+    ``incoming_mbo`` (issue 17)."""
+    for value in (typed, kept):  # what is kept can be saved again: the card sends it with every change
+        answer = client.put("/api/v1/settings/intake", json={"mail_auth_server": value})
+        assert answer.status_code == 200 and answer.json()["mail"]["auth_server"] == kept
+
+
+def test_the_mail_server_itself_still_has_to_be_a_host_name(client: TestClient, operator: Account) -> None:
+    answer = client.put("/api/v1/settings/intake", json={"mail_host": "incoming_mbo"})
     assert answer.status_code == 422 and answer.json()["detail"]["code"] == "mail_host_invalid"
 
 

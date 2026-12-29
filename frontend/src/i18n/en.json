@@ -1096,7 +1096,7 @@
       "lastDeferred_one": "{{count}} mail waits for tomorrow.",
       "lastDeferred_other": "{{count}} mails wait for tomorrow.",
       "authServer": "Trusted server for checking senders",
-      "authServerHint": "Only its verdict counts: when it says dmarc=fail, the mail counts as unknown. Empty: the domain of the mailbox's address. For a hosted mailbox enter the provider's name, such as mx.google.com."
+      "authServerHint": "Only its verdict counts: when it says dmarc=fail, the mail counts as unknown. Empty: the domain of the mailbox's address. For a hosted mailbox enter the name that stands right after \"Authentication-Results:\" in the headers of a mail, such as mx.google.com or incoming_mbo."
     },
     "mine": {
       "mailTitle": "By mail",
@@ -1135,6 +1135,7 @@
       "mailbox_off": "The mailbox is switched off.",
       "mail_incomplete": "Server, user and password are still missing.",
       "mail_host_invalid": "This is not the name of a mail server.",
+      "mail_auth_server_invalid": "This cannot be a name from the \"Authentication-Results\" header. Enter only the name before the first semicolon, without spaces.",
       "mail_folder_invalid": "This is not the name of a folder.",
       "mail_plain_not_local": "Without TLS only a mail server on this machine (127.0.0.1) is reached.",
       "mail_address_refused": "nexpaper never reaches this address.",

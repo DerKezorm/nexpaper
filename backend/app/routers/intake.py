@@ -193,9 +193,9 @@ def save_intake(payload: IntakeIn, operator: OperatorAccount, db: DbSession) -> 
             value = value.strip()
             if value:
                 try:
-                    value = intake_mail.check_host(value)
+                    value = intake_mail.check_auth_server(value)
                 except intake_mail.MailFailure as exc:
-                    raise error("mail_host_invalid", str(exc), 422, fields=[key]) from exc
+                    raise error(exc.code, str(exc), 422, fields=[key]) from exc
         elif key == "mail_folder":
             try:
                 value = intake_mail.check_folder(value)

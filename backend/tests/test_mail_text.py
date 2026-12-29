@@ -307,6 +307,67 @@ def test_only_the_trusted_servers_verdict_counts(mailbox: imap_server.Store, tom
     assert not intake_mail.passed_check([PASS], "", sender), "no mailbox and no trusted server: no verdict"
 
 
+#: The header as mailbox.org writes it (issue 17): a name that is no host name, folded over several lines.
+MBO = ("Authentication-Results: incoming_mbo;\r\n\tdkim=pass header.d=example.com header.s=s1 header.b=abc;\r\n"
+       "\tdmarc={} (policy=none) header.from=example.com;\r\n\tspf=pass smtp.mailfrom=tom.privat@example.com\r\n")
+
+
+def mbo_mail(*heads: str) -> bytes:
+    """A mail of Tom without any attachment, with these headers on top, as the receiving server puts them there."""
+    return ("".join(heads) + "From: tom.privat@example.com\r\nTo: paper@example.com\r\nSubject: Bestellung\r\n"
+            "MIME-Version: 1.0\r\nContent-Type: text/plain; charset=\"utf-8\"\r\n"
+            "Content-Transfer-Encoding: 8bit\r\n\r\n" + BODY + "\r\n").encode()
+
+
+def trust(client: TestClient, name: str) -> None:
+    assert client.put("/api/v1/settings/intake", json={"mail_auth_server": name, "mail_text": True}).status_code == 200
+
+
+@pytest.mark.parametrize(("trusted_name", "heads", "texts"), [
+    ("incoming_mbo", [MBO.format("pass")], 1),
+    ("Incoming_MBO", [MBO.format("pass")], 1),
+    # Not entered, the mailbox's domain counts as before, and that is not who wrote the header.
+    ("", [MBO.format("pass")], 0),
+    ("incoming_mbo", [MBO.format("fail")], 0),
+    ("incoming_mbo", [MBO.format("none")], 0),
+    ("incoming_mbo", [], 0),
+    # Only the very same name: nothing in front, behind or below, no part of it.
+    ("incoming_mbo", [MBO.format("pass").replace("incoming_mbo", "incoming_mbo2")], 0),
+    ("incoming_mbo", [MBO.format("pass").replace("incoming_mbo", "xincoming_mbo")], 0),
+    ("incoming_mbo", [MBO.format("pass").replace("incoming_mbo", "evil.incoming_mbo")], 0),
+    ("incoming_mbo", [MBO.format("pass").replace("incoming_mbo", "incoming_mbo.evil.example")], 0),
+    ("incoming_mbo", [MBO.format("pass").replace("incoming_mbo", "incoming")], 0),
+    ("incoming_mbo", [MBO.format("pass").replace("incoming_mbo;", "evil.example; x=incoming_mbo;")], 0),
+    # Several of the same name: every verdict has to be a pass. The server writes its own on top, so a pass the
+    # sender put into the mail beside it changes nothing, however many there are and wherever they stand.
+    ("incoming_mbo", [MBO.format("fail"), MBO.format("pass")], 0),
+    ("incoming_mbo", [MBO.format("pass"), MBO.format("fail")], 0),
+    ("incoming_mbo", [MBO.format("none"), *[MBO.format("pass")] * 20], 0),
+    ("incoming_mbo", [MBO.format("pass"), MBO.format("pass")], 1),
+    # A sender's fail or pass under another name counts in neither direction.
+    ("incoming_mbo", [MBO.format("pass"), MBO.format("fail").replace("incoming_mbo", "mx.example.net")], 1),
+    ("incoming_mbo", [MBO.format("fail"), MBO.format("pass").replace("incoming_mbo", "example.com")], 0),
+])
+def test_a_trusted_server_whose_name_is_no_host_name(mailbox: imap_server.Store, tom: Account, client: TestClient,
+                                                     trusted_name: str, heads: list[str], texts: int) -> None:
+    trust(client, trusted_name)
+    deliver(mailbox, mbo_mail(*heads))
+    done = intake_mail.fetch()
+    assert (done.texts, len(docs())) == (texts, texts)
+    if texts:
+        assert docs()[0].owner_id == tom.id
+    else:
+        assert untouched(mailbox)
+
+
+def test_the_fail_of_a_server_whose_name_is_no_host_name_makes_the_mail_unknown() -> None:
+    fail = "incoming_mbo; dmarc=fail header.from=example.com"
+    assert intake_mail.failed_check([fail], "paper@example.com", "incoming_mbo")
+    assert not intake_mail.failed_check([fail], "paper@example.com")
+    assert not intake_mail.failed_check(["x.incoming_mbo; dmarc=fail"], "paper@example.com", "incoming_mbo")
+    assert intake_mail.failed_check(["incoming_mbo; dmarc=pass", fail], "paper@example.com", "incoming_mbo")
+
+
 @pytest.mark.parametrize("head", ["From: tom.privat@example.com, evil@example.org\r\n",
                                   "From: evil@example.org\r\nFrom: tom.privat@example.com\r\n",
                                   "From: tom.privat@example.com\r\nFrom: evil@example.org\r\n"])

@@ -190,10 +190,26 @@ describe('Server › Inputs', () => {
     server.answers['POST /api/v1/settings/intake/mail/test'] = { mails: 0, after: 'move' }
     await page.show(<IntakeCards />)
     expect(page.text).toContain('/data/eingang/jule/ → Eingang von Julenur lesbar, nexpaper nimmt hier nichts')
-    expect(page.text).toContain('Bei gehosteten Postfächern den Namen des Anbieters eintragen, etwa mx.google.com.')
+    expect(page.text).toContain('gleich nach „Authentication-Results:“ steht, etwa mx.google.com oder incoming_mbo.')
     await page.type(field('Vertrauter Server für Absenderprüfung'), 'mx.google.com')
     await page.click(page.button('Speichern und ausprobieren'))
     expect(server.called('PUT', '/api/v1/settings/intake')!.body).toMatchObject({ mail_auth_server: 'mx.google.com' })
+  })
+
+  it('takes a trusted server whose name is no host name, and says what belongs there when it is refused', async () => {
+    server.answers['GET /api/v1/settings/intake'] = settings()
+    server.fails['PUT /api/v1/settings/intake'] = { status: 422, code: 'mail_auth_server_invalid' }
+    await page.show(<IntakeCards />)
+    await page.type(field('Vertrauter Server für Absenderprüfung'), 'incoming_mbo; dmarc=pass')
+    await page.click(page.button('Speichern und ausprobieren'))
+    expect(page.text).toContain('Trage nur den Namen vor dem ersten Semikolon ein, ohne Leerzeichen.')
+    delete server.fails['PUT /api/v1/settings/intake']
+    server.answers['PUT /api/v1/settings/intake'] = settings({ mail: { auth_server: 'incoming_mbo' } })
+    server.answers['POST /api/v1/settings/intake/mail/test'] = { mails: 0, after: 'move' }
+    await page.type(field('Vertrauter Server für Absenderprüfung'), 'incoming_mbo')
+    await page.click(page.button('Speichern und ausprobieren'))
+    expect(server.calls.filter((call) => call.method === 'PUT').at(-1)!.body).toMatchObject({ mail_auth_server: 'incoming_mbo' })
+    expect(field('Vertrauter Server für Absenderprüfung').value).toBe('incoming_mbo')
   })
 
   it('says when nexpaper may only read in the folder', async () => {

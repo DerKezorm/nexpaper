@@ -343,12 +343,13 @@ waits in the inbox. A browser, a device and a key of scope `upload` may upload; 
 - The operator's side, from a browser only: `GET`/`PUT /settings/intake` (`folder_on`, `folder_path`, `mail_on`,
   `mail_host`, `mail_port`, `mail_security` `tls|starttls|none`, `mail_user`, `mail_password` (never given back),
   `mail_address`, `mail_folder`, `mail_after` `read|move|delete`, `mail_private`, `mail_drop_unknown`,
-  `mail_auth_server`: the server whose `Authentication-Results` count, only `dmarc=fail`; empty: the mailbox domain),
+  `mail_auth_server`: the server whose `Authentication-Results` count, by the name it writes there, which need not be a
+  host name; empty: the mailbox domain),
   `POST /settings/intake/mail/test` (`{"mails", "after"}`: how many are new, and what "afterwards" really does on this
   server; nothing is taken) and `POST /settings/intake/mail/fetch` (`{"mails", "files", "unknown", "passed", "more",
   "skipped", "flagged", "deferred", "dropped", "after"}`). The folder's `problem` is also `folder_readonly` when
   nexpaper may not move or remove files there; each person in `people` carries the same for their subfolder. Refusals: `folder_invalid`, `folder_forbidden`, `folder_missing`, `mailbox_off`,
-  `mail_incomplete`, `mail_host_invalid`, `mail_plain_not_local`, `mail_address_refused`, `mail_address_private` (`422`
+  `mail_incomplete`, `mail_host_invalid`, `mail_auth_server_invalid`, `mail_plain_not_local`, `mail_address_refused`, `mail_address_private` (`422`
   or `409`); `mail_unreachable`, `mail_tls_failed`, `mail_login_failed`, `mail_folder_missing`, `mail_timeout`,
   `mail_protocol` (`502`); `mail_busy` (`409`) while a run is going on.
 

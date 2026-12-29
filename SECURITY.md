@@ -47,8 +47,9 @@ on by itself, every attachment waits in an inbox, and the document remembers whe
 and the subject, shown to its owner and the managers of its vault). An address counts for a person only after the link
 mailed to it was opened; an address that two people confirmed belongs to nobody (the mail goes to the operator, marked
 unknown). When the trusted server wrote an `Authentication-Results` header and it says `dmarc=fail`, the mail counts
-as unknown. The trusted server is the name the operator enters (for a hosted mailbox the provider's, such as
-`mx.google.com`), else the domain of the mailbox's address, each with the names below it. Headers of any other server are
+as unknown. The trusted server is the name the operator enters (for a hosted mailbox the one the provider writes at the
+start of that header, such as `mx.google.com`), else the domain of the mailbox's address, each with the names below it.
+A name that is no host name, such as `incoming_mbo` of mailbox.org, counts only as it stands. Headers of any other server are
 ignored, since a sender can write them; a server that lets forged headers of its own name through is not caught, and
 without the right name entered the check does nothing. `spf=fail` alone does not count: a forwarded mail fails SPF and
 still passes DMARC.
