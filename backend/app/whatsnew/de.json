@@ -1,4 +1,24 @@
 {
+  "1.18.2": {
+    "lead": "Ein Konto ohne Passwort kann jetzt zu einem anderen Anmeldeanbieter wechseln.",
+    "sections": [
+      {
+        "title": "Den Anmeldeanbieter wechseln",
+        "where": "Mein Konto › Sicherheit",
+        "body": "Wer sich nur über einen Anbieter anmeldet, konnte bisher keinen weiteren verknüpfen, weil nexpaper dafür ein Passwort wollte. Jetzt meldest du dich noch einmal beim bisherigen Anbieter an, und es geht gleich weiter zum neuen. Danach lässt sich der alte lösen."
+      },
+      {
+        "title": "Vertrauter Server mit jedem Namen",
+        "where": "Server › Eingänge",
+        "body": "Manche Anbieter nennen sich in den Kopfzeilen einer Mail anders als ihr Mailserver, mailbox.org zum Beispiel incoming_mbo. Das Feld für den vertrauten Server nimmt solche Namen jetzt an. Damit zählt dort die Prüfung der Absender, und auch Mails ohne Anhang lassen sich übernehmen."
+      }
+    ],
+    "smallTitle": "Außerdem",
+    "small": [
+      "Auf dem Handy stehen die Namen der Anmeldeanbieter ganz da.",
+      "Die Datenbank ändert sich nicht."
+    ]
+  },
   "1.18.1": {
     "lead": "Die App für iPhone und iPad lädt auch große Archive wieder vollständig.",
     "sections": [

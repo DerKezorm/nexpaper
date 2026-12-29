@@ -1,4 +1,24 @@
 {
+  "1.18.2": {
+    "lead": "Un account senza password può ora passare a un altro provider di accesso.",
+    "sections": [
+      {
+        "title": "Cambiare provider di accesso",
+        "where": "Il mio account › Sicurezza",
+        "body": "Chi accede solo tramite un provider non poteva collegarne un altro, perché nexpaper chiedeva una password. Ora accedi ancora una volta con il provider attuale e passi subito a quello nuovo. Dopo, quello vecchio si può scollegare."
+      },
+      {
+        "title": "Un server attendibile con qualsiasi nome",
+        "where": "Server › Origini dei documenti",
+        "body": "Nelle intestazioni di un'e-mail alcuni provider usano un nome diverso da quello del loro server di posta, mailbox.org ad esempio incoming_mbo. Il campo del server attendibile ora accetta questi nomi. Così anche lì conta la verifica dei mittenti e si possono acquisire le e-mail senza allegati."
+      }
+    ],
+    "smallTitle": "Inoltre",
+    "small": [
+      "Sul telefono i nomi dei provider di accesso si leggono per intero.",
+      "Il database non cambia."
+    ]
+  },
   "1.18.1": {
     "lead": "L'app per iPhone e iPad carica di nuovo per intero gli archivi grandi.",
     "sections": [

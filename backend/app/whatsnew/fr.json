@@ -1,4 +1,24 @@
 {
+  "1.18.2": {
+    "lead": "Un compte sans mot de passe peut maintenant passer à un autre fournisseur de connexion.",
+    "sections": [
+      {
+        "title": "Changer de fournisseur de connexion",
+        "where": "Mon compte › Sécurité",
+        "body": "Un compte qui se connecte uniquement par un fournisseur ne pouvait pas en associer un autre, car nexpaper demandait un mot de passe. Maintenant, vous vous connectez encore une fois chez le fournisseur actuel et passez directement au nouveau. Ensuite, l'ancien peut être dissocié."
+      },
+      {
+        "title": "Un serveur de confiance, quel que soit son nom",
+        "where": "Serveur › Entrées",
+        "body": "Dans les en-têtes d'un courriel, certains fournisseurs portent un autre nom que leur serveur de courriel, mailbox.org par exemple incoming_mbo. Le champ du serveur de confiance accepte maintenant ces noms. La vérification des expéditeurs y compte donc aussi, et les courriels sans pièce jointe peuvent être acceptés."
+      }
+    ],
+    "smallTitle": "Aussi",
+    "small": [
+      "Sur le téléphone, les noms des fournisseurs de connexion s'affichent en entier.",
+      "La base de données ne change pas."
+    ]
+  },
   "1.18.1": {
     "lead": "L’app iPhone et iPad charge de nouveau entièrement les grandes archives.",
     "sections": [

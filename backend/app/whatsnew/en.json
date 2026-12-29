@@ -1,4 +1,24 @@
 {
+  "1.18.2": {
+    "lead": "An account without a password can now move to another sign-in provider.",
+    "sections": [
+      {
+        "title": "Moving to another sign-in provider",
+        "where": "My account › Security",
+        "body": "Whoever only signs in through a provider could not link another one, because nexpaper asked for a password. Now you sign in once more at the provider you already use and go straight on to the new one. After that the old one can be unlinked."
+      },
+      {
+        "title": "A trusted server of any name",
+        "where": "Server › Inputs",
+        "body": "Some providers call themselves something else in the headers of a mail than their mail server, mailbox.org for example incoming_mbo. The field for the trusted server now takes such names. The check of senders counts there too, and mails without an attachment can be taken."
+      }
+    ],
+    "smallTitle": "Also",
+    "small": [
+      "On a phone the names of the sign-in providers stand in full.",
+      "The database does not change."
+    ]
+  },
   "1.18.1": {
     "lead": "The iPhone and iPad app loads large archives in full again.",
     "sections": [
