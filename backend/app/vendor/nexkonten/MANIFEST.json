@@ -1,6 +1,6 @@
 {
   "files": {
-    "backend/app/vendor/nexkonten/__init__.py": "sha256-58EfbTNtXy8Mn4ScaU35koyH4tlISLLVdEu1bVfJ6do=",
+    "backend/app/vendor/nexkonten/__init__.py": "sha256-9Q/axla3glssUznbQUvs/Z4p9tJ80e86uXxufyWn6DI=",
     "backend/app/vendor/nexkonten/avatars.py": "sha256-zF41PxM+eCD16c/C36xhXzjhRTaBj0MEIIVvwcnNr6A=",
     "backend/app/vendor/nexkonten/brake.py": "sha256-v6SDfEuci3kL2B9FG9mVBdcKuRJ2M/LK33/j7E+bdRM=",
     "backend/app/vendor/nexkonten/common.py": "sha256-PagMDl0ofLZn9Udvz+HMDBOU/REkumbnCYXLnjF3jcc=",
@@ -46,12 +46,12 @@
     "backend/tests/nexkonten/test_nexkonten_vendored.py": "sha256-6X/Zu0wcCmqjt46UbLUtjwvo8Bx06LrZuMbyPFumtb0=",
     "backend/tests/nexkonten/webauthn_device.py": "sha256-67Qt8Bq4aAveF/3aP8YTNjGRGxqzqItI1QQHHrkeEF8=",
     "frontend/src/vendor/nexkonten/AccountCards.tsx": "sha256-TZTNNfVAopH478lSnZHhpWzq2WnxzfGL87wuqd+bVTM=",
-    "frontend/src/vendor/nexkonten/SecurityBoxes.tsx": "sha256-X6YEI23mxovERdk5QPnCI5ppftPaRGag9hY2e+2NDFs=",
+    "frontend/src/vendor/nexkonten/SecurityBoxes.tsx": "sha256-130hp5dmXK6lRXQp8e6/p+PtcjGIYmdqoAU06TcSAsY=",
     "frontend/src/vendor/nexkonten/SignInPage.tsx": "sha256-MxChjNXdovJBBJ5Gr4dzox8iodAFD+UOu5zPByeOY/w=",
-    "frontend/src/vendor/nexkonten/konten.de.json": "sha256-xnXk27CmoejsPuHnXQPjg0kkCUgyGw57BeWrmnWHaHw=",
-    "frontend/src/vendor/nexkonten/konten.en.json": "sha256-MTC6o/n78T4nhoHLFmikRgi1319/yyr3Qbb8+6wbiEs=",
-    "frontend/src/vendor/nexkonten/konten.fr.json": "sha256-VtSuDmnj0m83egU2pLA3lj3cu2HXkBZ5+tuHpsBQANA=",
-    "frontend/src/vendor/nexkonten/konten.it.json": "sha256-053mL0pNX2c3yhApQS/40bGFg1yYo1lapc83S9GfJNs=",
+    "frontend/src/vendor/nexkonten/konten.de.json": "sha256-EpCPL+3AadBSa5srP1dJ5bYCr7cfsyZfBVAxSRiAJAY=",
+    "frontend/src/vendor/nexkonten/konten.en.json": "sha256-h+vgWUechYwZESfgydhHiO0yrz63P7Hz3fWaeMEYxzA=",
+    "frontend/src/vendor/nexkonten/konten.fr.json": "sha256-LujtFYP+PSsc1VRaFpBb0yOjzK/1UYTpY2TMYjhle8Y=",
+    "frontend/src/vendor/nexkonten/konten.it.json": "sha256-mCBQl7R7X1GMHuxFvghXvOcIbitMwJawzD/4XPHGDxY=",
     "frontend/src/vendor/nexkonten/konten.ts": "sha256-F5Bmrvjd0ZQEOHnMMcgpqnxm7XyEuOC4iIrjsIUXvI4=",
     "frontend/src/vendor/nexkonten/webauthn.ts": "sha256-Gy9+bdhMi1+Xq4Mrsy7sqTOsYRBdrLlbdxAahGiBstU="
   },
@@ -62,5 +62,5 @@
     "webauthn": "3.0.1"
   },
   "vendor_path": "backend/app/vendor/nexkonten",
-  "version": "1.4.4"
+  "version": "1.5.1"
 }

@@ -18,12 +18,14 @@
  *
  * The app hands in its calls (``SecurityCalls``: its routes stay its own), its error words (``problem``), where it
  * wants them its own dates (``when``, ``day``) and what to do after a change (``onChanged``: load the account again;
- * after codes only once they are put away). Needs the ui kit 1.6.0 or later (``useNexuiTexts().cancel``).
+ * after codes only once they are put away). Since 1.5.0 also where an account without a password signs in again after
+ * its change was refused for want of a fresh sign-in (``signInAgain``). Needs the ui kit 1.6.0 or later
+ * (``useNexuiTexts().cancel``).
  * Copied unchanged into frontend/src/vendor/nexkonten/ by bauplaene/konten/tools/sync.py; changed only there.
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
-import { Badge, Box, Button, ConfirmDialog, Field, Notice, Row, Rows, formatDay, formatMoment, useKitLanguage, useNexuiTexts } from '../nexui'
+import { Badge, Box, Button, Buttons, ConfirmDialog, Field, Notice, Row, Rows, formatDay, formatMoment, useKitLanguage, useNexuiTexts } from '../nexui'
 import { PasskeyAddition } from './AccountCards'
 import { BUTTONS, CODE_DIGITS, FIELDS, PAGES, SECOND_FACTOR_STATE, buttonSize, confirmLine, type ButtonName } from './konten'
 import type { Translate } from './SignInPage'
@@ -131,6 +133,50 @@ interface Common {
    * the kit's ``formatMoment``/``formatDay`` in ``language``. */
   when?: (iso: string) => string
   day?: (iso: string) => string
+}
+
+/** Since 1.5.0: a provider the person signs in at again. ``label``: the words of its button (the app's, as on its
+ * sign-in page); ``go``: off to the provider, which asks for the sign-in again, and back to this page. */
+export interface FreshSignIn {
+  key: string
+  label: string
+  go: () => void
+}
+
+/** Since 1.5.0, for the boxes that ask an account without a password for a fresh sign-in: the providers to sign in at,
+ * read from the refusal of a call; none where the refusal is about something else. Without it the dialog only says so. */
+interface Again {
+  signInAgain?: (error: unknown) => FreshSignIn[]
+}
+
+/** What a step was refused with: the sentence, and where the person signs in again when it needs that. */
+interface Trouble {
+  text: string
+  again: FreshSignIn[]
+}
+
+/** The refusal inside a dialog with the way out of it: the sentence, below it a button per provider. */
+function AgainAtProvider({ trouble, busy }: { trouble: Trouble | null; busy: boolean }) {
+  if (!trouble || trouble.again.length === 0) return null
+  return (
+    <div className="flex flex-col gap-2" data-testid="sign-in-again">
+      <p role="alert" className="m-0 text-sm leading-5 text-[var(--nexui-danger)]">
+        {trouble.text}
+      </p>
+      <Buttons>
+        {trouble.again.map((way) => (
+          <Button key={way.key} kind="secondary" icon="LogIn" size="sm" disabled={busy} onClick={way.go}>
+            {way.label}
+          </Button>
+        ))}
+      </Buttons>
+    </div>
+  )
+}
+
+/** The refusal as the dialog's own line, where there is nowhere to go for it (``AgainAtProvider`` says it else). */
+function plainTrouble(trouble: Trouble | null): string | null {
+  return trouble && trouble.again.length === 0 ? trouble.text : null
 }
 
 /** ``when``/``day`` of the app, else the kit's in the language. */
@@ -270,7 +316,8 @@ export function SecondFactorBoxes({
   onChanged,
   codes: heldCodes,
   onCodes,
-}: Common & {
+  signInAgain,
+}: Common & Again & {
   account: SecurityAccount
   calls: SecurityCalls
   onChanged: () => unknown
@@ -284,7 +331,7 @@ export function SecondFactorBoxes({
   const [password, setPassword] = useState('')
   const [ownCodes, setOwnCodes] = useState<string[] | null>(null)
   const [busy, setBusy] = useState(false)
-  const [trouble, setTrouble] = useState<string | null>(null)
+  const [trouble, setTrouble] = useState<Trouble | null>(null)
   const codes = onCodes ? (heldCodes ?? null) : ownCodes
   const showCodes = (made: string[] | null) => (onCodes ? onCodes(made) : setOwnCodes(made))
   const [turnedOn, setTurnedOn] = useState(false)
@@ -333,7 +380,7 @@ export function SecondFactorBoxes({
     try {
       await work()
     } catch (error) {
-      setTrouble(problem(error))
+      setTrouble({ text: problem(error), again: withPassword ? [] : (signInAgain?.(error) ?? []) })
     } finally {
       setBusy(false)
     }
@@ -391,7 +438,7 @@ export function SecondFactorBoxes({
             </code>
             <Field label={t('account.totpCode')} value={digits} onChange={(event) => setDigits(event.target.value)} autoComplete="one-time-code" inputMode="numeric" autoFocus mono data-testid="totp-code" />
             <OwnPassword t={t} withPassword={withPassword} value={password} onChange={setPassword} hint={t('account.totpPasswordHint')} />
-            {trouble && <Notice tone="danger">{trouble}</Notice>}
+            {trouble && <Notice tone="danger">{trouble.text}</Notice>}
             <div className="flex flex-wrap gap-2">
               <AccountButton t={t} name="cancel" onClick={close}>
                 {kit.cancel}
@@ -404,19 +451,19 @@ export function SecondFactorBoxes({
         ) : (
           <>
             {totp && last && <p className="m-0 text-xs text-[var(--nexui-text-muted)]" data-testid="totp-last">{t('account.factorLast')}</p>}
-            {trouble && asking === null && <Notice tone="danger">{trouble}</Notice>}
+            {trouble && asking === null && <Notice tone="danger">{trouble.text}</Notice>}
           </>
         )}
       </Box>
       {asking === 'disable' && (
         <ConfirmDialog
           title={t('account.totpRemove')}
-          text={t('account.totpRemoveText')}
+          text={t(withPassword ? 'account.totpRemoveText' : 'account.totpRemoveTextFresh')}
           confirm={confirmOf(t, 'account.totpRemove')}
           cancel={kit.cancel}
           closeLabel={kit.close}
           busy={busy}
-          error={trouble}
+          error={plainTrouble(trouble)}
           confirmDisabled={needsPassword}
           onCancel={close}
           onConfirm={() =>
@@ -430,6 +477,7 @@ export function SecondFactorBoxes({
           testId="totp-remove-dialog"
         >
           <OwnPassword t={t} withPassword={withPassword} value={password} onChange={setPassword} />
+          <AgainAtProvider trouble={trouble} busy={busy} />
         </ConfirmDialog>
       )}
 
@@ -459,12 +507,12 @@ export function SecondFactorBoxes({
       {asking === 'renew' && (
         <ConfirmDialog
           title={t('account.recoveryCodesNew')}
-          text={t('account.recoveryCodesNewText')}
+          text={t(withPassword ? 'account.recoveryCodesNewText' : 'account.recoveryCodesNewTextFresh')}
           confirm={confirmOf(t, 'account.recoveryCodesNew')}
           cancel={kit.cancel}
           closeLabel={kit.close}
           busy={busy}
-          error={trouble}
+          error={plainTrouble(trouble)}
           confirmDisabled={needsPassword}
           onCancel={close}
           onConfirm={() =>
@@ -477,6 +525,7 @@ export function SecondFactorBoxes({
           testId="recovery-codes-dialog"
         >
           <OwnPassword t={t} withPassword={withPassword} value={password} onChange={setPassword} />
+          <AgainAtProvider trouble={trouble} busy={busy} />
         </ConfirmDialog>
       )}
     </>
@@ -499,7 +548,8 @@ export function PasskeysBox({
   onChanged,
   onCodes,
   signInHref = '/settings/sign-in',
-}: Common & {
+  signInAgain,
+}: Common & Again & {
   account: SecurityAccount
   calls: SecurityCalls
   onChanged: () => unknown
@@ -514,7 +564,7 @@ export function PasskeysBox({
   const [password, setPassword] = useState('')
   const [label, setLabel] = useState('')
   const [codes, setCodes] = useState<string[] | null>(null)
-  const [trouble, setTrouble] = useState<string | null>(null)
+  const [trouble, setTrouble] = useState<Trouble | null>(null)
   const [busy, setBusy] = useState(false)
   const list = calls.passkeys
   const load = useCallback(() => {
@@ -551,7 +601,7 @@ export function PasskeysBox({
             return
           }
           if (error instanceof PasskeyStop) {
-            setTrouble(t('account.passkeyOnDevice'))
+            setTrouble({ text: t('account.passkeyOnDevice'), again: [] })
             return
           }
           throw error
@@ -573,7 +623,7 @@ export function PasskeysBox({
       load()
       await onChanged()
     } catch (error) {
-      setTrouble(problem(error))
+      setTrouble({ text: problem(error), again: withPassword ? [] : (signInAgain?.(error) ?? []) })
     } finally {
       setBusy(false)
     }
@@ -640,7 +690,7 @@ export function PasskeysBox({
           cancel={kit.cancel}
           closeLabel={kit.close}
           busy={busy}
-          error={trouble}
+          error={plainTrouble(trouble)}
           confirmDisabled={(withPassword && !password) || (adding && !label.trim())}
           onCancel={close}
           onConfirm={() => void act()}
@@ -648,6 +698,7 @@ export function PasskeysBox({
         >
           {adding && <Field label={t('account.passkeyName')} value={label} onChange={(event) => setLabel(event.target.value)} maxLength={PASSKEY_NAME_MAX} data-testid="passkey-name" />}
           <OwnPassword t={t} withPassword={withPassword} value={password} onChange={setPassword} />
+          <AgainAtProvider trouble={trouble} busy={busy} />
         </ConfirmDialog>
       )}
     </Box>

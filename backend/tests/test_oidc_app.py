@@ -36,6 +36,7 @@ from .oidc_helpers import (
     come_back,
     configure,
     error_in,
+    fakes,
     fresh_browser,
     link,
     location,
@@ -966,3 +967,40 @@ def test_the_session_of_1_0_1_and_an_account_made_without_the_new_column_get_the
     with SessionLocal() as db:
         token = start_session(db, db.get(Account, operator.id), "127.0.0.1", "tests")  # type: ignore[arg-type]
         assert token
+
+
+def test_an_account_without_a_password_is_led_to_a_fresh_sign_in_and_back(
+    client: TestClient, operator: Account, provider: FakeProvider, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The refusal names the account's own providers in use; the start asks the provider for the sign-in again (only
+    ``prompt=login``) and leads back to the page, where the act goes through."""
+    from datetime import timedelta
+
+    from app import clock
+
+    configure(client, provider)
+    other = provider.network.add(fakes.FakeProvider(issuer="https://other.example.com"))  # type: ignore[attr-defined]
+    configure(client, other, slug="other", label="Other")
+    assert error_in(sign_in_via_oidc(fresh_browser(), other, slug="other", sub="person-9", name="Zoe")) is None
+    browser = fresh_browser()
+    assert error_in(sign_in_via_oidc(browser, provider, sub="person-7")) is None
+    later = clock.now() + timedelta(minutes=11)
+    monkeypatch.setattr(clock, "now", lambda: later)
+    refused = browser.put("/api/v1/me/email", json={"email": "new@example.com", "password": ""})
+    assert refused.status_code == 403, refused.text
+    detail = refused.json()["detail"]
+    assert (detail["code"], detail["minutes"]) == ("sign_in_again", 5)
+    assert detail["providers"] == [{"slug": "sso", "label": "SSO"}], "only where this account is linked"
+    ordinary = parse_qs(urlsplit(location(browser.get("/api/v1/oidc/sso/start"))).query)
+    assert "prompt" not in ordinary
+    started = location(browser.get("/api/v1/oidc/sso/start", params={"next": "/settings/profile", "fresh": "1"}))
+    asked = parse_qs(urlsplit(started).query)
+    assert asked["prompt"] == ["login"] and "max_age" not in asked
+    assert {key: asked[key] for key in ("client_id", "scope", "redirect_uri")} == {
+        key: ordinary[key] for key in ("client_id", "scope", "redirect_uri")}
+    # A provider switched off is no way.
+    with SessionLocal() as db:
+        db.query(OidcProvider).filter(OidcProvider.slug == "sso").update({"enabled": False})
+        db.commit()
+    off = browser.put("/api/v1/me/email", json={"email": "new@example.com", "password": ""})
+    assert off.json()["detail"]["providers"] == []

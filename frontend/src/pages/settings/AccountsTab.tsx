@@ -156,7 +156,7 @@ export function AccountsTab() {
             />
           ))}
         </Rows>
-        <Outcome problem={action.problem} done={action.done} />
+        <Outcome problem={action.problem} done={action.done} values={action.values} />
       </Card>
 
       {invites.length > 0 && (

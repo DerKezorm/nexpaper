@@ -426,11 +426,13 @@ export const oidcApi = {
   takeAddress: (slug: string, password: string) => api<Me>('/api/v1/oidc/me/address', { method: 'POST', body: { slug, password } }),
 }
 
-/** The address a provider's button leads to (a full page load: the browser leaves for the provider). */
-export function providerStart(slug: string, extra: { invite?: string; next?: string } = {}): string {
+/** The address a provider's button leads to (a full page load: the browser leaves for the provider). `fresh`: the
+ * provider asks for the sign-in again instead of passing its running session through (`lib/signInAgain`). */
+export function providerStart(slug: string, extra: { invite?: string; next?: string; fresh?: boolean } = {}): string {
   const query = new URLSearchParams()
   if (extra.invite) query.set('invite', extra.invite)
   if (extra.next && extra.next !== '/') query.set('next', extra.next)
+  if (extra.fresh) query.set('fresh', '1')
   const text = query.toString()
   return `/api/v1/oidc/${encodeURIComponent(slug)}/start${text ? `?${text}` : ''}`
 }

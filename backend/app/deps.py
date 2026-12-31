@@ -19,13 +19,14 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import clock
 from .config import get_settings
 from .db import SessionLocal, get_db
 from .errors import detail, error
-from .models import OPERATOR, SIGN_IN_PASSWORD, STAGE_CODES, STAGE_FULL, STAGE_SETUP
+from .models import OPERATOR, SIGN_IN_PASSWORD, STAGE_CODES, STAGE_FULL, STAGE_SETUP, OidcLink, OidcProvider
 from .models import Account as AccountRow
 from .security import SESSION_COOKIE, brake, current_session
 from .services import accounts, apikeys, devices, logs, totp
@@ -467,14 +468,27 @@ def fresh_session(request: Request) -> bool:
     return session.stage != STAGE_FULL or clock.now() - session.created_at <= timedelta(minutes=FRESH_MINUTES)
 
 
+def linked_providers(account_id: int) -> list[dict[str, str]]:
+    """The providers in use this account is linked to, in the operator's order: where it can sign in again."""
+    with SessionLocal() as db:
+        found = db.scalars(
+            select(OidcProvider)
+            .join(OidcLink, OidcLink.provider_id == OidcProvider.id)
+            .where(OidcLink.account_id == account_id, OidcProvider.enabled.is_(True))
+            .order_by(OidcProvider.position, OidcProvider.id)
+        )
+        return [{"slug": provider.slug, "label": provider.label} for provider in found]
+
+
 def confirmed_without_password(request: Request, row: AccountRow) -> bool:
     """For the module's ``actor_confirmed``: an account with a password confirms with it (False here, the module
-    checks); one without proves it is still them by a fresh sign-in at its provider (True, or ``sign_in_again``)."""
+    checks); one without proves it is still them by a fresh sign-in at its provider (True, or ``sign_in_again``). The
+    refusal names its providers: the page offers the way there (``/oidc/<slug>/start?fresh=1``) and back."""
     if has_password(row):
         return False
     if not fresh_session(request):
         raise error("sign_in_again", "Sign in again through the provider, then try once more.", 403,
-                    minutes=FRESH_MINUTES)
+                    minutes=FRESH_MINUTES, providers=linked_providers(row.id))
     return True
 
 

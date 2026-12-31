@@ -4,8 +4,8 @@
  * recovery codes, passkeys, signed-in devices with "sign out everywhere else", the mail of a new sign-in), then
  * nexpaper's own part: the sign-in providers. Since konten 1.4.0 the boxes of the second factor, the recovery codes,
  * the passkeys, the signed-in devices and "These devices still have access" are the module's (`SecurityBoxes`, E70);
- * here only what nexpaper hands in: its calls (`securityCalls`), its account, its error words, loading the account
- * again after a change. The password, the mail of a new sign-in and the providers stay nexpaper's. Until the second
+ * here only what nexpaper hands in: its calls (`securityCalls`), its account, its error words, the way to a fresh sign-in
+ * for an account without a password, loading the account again after a change. The password, the mail of a new sign-in and the providers stay nexpaper's. Until the second
  * factor is set up the server answers nothing else: only its part and the passkeys are shown.
  */
 import { useEffect, useState } from 'react'
@@ -17,6 +17,7 @@ import { AccountButton } from '../../components/AccountButton'
 import { confirmOf } from '../../lib/accountButton'
 import { errorText } from '../../lib/errors'
 import { iso } from '../../lib/say'
+import { signInAgain } from '../../lib/signInAgain'
 import { useAuth } from '../../state/auth'
 import { fieldLabel, FIELDS, newSignInMailHint, PAGES, pageOrder, passwordChanged } from '../../vendor/nexkonten/konten'
 import {
@@ -168,7 +169,7 @@ export function PasswordBox({ changedAt }: { changedAt: string | null }) {
 export function SecondFactor({ me, codes, onCodes }: { me: Me; codes?: string[] | null; onCodes?: (codes: string[] | null) => void }) {
   const { t, i18n } = useTranslation()
   const { refresh } = useAuth()
-  return <SecondFactorBoxes t={t} problem={problemText} language={i18n.language} account={securityAccount(me)} calls={securityCalls} onChanged={refresh} codes={codes} onCodes={onCodes} />
+  return <SecondFactorBoxes t={t} problem={problemText} language={i18n.language} account={securityAccount(me)} calls={securityCalls} onChanged={refresh} codes={codes} onCodes={onCodes} signInAgain={(error) => signInAgain(error, t)} />
 }
 
 /** The module's part "passkeys": the own ones, "Add a passkey" in one window (name and password, then the browser),
@@ -176,7 +177,7 @@ export function SecondFactor({ me, codes, onCodes }: { me: Me; codes?: string[] 
 export function PasskeysBox({ me, onCodes }: { me: Me; onCodes?: (codes: string[]) => void }) {
   const { t, i18n } = useTranslation()
   const { refresh } = useAuth()
-  return <ModulePasskeysBox t={t} problem={problemText} language={i18n.language} account={securityAccount(me)} calls={securityCalls} onChanged={refresh} onCodes={onCodes} signInHref="/settings/sign-in" />
+  return <ModulePasskeysBox t={t} problem={problemText} language={i18n.language} account={securityAccount(me)} calls={securityCalls} onChanged={refresh} onCodes={onCodes} signInHref="/settings/sign-in" signInAgain={(error) => signInAgain(error, t)} />
 }
 
 /** The module's part "sessions": the browsers where the account is signed in (this one marked, a phone with its symbol,

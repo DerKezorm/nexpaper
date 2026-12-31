@@ -25,7 +25,7 @@ Paths (all below ``/api/v1/oidc``):
 | PUT, DELETE | ``/admin/providers/{id}`` | operator: save (``dropped`` links), remove (``count``, ``only``) |
 | GET | ``/admin/providers/{id}/impact?issuer=`` | operator: the numbers for the two confirmations |
 | GET | ``/admin/links`` | operator: which account is linked to which provider (the account list) |
-| GET | ``/{slug}/start[?invite=<token>][&next=<page>]`` | anybody: off to the provider |
+| GET | ``/{slug}/start[?invite=<token>][&next=<page>][&fresh=1]`` | anybody: off to the provider |
 | GET | ``/{slug}/callback``, ``/callback`` | anybody: the return (the second belongs to the entry ``oidc``) |
 | GET | ``/me`` | signed in: every active entry (``linking.overview``) and the address the provider knows |
 | POST, DELETE | ``/{slug}/link`` | signed in: link (``{"password"}`` → ``{"url"}``), unlink |
@@ -41,9 +41,9 @@ from __future__ import annotations
 import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import Annotated, Any
-from urllib.parse import quote
+from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 
 from fastapi import APIRouter, Path, Query, Request, Response
 from fastapi.responses import RedirectResponse
@@ -325,6 +325,15 @@ def _brake_key(request: Request) -> str:
     return "oidc:" + client_ip(request)
 
 
+def ask_again(url: str) -> str:
+    """The provider's address with ``prompt=login`` (OpenID Connect Core 3.1.2.1): the provider asks for the sign-in
+    again instead of passing its running session through. The shared module builds the address; this only adds to its
+    query. No ``max_age=0`` beside it: some providers ask without end then."""
+    parts = urlsplit(url)
+    query = [(key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True) if key != "prompt"]
+    return urlunsplit(parts._replace(query=urlencode([*query, ("prompt", "login")])))
+
+
 @router.get("/{slug}/start", summary="Send the browser to the provider (no sign-in needed)")
 async def start(
     slug: Annotated[str, Path(max_length=40)],
@@ -332,6 +341,8 @@ async def start(
     invite: Annotated[str | None, Query(max_length=64, pattern=r"^[A-Za-z0-9_-]+$")] = None,
     # No length limit here: a too long one is only dropped (``landing.safe_next``), never a refusal of the sign-in.
     next_page: Annotated[str | None, Query(alias="next", description="A page of nexpaper to come back to")] = None,
+    # An account without a password confirms a change with a fresh sign-in (``deps.confirmed_without_password``).
+    fresh: Annotated[bool, Query(description="Ask for the sign-in again")] = False,
 ) -> RedirectResponse:
     # Public: this is the sign-in button. Failures land on the sign-in page with a code. ``next`` is the page the
     # button was pressed for (an app's request to be paired, say); only a path of nexpaper's own goes along.
@@ -343,6 +354,8 @@ async def start(
             target = await flow.begin(s, slug, request_base=_base(request), invite=invite)
         except OidcError as exc:
             return _refused(exc, None, request, page)
+    if fresh:
+        target = replace(target, location=ask_again(target.location))
     response = _redirect(target, request)
     _landing_cookie(response, request, page)
     return response

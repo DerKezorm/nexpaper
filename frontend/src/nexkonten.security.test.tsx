@@ -1,4 +1,4 @@
-// Vorlage nexkonten 1.4.0
+// Vorlage nexkonten 1.5.1
 // @vitest-environment jsdom
 /**
  * Since 1.4.0: the module's boxes of "Sign-in and security" (``SecurityBoxes.tsx``) in the app: the second factor with
@@ -329,6 +329,91 @@ describe('the second factor (konten 1.4.0)', () => {
   })
 })
 
+describe('a fresh sign-in for an account without a password (konten 1.5.0)', () => {
+  const WITHOUT: SecurityAccount = { ...ACCOUNT, withPassword: false, totp: true, recoveryLeft: 5 }
+  const refused = () => Promise.reject(new Error('fresh'))
+  /** The app's reading of a refusal: only this one is about the sign-in. */
+  const ways = (go: () => void) => (error: unknown) => (error instanceof Error && error.message === 'fresh' ? [{ key: 'sso', label: 'Mit Beispiel anmelden', go }] : [])
+
+  async function confirm(id: string, name: string): Promise<HTMLElement> {
+    const dialog = byTest(id) as HTMLElement
+    await click([...dialog.querySelectorAll('button')].find((entry) => entry.textContent?.trim() === t(name)))
+    await settle()
+    return byTest(id) as HTMLElement
+  }
+
+  /** The dialog after the refusal: the sentence once, and the button that leads to the provider. */
+  async function leads(dialog: HTMLElement, go: ReturnType<typeof vi.fn>): Promise<void> {
+    expect(dialog.querySelectorAll('[role="alert"]').length).toBe(1)
+    expect(dialog.querySelector('[role="alert"]')?.textContent).toBe('kaputt')
+    expect(go).not.toHaveBeenCalled()
+    await click(dialog.querySelector('[data-testid="sign-in-again"] button'))
+    expect(go).toHaveBeenCalledTimes(1)
+  }
+
+  it('offers the provider where turning off the app or new codes are refused', async () => {
+    for (const [open, id, name, call] of [
+      ['totp-remove', 'totp-remove-dialog', 'account.totpRemove', 'totpDisable'],
+      ['recovery-codes-new', 'recovery-codes-dialog', 'account.recoveryCodesNew', 'recoveryCodes'],
+    ] as const) {
+      const go = vi.fn()
+      show(<SecondFactorBoxes key={id} t={t} problem={problem} account={WITHOUT} calls={calls({ [call]: vi.fn(refused) })} onChanged={() => undefined} signInAgain={ways(go)} />)
+      await settle()
+      await click(byTest(open))
+      expect(byTest('sign-in-again')).toBeNull()
+      await leads(await confirm(id, name), go)
+    }
+  })
+
+  it('asks for no password where the account has none (konten 1.5.1)', async () => {
+    for (const [open, id, text] of [
+      ['totp-remove', 'totp-remove-dialog', 'account.totpRemoveText'],
+      ['recovery-codes-new', 'recovery-codes-dialog', 'account.recoveryCodesNewText'],
+    ] as const) {
+      for (const withPassword of [false, true]) {
+        show(<SecondFactorBoxes key={`${id}-${withPassword}`} t={t} problem={problem} account={{ ...WITHOUT, withPassword }} calls={calls()} onChanged={() => undefined} />)
+        await settle()
+        await click(byTest(open))
+        const said = byTest(id)?.textContent
+        expect(said).toContain(t(withPassword ? text : `${text}Fresh`))
+        if (!withPassword) expect(said).not.toContain(t(text))
+        expect(byTest('own-password') !== null).toBe(withPassword)
+      }
+    }
+  })
+
+  it('offers it where adding or removing a passkey is refused', async () => {
+    const adding = vi.fn()
+    show(<PasskeysBox key="add" t={t} problem={problem} account={WITHOUT} calls={calls({ passkeyBegin: vi.fn(refused) })} onChanged={() => undefined} signInAgain={ways(adding)} />)
+    await settle()
+    await click(button(t('account.passkeyAdd')))
+    await leads(await confirm('passkey-add-dialog', 'account.passkeyAdd'), adding)
+
+    const removing = vi.fn()
+    show(<PasskeysBox key="remove" t={t} problem={problem} account={WITHOUT} calls={calls({ passkeyRemove: vi.fn(refused) })} onChanged={() => undefined} signInAgain={ways(removing)} />)
+    await settle()
+    await click(byTest('passkey-remove'))
+    await leads(await confirm('passkey-remove-dialog', 'account.passkeyRemove'), removing)
+  })
+
+  it('offers nothing where the refusal is about something else, the account has a password, or the app names no way', async () => {
+    const other = vi.fn(() => Promise.reject(new Error('other')))
+    for (const [key, account, call, again] of [
+      ['other', WITHOUT, other, ways(() => undefined)],
+      ['password', { ...WITHOUT, withPassword: true }, vi.fn(refused), ways(() => undefined)],
+      ['none', WITHOUT, vi.fn(refused), undefined],
+    ] as const) {
+      show(<SecondFactorBoxes key={key} t={t} problem={problem} account={account} calls={calls({ recoveryCodes: call })} onChanged={() => undefined} signInAgain={again} />)
+      await settle()
+      await click(byTest('recovery-codes-new'))
+      if (account.withPassword) await type('own-password', 'geheim-und-lang')
+      const dialog = await confirm('recovery-codes-dialog', 'account.recoveryCodesNew')
+      expect(dialog.querySelector('[role="alert"]')?.textContent).toBe('kaputt')
+      expect(byTest('sign-in-again')).toBeNull()
+    }
+  })
+})
+
 describe('the signed-in devices (konten 1.4.0)', () => {
   it('marks this browser and signs another out alone', async () => {
     const own = calls()
@@ -380,8 +465,8 @@ describe('what still has access (konten 1.4.0)', () => {
 describe('the words of the boxes (konten 1.4.0)', () => {
   it('are there in every language of the module', () => {
     const used = [
-      'account.totpCode', 'account.totpConfirm', 'account.totpQr', 'account.totpPasswordHint', 'account.totpRemoveText', 'account.factorAtProvider', 'account.factorPasskeyHere', 'account.factorLast',
-      'account.recoveryCodesTitle', 'account.recoveryCodesLead', 'account.recoveryCodesDownload', 'account.recoveryCodesDone', 'account.recoveryCodesLow', 'account.recoveryCodesNewText',
+      'account.totpCode', 'account.totpConfirm', 'account.totpQr', 'account.totpPasswordHint', 'account.totpRemoveText', 'account.totpRemoveTextFresh', 'account.factorAtProvider', 'account.factorPasskeyHere', 'account.factorLast',
+      'account.recoveryCodesTitle', 'account.recoveryCodesLead', 'account.recoveryCodesDownload', 'account.recoveryCodesDone', 'account.recoveryCodesLow', 'account.recoveryCodesNewText', 'account.recoveryCodesNewTextFresh',
       'account.passkeyHow', 'account.passkeyRemoveText', 'account.passkeyNever', 'account.passkeysUnavailable', 'account.passkeyOnDevice', 'account.remainingAccessSeen',
       'account.signOutEverywhereText',
     ]
