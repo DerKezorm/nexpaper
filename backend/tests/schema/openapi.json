@@ -26723,6 +26723,18 @@
               "description": "A page of nexpaper to come back to",
               "title": "Next"
             }
+          },
+          {
+            "description": "Ask for the sign-in again",
+            "in": "query",
+            "name": "fresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Ask for the sign-in again",
+              "title": "Fresh",
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
